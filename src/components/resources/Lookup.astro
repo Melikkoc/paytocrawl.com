@@ -1,0 +1,64 @@
+---
+import Search from '@lucide/astro/icons/search';
+import Filter from '@lucide/astro/icons/list-filter';
+interface Props { label:string; categories:string[]; total:number; placeholder:string }
+const { label,categories,total,placeholder } = Astro.props;
+---
+<div class="lookup">
+  <label><Search size={16}/><input aria-label={placeholder} placeholder={placeholder} type="search" data-query maxlength="100"/></label>
+  <div><Filter size={16}/><select aria-label={label} data-category><option value="">All {label.toLowerCase()}</option>
+    {categories.map(group=><option>{group}</option>)}
+  </select></div>
+  <button type="button" class="text-link" data-reset-query hidden>Clear</button>
+  <span data-matches role="status">{total} results</span>
+</div>
+<script>
+  const query=document.querySelector<HTMLInputElement>('[data-query]')!;
+  const category=document.querySelector<HTMLSelectElement>('[data-category]')!;
+  const total=document.querySelector<HTMLElement>('[data-matches]')!;
+  const reset=document.querySelector<HTMLButtonElement>('[data-reset-query]')!;
+  const more=document.querySelector<HTMLButtonElement>('[data-show-rows]');
+  const rows=Array.from(document.querySelectorAll<HTMLElement>('[data-entry]')).map(entry=>({
+    entry,terms:(entry.dataset.entry||'').toLowerCase(),group:entry.dataset.group,
+  }));
+  function render(limit=12,focus=false) {
+    const words=query.value.trim().toLowerCase().split(/\s+/);
+    const matches=rows.filter(({terms,group})=>
+      (!category.value||group===category.value)&&words.every(part=>terms.includes(part)));
+    const visible=new Set(more?matches.slice(0,limit):matches);
+    for(const row of rows) row.entry.hidden=!visible.has(row);
+    total.textContent=matches.length===0?'No results':matches.length===1?'1 result':matches.length+' results';
+    reset.hidden=!query.value&&!category.value;
+    if(more) more.hidden=limit>=matches.length;
+    if(focus)matches[limit-12]?.entry.querySelector('a')?.focus({preventScroll:true});
+  }
+  query.addEventListener('input',()=>render());
+  category.addEventListener('change',()=>render());
+  reset.addEventListener('click',()=>{query.value=category.value='';render();query.focus()});
+  more?.addEventListener('click',ev=>render(rows.filter(({entry})=>!entry.hidden).length+12,ev.detail===0));
+  render();
+</script>
+<style>
+  .lookup, .lookup label, .lookup div { display:flex; gap:11px; align-items:center }
+  .lookup { margin:0 0 clamp(32px,3.8vw,60px); flex-wrap:wrap }
+  .lookup label, .lookup div { background:#e6edf7; gap:9px; border-radius:60px; padding:0 18px; min-height:46px; color:var(--body) }
+  .lookup div { position:relative; padding:0; max-width:100% }
+  .lookup div :global(svg) { position:absolute; left:15px; pointer-events:none }
+  .lookup label:focus-within, .lookup div:focus-within { outline:2px solid var(--blue); outline-offset:2px }
+  .lookup input, .lookup select { font-weight:500; color:var(--ink); background-color:transparent; padding:6px 0; min-height:44px; outline:none; border:none; font-size:14px; min-width:0 }
+  .lookup input { cursor:text; width:clamp(170px,18vw,315px) }
+  .lookup input::placeholder { color:#576278 }
+  .lookup select { padding-inline:40px var(--select-end); min-height:46px; border-radius:inherit; font-size:13px }
+  .lookup span { color:var(--body); font-size:14px; margin-left:auto }
+  .lookup button { padding:8px; font-size:13px }
+  [hidden] { display:none !important }
+  @media(max-width:670px) {
+    .lookup label { width:100% }
+    .lookup input { width:100%; font-size:16px }
+    .lookup span { font-size:12px }
+    .lookup div :global(svg) { left:12px }
+    .lookup button { padding-inline:2px }
+    .lookup select { --select-inset:11px; font-size:12px; padding-inline-start:34px }
+  }
+  @media(scripting:none) { .lookup { display:none } }
+</style>

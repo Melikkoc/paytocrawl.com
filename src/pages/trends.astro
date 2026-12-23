@@ -1,0 +1,78 @@
+---
+import Page from '../layouts/Page.astro';
+import ContactForm from '../components/marketing/ContactForm.astro';
+import {stories,impressions,intervals} from '../data/trends';
+import Play from '@lucide/astro/icons/play';
+import Pause from '@lucide/astro/icons/pause';
+import Expand from '@lucide/astro/icons/maximize-2';
+import Shrink from '@lucide/astro/icons/minimize-2';
+import Up from '@lucide/astro/icons/arrow-up-right';
+import X from '@lucide/astro/icons/x';
+import '../styles/trends.css';
+---
+<Page heading="AI Traffic Trends & Trending Topics" summary="Explore an animated sample of AI reads by topic and day. Change the date, follow a topic and compare the sources behind a traffic spike.">
+  <h1 class="sr-only">AI traffic trends</h1>
+  <div class="wrap trend-layout">
+    <aside class="sample-feed" aria-label="Example request feed">
+      <strong data-impressions>{impressions(7).toLocaleString('en-US')}</strong>
+      <p>AI impressions · <span data-when>Today</span></p>
+      <div class="feed-label">
+        <h2><i></i> Sample AI activity</h2>
+        <button class="motion-control" type="button" aria-label="Pause site animations" data-motion>
+          <Pause size={13}/><Play size={13}/>
+        </button>
+      </div>
+      <ol data-feed>
+        {stories.map(([,title,source,path,agent],i)=><li data-story={i}>
+          <div><Up size={12}/>{agent}</div>
+          <span>{title}</span>
+          <small>{source}.example/{path}</small>
+        </li>)}
+      </ol>
+    </aside>
+    <div class="trend-content">
+      <section class="trend-chart" data-animate data-plot aria-label="Interactive topic chart">
+        <div class="chart-toolbar">
+          <span class="tag">Simulated data</span>
+          <div role="group" aria-label="Chart view">
+            <button type="button" aria-pressed="true" data-chart-view aria-controls="topics">Trending topics</button>
+            <button type="button" aria-pressed="false" data-chart-view aria-controls="measurement">How we measure this</button>
+          </div>
+        </div>
+        <div class="bubble-field" data-field-area id="topics">
+          {stories.map(([topic],i)=><button type="button" aria-pressed="false" data-bubble={i}>
+            <span class="loop"><b>{topic}</b></span>
+          </button>)}
+        </div>
+        <div class="trend-more" id="measurement" hidden>
+          <div>
+            <span class="eyebrow">Measurement guide</span>
+            <h2>From request to topic</h2>
+            <p>This demonstration groups fictional page reads into thirteen topics. Each successful retrieval counts as one impression. A larger circle means more sample reads on the selected day.</p>
+            <p>The left column replays example requests. The figures come from a fixed dataset and are independent of real publishers, news events and AI platforms.</p>
+            <a class="text-link" href="/reports">Read the sample reports <Up size={16}/></a>
+          </div>
+        </div>
+        <div class="chart-footer">
+          <div class="chart-caption" hidden data-details>
+            <div aria-live="polite" aria-atomic="true"><b data-chosen></b><small data-value></small></div>
+            <button type="button" aria-label="Close topic details"><X size={15}/></button>
+          </div>
+          <label>
+            <b data-day-label aria-live="polite">Top topics today</b>
+            <input data-day type="range" min="0" max={intervals.length-1} value="7" step="1" aria-label="Trending topics by day" aria-valuetext="Today"/>
+            <span><small>A week ago</small><small>Today</small></span>
+          </label>
+          <button type="button" class="round-control" aria-label="Expand chart" data-expand><Expand size={16}/><Shrink size={16}/></button>
+        </div>
+      </section>
+      <div class="trend-contact" data-reveal>
+        <ContactForm kind="demo" inline/>
+      </div>
+    </div>
+  </div>
+  <script>
+    import { setupTrends } from '../scripts/trends';
+    setupTrends();
+  </script>
+</Page>

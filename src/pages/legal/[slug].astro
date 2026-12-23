@@ -1,0 +1,28 @@
+---
+import Page from '../../layouts/Page.astro';
+import '../../styles/reading.css';
+import Back from '@lucide/astro/icons/arrow-left';
+import Arrow from '@lucide/astro/icons/arrow-right';
+import { agreements, type LegalPage } from '../../data/legal';
+export const getStaticPaths=()=>agreements.map(agreement=>({params:{slug:agreement.slug},props:{agreement}}));
+interface Props { agreement:LegalPage }
+const { title,summary,sections }=Astro.props.agreement;
+---
+<Page heading={title} summary={summary} noindex parent={['Legal','/legal']}>
+  <article class="wrap folio">
+    <div class="folio-head">
+      <div><a class="back-link" href="/legal"><Back size={16}/> All documents</a><div class="edition-line">Draft for review</div></div>
+      <h1>{title}</h1>
+    </div>
+    <div class="folio-content">
+      <p class="notice"><b>Preview only.</b> This outline is nonbinding. The service operator, contracting parties, applicable jurisdiction and final terms remain to be confirmed.</p>
+      <div class="prose"><p class="lede">{summary}</p>
+        {sections.map(([heading,text],i)=><section id={'section-'+(i+1)} class="topic">
+          <h2><a href={'#section-'+(i+1)}>{i+1}. {heading}</a></h2>
+          <p>{text}</p>
+        </section>)}
+      </div>
+      <div class="article-foot"><a class="text-link" href="/privacy-policy">Read the privacy notice <Arrow size={16}/></a></div>
+    </div>
+  </article>
+</Page>

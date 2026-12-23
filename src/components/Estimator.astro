@@ -1,0 +1,25 @@
+---
+import Calculator from '@lucide/astro/icons/calculator';
+import { estimate, rate, usage, asMoney } from '../data/estimate';
+const quote = estimate(usage.value, rate.value);
+---
+<div class="panel stack estimator" data-estimate>
+  <div class="panel-top">
+    <b><Calculator size={17} /> Bot Paywall</b>
+    <span class="tag neutral">Example pricing</span>
+  </div>
+  <div class="slider-controls">
+    <label>
+      <span>Licensed reads per month <b data-usage>{usage.value.toLocaleString('en-US')}</b></span>
+      <input type="range" name="reads" {...usage} aria-label="Licensed reads per month"/>
+    </label>
+    <label>
+      <span>Price per 1,000 reads <b data-rate>{asMoney(rate.value)}</b></span>
+      <input type="range" name="rateCents" {...rate} aria-label="Price per 1,000 reads"/>
+    </label>
+  </div>
+  <div class="estimated-revenue">
+    <div><b>Monthly revenue</b><small>Illustrative gross amount</small></div>
+    <output data-gross>{asMoney(quote.grossCents)}</output>
+  </div>
+</div>

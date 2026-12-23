@@ -1,0 +1,111 @@
+---
+import Check from '@lucide/astro/icons/check';
+import Plus from '@lucide/astro/icons/plus';
+import Bot from '@lucide/astro/icons/bot';
+import UserRound from '@lucide/astro/icons/user-round';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import LockKeyhole from '@lucide/astro/icons/lock-keyhole';
+import ShieldCheck from '@lucide/astro/icons/shield-check';
+import ScanLine from '@lucide/astro/icons/scan-line';
+import Estimator from './Estimator.astro';
+const filters = ['Images', 'Video', 'Comments', 'Ad slots', 'Sign-up forms'];
+const licenses = [
+  ['Citation', 'Link with a short excerpt', 'Excerpt only', '$1.50'],
+  ['Summarization', 'Generate a sourced answer', 'Partial text', '$5.00'],
+  ['Article display', 'Show a complete article', 'Full text', '$12.00'],
+];
+---
+<section id="compliance" class="compliance wrap" aria-labelledby="compliance-title">
+  <div class="section-heading" data-reveal>
+    <div class="section-copy">
+      <span class="eyebrow">Compliance</span>
+      <h2 id="compliance-title">Decide what AI can read and what each read costs</h2>
+      <p>Set access rules by content type and use. Give search assistants a way to cite a story, charge for licensed retrieval and keep private sections off limits.</p>
+    </div>
+  </div>
+  <div class="feature-grid">
+    <article class="feature-card filters-card" data-animate>
+      <div class="card-copy">
+        <h3>Choose what goes into an AI response</h3>
+        <p>Remove ads, images or user comments from the document you serve to bots. Readers still see the full page.</p>
+        <a class="text-link" href="/products/content-controls">Explore Content Controls <ArrowRight size={17} /></a>
+      </div>
+      <div class="panel stack filters" data-filters>
+        <div class="panel-top"><b>Element filters</b><span class="tag neutral">Demo</span></div>
+        <small>Select what to exclude from the agent view</small>
+        <div class="chips">
+          {filters.map((label,i) => (
+            <button type="button" aria-pressed={i===1 || i===2 ? 'false' : 'true'}>
+              {label} <Plus size={13} /><Check size={13} />
+            </button>
+          ))}
+        </div>
+        <div class="filter-result">
+          <div><UserRound size={20}/><span><b>Readers</b><small>Full page</small></span></div>
+          <div><Bot size={20}/><span><b>Agents</b><small aria-live="polite" data-filter-count>3 filters active</small></span></div>
+        </div>
+      </div>
+    </article>
+    <article class="feature-card wide paywall-card" data-animate>
+      <div class="card-copy">
+        <h3>Get paid when bots read your work</h3>
+        <p>An AI answer can use your reporting without sending you a click. Set a price for licensed reads and see how volume affects monthly revenue.</p>
+        <a class="text-link" href="/products/bot-paywall">Explore Bot Paywall <ArrowRight size={17}/></a>
+      </div>
+      <Estimator />
+    </article>
+    <article class="feature-card wide licensing" data-animate>
+      <div class="card-copy">
+        <h3>License content for AI retrieval</h3>
+        <p>With retrieval-augmented generation (RAG), an AI system looks up sources before answering. Set separate terms for quoting, summarizing and displaying your work.</p>
+        <a class="text-link" href="/products/licensed-rag">Explore Licensed RAG Access <ArrowRight size={17}/></a>
+      </div>
+      <div class="panel stack license-panel">
+        <div class="panel-top"><b>Usage licenses</b><span class="tag neutral">Sample rates</span></div>
+        <table>
+          <thead><tr><th>Use</th><th>Status</th><th>Permission</th><th>Per 1K</th></tr></thead>
+          <tbody>
+            {licenses.map(([name,detail,permission,price]) => (
+              <tr>
+                <th scope="row">{name}<small>{detail}</small></th>
+                <td><span class="tag positive">Active</span></td>
+                <td><span class="tag">{permission}</span></td>
+                <td><b>{price}</b></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article class="feature-card audit-card" data-animate>
+      <div class="panel audit-demo" data-audit>
+        <div class="audit-pages">
+          <div>
+            <b>Reader</b>
+            <strong>Arc One review</strong>
+            <p>How long does the battery last on the road?</p>
+            <span class="lock"><LockKeyhole size={15}/></span>
+            <span>Subscribers only</span>
+          </div>
+          <div>
+            <b>AI crawler</b>
+            <strong># Arc One review</strong>
+            <p>How long does the battery last on the road?</p>
+            <span class="lock"><ShieldCheck size={16}/></span>
+            <span>Preview only</span>
+          </div>
+          <i class="scan-line"></i>
+        </div>
+        <div class="audit-status">
+          <span aria-live="polite">No paid text exposed</span>
+          <button type="button"><ScanLine size={15}/> Run demo</button>
+        </div>
+      </div>
+      <div class="card-copy">
+        <h3>Check what a scraper can see</h3>
+        <p>Compare the text available to a visitor and to a crawler. Spot subscriber content that your paywall might be exposing.</p>
+        <a class="text-link" href="/products/scraper-audit">Explore Scraper Audit <ArrowRight size={17}/></a>
+      </div>
+    </article>
+  </div>
+</section>

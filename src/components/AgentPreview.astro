@@ -1,0 +1,32 @@
+---
+import Check from '@lucide/astro/icons/check';
+import AudioLines from '@lucide/astro/icons/audio-lines';
+import Search from '@lucide/astro/icons/search';
+import Bot from '@lucide/astro/icons/bot';
+import ArrowUp from '@lucide/astro/icons/arrow-up';
+---
+<div class="agent-preview blueprint" role="group" data-animate aria-label="Example of a shopping request and an Agent Site response">
+  <div class="agent-dialog">
+    <div class="agent-question loop">
+      <span>Which Forma headphones last over 40 hours?</span>
+      <ArrowUp size={19} />
+    </div>
+    <div class="agent-source loop">
+      <span><Bot size={19} /></span>
+      <Search size={15}/>
+      <code>ai.forma.example/headphones</code>
+      <Check size={16}/>
+    </div>
+    <div class="agent-response panel loop">
+      <div class="headphone-tile">
+        <img src="/arc-one.svg" width="300" height="300" alt="Midnight blue over-ear headphones" loading="lazy" />
+      </div>
+      <div>
+        <div class="forma"><AudioLines size={17}/> Forma</div>
+        <strong>Arc One</strong>
+        <p>48 hours of playback on a single charge.</p>
+        <div class="stock-line"><b>$249</b><span>In stock</span></div>
+      </div>
+    </div>
+  </div>
+</div>

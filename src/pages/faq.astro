@@ -1,0 +1,20 @@
+---
+import Page from '../layouts/Page.astro';
+import Questions from '../components/marketing/Questions.astro';
+import { questionGroups } from '../data/faq';
+---
+<Page heading="Frequently Asked Questions" type="FAQPage" faq={questionGroups.flatMap(group=>group.items)}
+  summary="Get answers about AI crawler analytics, Agent Sites, licensing, account access and content delivery with PayToCrawl." surface="paper"
+  closing={{title:'Still have a question?',copy:'Bring a specific example from your site to a walkthrough.'}}>
+  <div class="wrap sub-lead">
+    <h1>Frequently asked questions</h1>
+    <p>Start with a topic below or <a href="/contact-us">send us a question</a>.</p>
+    <nav aria-label="Topics">{questionGroups.map(({id,title})=><a href={'#'+id}>{title}</a>)}</nav>
+  </div>
+  {questionGroups.map(group=><Questions {...group} standalone/>)}
+</Page>
+<style>
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin-top:38px }
+  nav a { padding:12px 18px; border-radius:30px; background:var(--ice); border:1px solid var(--keyline); font-size:13px; font-weight:610 }
+  nav a:hover { background:var(--ink); color:white }
+</style>

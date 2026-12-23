@@ -1,0 +1,65 @@
+---
+import UserRound from '@lucide/astro/icons/user-round';
+import Bot from '@lucide/astro/icons/bot';
+
+interface Props {
+  lane: string;
+  from: number;
+  to: number;
+  count: number;
+  bots?: boolean;
+}
+const { lane, from, to, count, bots = false } = Astro.props;
+const Icon = bots ? Bot : UserRound;
+---
+<div class:list={['traffic-stream', lane, { bots }]} aria-hidden="true"
+  style={`--from:${from};--to:${to};--count:${count}`}>
+  {Array.from({ length: count }, (_, i) =>
+    <i class="loop" style={`--i:${i}`}><Icon size="68%" stroke-width={2.2}/></i>
+  )}
+</div>
+<style>
+  .traffic-stream {
+    align-self: stretch; position: relative; overflow: clip; pointer-events: none;
+    container-type: size; --size: clamp(20px, 2.1vw, 32px); --interval: .61s;
+  }
+  .bots { --interval: .57s }
+  .traffic-stream i {
+    --spread: 0px; --tilt: 13deg; --duration: calc(var(--count) * var(--interval));
+    display: grid; place-items: center; position: absolute; top: 0; left: 0;
+    width: var(--size); aspect-ratio: 1; background: white; color: var(--ink); border-radius: 50%;
+    box-shadow: 0 6px 6px -2px #3149703d, inset 0 0 0 1px #98a8c94d;
+    animation: across var(--duration) linear infinite, bend var(--duration) cubic-bezier(.36,.1,.63,.94) infinite;
+    animation-delay: calc((var(--i) + .35) * var(--interval) * -1);
+  }
+  .bots i { background: var(--blue); color: white; animation-delay: calc((var(--i) + .81) * var(--interval) * -1) }
+  i:nth-child(4n+2) { --spread: calc(var(--size) * .32); --tilt: -18deg }
+  i:nth-child(4n+3) { --spread: calc(var(--size) * -.23); --tilt: 9deg }
+  i:nth-child(4n) { --spread: calc(var(--size) * .12); --tilt: -12deg }
+
+  /* Keep forward travel linear. Only the cross-axis eases into a curve. */
+  @keyframes across { from { translate: -100% 0 } to { translate: 100cqw 0 } }
+  @keyframes bend {
+    from { transform: translateY(calc(var(--from)*1cqh - 50% + var(--spread))) scale(.76) rotate(var(--tilt)) }
+    to { transform: translateY(calc(var(--to)*1cqh - 50% + var(--spread))) rotate(calc(-1 * var(--tilt))) }
+  }
+  @media (max-width: 1023px) {
+    .traffic-stream i { --count: 3 }
+    .traffic-stream i:nth-child(n+4) { display: none }
+    .second-people i { --count: 8 }
+    .second-people i:nth-child(-n+8) { display: grid }
+  }
+  @media (max-width: 750px) {
+    .traffic-stream { --size: 21px }
+    .traffic-stream i { animation-name: down, diverge }
+  }
+  @keyframes down { from { translate: 0 -100% } to { translate: 0 100cqh } }
+  @keyframes diverge {
+    from { transform: translateX(calc(var(--from)*1cqw - 50% + var(--spread))) scale(.76) rotate(var(--tilt)) }
+    to { transform: translateX(calc(var(--to)*1cqw - 50% + var(--spread))) rotate(calc(-1 * var(--tilt))) }
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .traffic-stream i { animation: none; top: 50%; left: 50%; transform: translate(-50%, -50%) }
+    .traffic-stream i:not(:first-child) { display: none }
+  }
+</style>

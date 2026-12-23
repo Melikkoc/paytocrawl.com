@@ -1,0 +1,101 @@
+.ecosystem { position: relative; isolation: isolate; overflow: hidden; margin-top: var(--space) }
+.logo-wall {
+  --gap: clamp(48px,5.75vw,94px); --row-gap: 30px; padding-block: 18px; display: grid; gap: var(--row-gap);
+  content-visibility: auto; contain-intrinsic-block-size: auto calc(330px + 4 * var(--row-gap));
+  mask-image: linear-gradient(90deg,transparent 0%,black 7%,black 93%,transparent 100%);
+}
+.logo-wall .marquee-track:nth-child(even) { animation-direction: reverse }
+.logo-wall .marquee-track:nth-child(1) { --duration: 89s; animation-delay: -24s }
+.logo-wall .marquee-track:nth-child(2) { --duration: 74s; animation-delay: -31s }
+.logo-wall .marquee-track:nth-child(3) { --duration: 82s; animation-delay: -61s }
+.logo-wall .marquee-track:nth-child(4) { --duration: 67s; animation-delay: -4s }
+.logo-wall .marquee-track:nth-child(5) { --duration: 76s; animation-delay: -38s }
+.logo-wall .marquee-track:not(:hover) { animation-play-state: running }
+.logo-wall li {
+  position: relative; display: inline-flex; gap: 9px; align-items: center; justify-content: center;
+  font-size: clamp(19px,1.55vw,26px); font-weight: 720; letter-spacing: -.055em; height: 66px;
+  color: #737e90; transition: transform .33s var(--ease),color .3s;
+}
+.logo-wall .marquee-track:is(:first-child,:last-child) li:not(:hover) { color: #878fa0 }
+.logo-wall :is(.logo-ghost, .logo-digitalocean):not(:hover) span { color: #657187 }
+.logo-wall li:hover { transform: translateY(-8px); color: var(--ink) }
+.logo-wall li small {
+  position: absolute; transform: translateY(3px); bottom: -16px; opacity: 0;
+  background: #e1ecff; padding: 5px 10px; white-space: nowrap; border-radius: 6px;
+  color: var(--blue-deep); font-size: 11px; font-weight: 650; letter-spacing: -.01em;
+  transition: opacity .25s, transform .25s;
+}
+.logo-wall li:hover small { opacity: 1; transform: none }
+.logo-wall .logo-wordpress, .logo-wall .logo-squarespace { font-family: Georgia,serif; font-weight: 500; font-size: 25px }
+.logo-wall .logo-shopify, .logo-wall .logo-webflow { font-style: italic; font-weight: 800 }
+.logo-wall .logo-ghost, .logo-wall .logo-digitalocean { font-weight: 580 }
+.wall-copy {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: white; z-index: 1;
+  text-align: center; padding: 16px 54px; width: min(680px,74vw);
+}
+.wall-copy::before {
+  content: ''; pointer-events: none; position: absolute; inset: 0 -90px; z-index: -1;
+  background: linear-gradient(90deg,transparent,white 13%,white 87%,transparent);
+}
+.wall-copy h2 { font-size: clamp(36px,3.2vw,50px) }
+.wall-copy p { margin-top: 12px; text-wrap: balance }
+@media (prefers-reduced-motion: no-preference) {
+  .wall-copy.entered { animation: none }
+  .wall-copy.entered > * { animation: rise .75s var(--ease) both }
+}
+.coverage {
+  padding-block: var(--space); display: grid; align-items: center;
+  grid-template-columns: minmax(225px,23%) minmax(0,1fr); gap: 5%;
+}
+.coverage-sources h2 { font-size: 15px; letter-spacing: -.016em; color: var(--body); font-weight: 550; margin-bottom: 22px }
+.coverage-sources [role=group] { display: grid; gap: 19px }
+.coverage-sources button { display: flex; align-items: center; gap: 16px; text-align: left; color: var(--body); transition: color .28s }
+.coverage-sources button > .source-mark {
+  display: grid; place-items: center; width: 65px; height: 65px; flex: none;
+  border-radius: 50%; font-size: 21px; font-weight: 800; letter-spacing: -.055em;
+  color: #687281; background: var(--ice); transition: background .35s, color .35s;
+}
+.coverage-sources button:first-child > .source-mark { font: bold 22px Georgia, serif }
+.coverage-sources button:nth-child(2) > .source-mark { font: 24px Georgia,serif }
+.coverage-sources button:is([aria-pressed=true],:hover) { color: var(--ink) }
+.coverage-sources button:is([aria-pressed=true],:hover) > .source-mark { background: #e3ecff; color: var(--blue) }
+.coverage-sources b { font-size: 15px; letter-spacing: -.03em }
+.coverage-sources small { display: block; margin-top: 5px; font-size: 13px; color: var(--body) }
+.quotes { display: grid; align-items: center }
+.quotes blockquote {
+  grid-area: 1/1; font-size: clamp(38px,3.8vw,60px); line-height: 1.18; letter-spacing: -.05em;
+  font-weight: 680; text-wrap: pretty;
+}
+.quotes blockquote[hidden] { display: block; visibility: hidden }
+.quotes blockquote:not([hidden]) { animation: rise .75s var(--ease) both }
+.quotes em { color: var(--blue); font-style: normal }
+.quote-copy .text-link { margin-top: 30px }
+@media (max-width: 860px) {
+  .coverage { grid-template-columns: minmax(0,1fr); gap: 24px }
+  .coverage-sources [role=group] { display: flex; gap: 10px }
+  .coverage-sources button > .source-mark { display: none }
+  .coverage-sources button { padding: 9px 14px; border-radius: 9px; line-height: 1.35 }
+  .coverage-sources button:is([aria-pressed=true],:hover) { background: #e8f0ff; color: var(--blue-deep) }
+  .coverage-sources b { font-size: 13px }
+  .coverage-sources small { font-size: 11px }
+  .coverage-sources h2 { margin-bottom: 13px }
+  .wall-copy { width: min(620px,96%); padding-inline: 16px }
+  .logo-wall { --row-gap: 20px }
+  .logo-wall .marquee-track:nth-child(3) { visibility: hidden }
+}
+@media (max-width: 540px) {
+  .logo-wall { --row-gap: 12px; --gap: 44px }
+  .wall-copy { width: 100%; padding: 14px var(--gutter) }
+  .wall-copy h2 { font-size: clamp(24px,6.6vw,32px) }
+  .wall-copy p { font-size: 14px; margin-top: 9px }
+  .logo-wall li { font-size: 17px }
+  .logo-wall li:not(:hover) span { color: #657187 }
+  .logo-wall li svg { height: 23px; width: 23px }
+  .coverage-sources [role=group] { gap: 5px }
+  .coverage-sources button { text-align: center; padding: 9px; flex: 1 }
+  .coverage-sources button small { display: none }
+  .coverage-sources button > .source-name { margin-inline: auto }
+  .coverage-sources b { font-size: 12px }
+  .quotes blockquote { font-size: clamp(24px,6.8vw,34px) }
+  .quote-copy .text-link { margin-top: 21px }
+}

@@ -1,0 +1,118 @@
+---
+import Page from './Page.astro';
+import '../styles/agent.css';
+import '../styles/analytics.css';
+import '../styles/compliance.css';
+import '../styles/workflow.css';
+import '../styles/ecosystem.css';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { type Product } from '../data/products';
+import { solutionFor } from '../data/solutions';
+import { siteQuestions,brandQuestions,analyticsQuestions } from '../data/faq';
+import Actions from '../components/Actions.astro';
+import AgentLogos from '../components/AgentLogos.astro';
+import Ecosystem from '../components/Ecosystem.astro';
+import AgentSite from '../components/AgentSite.astro';
+import Analytics from '../components/Analytics.astro';
+import Workflow from '../components/Workflow.astro';
+import Estimator from '../components/Estimator.astro';
+import Glass from '../components/demos/Glass.astro';
+import Twins from '../components/demos/Twins.astro';
+import Workspace from '../components/demos/Workspace.astro';
+import Editor from '../components/demos/Editor.astro';
+import Chapters from '../components/marketing/Chapters.astro';
+import Questions from '../components/marketing/Questions.astro';
+import Explore from '../components/marketing/Explore.astro';
+import Insights from '../components/marketing/Insights.astro';
+import Rows from '../components/marketing/Rows.astro';
+interface Props { product: Product }
+const { product }=Astro.props;
+const { slug, pageTitle, title, description, name, chapters, close }=product;
+const analytics=slug==='analytics';
+const publisher=slug==='agent-site';
+const cms=slug==='agent-cms';
+const hero=analytics||publisher||cms;
+const publisherLayers=solutionFor('publishers').layers;
+const shopLayers=solutionFor('commerce').layers;
+const faq=analytics?analyticsQuestions:publisher?siteQuestions:cms?brandQuestions:undefined;
+---
+<Page heading={pageTitle} summary={description} parent={['Products','/products']} closing={{title:close,copy:'Walk through your current setup with our team and choose a first project for your site.'}}>
+  <section class="intro">
+    <span class="eyebrow">{name}</span>
+    <h1>{title}</h1>
+    <p>{description}</p>
+    <div class="intro-actions">
+      {cms ? <a href="/book-a-demo" class="button button-blue">Book a demo <ArrowUpRight size={17}/></a> : <Actions />}
+      {!hero && <a class="text-link" href="/docs">Read the docs <ArrowUpRight size={16}/></a>}
+    </div>
+  </section>
+  {analytics && <Glass/>}
+  {(publisher || cms) && <Twins shop={cms}/>}
+  {!hero && <div class="board-demo" id="preview"><Workspace mode={slug}/></div>}
+  {hero && <div class="paper-section logo-area"><AgentLogos /></div>}
+
+  {analytics && <>
+    <Analytics detail/>
+    <section class="portfolio-area subsection" id="preview">
+      <div data-reveal><h2>Review a publication or your whole portfolio</h2>
+      <p>Switch regions to compare reads and referrals across a sample week.</p></div>
+      <Workspace mode="analytics"/>
+    </section>
+    <Insights/>
+    <section class="banner wrap" data-reveal>
+      <div><h2>Do crawlers see more than you intended?</h2>
+      <p>Compare your publication’s policy with a sample response from each template.</p></div>
+      <a class="button button-outline" href="/products/scraper-audit">Try the sample audit <ArrowUpRight size={17}/></a>
+    </section>
+  </>}
+  {publisher && <>
+    <div class="paper-section"><Rows title="A separate edition for AI readers" lead="Keep the design, subscriptions and advertising on your main site. Set the rules for the text each assistant can retrieve." items={publisherLayers.slice(1)}/></div>
+    <section class="portfolio-area subsection">
+      <div data-reveal><h2>Trace a rule back to the article</h2><p>Toggle individual fields and review the resulting Agent Site response.</p></div>
+      <Workspace mode="content-controls"/>
+    </section>
+    <Insights/>
+  </>}
+  {cms && <>
+    <div class="paper-section"><Editor/><AgentSite/></div>
+    <div class="demo-strip"><Rows id="benchmarks" title="Can an assistant finish the job?" lead="Compare sample tasks, follow a shopping session and see how a storefront supplies the right format." items={[shopLayers[1],shopLayers[0],shopLayers[3]]}/></div>
+  </>}
+  {!hero && <>
+    <div class="paper-section"><Chapters chapters={chapters}/></div>
+    {slug==='bot-paywall' && <section class="estimate-area wrap subsection" id="pricing">
+      <div class="section-copy" data-reveal><span class="eyebrow">Revenue calculator</span><h2>What could a month of AI reads be worth?</h2><p>Choose the number of paid reads and a rate per thousand. The example shows gross revenue before fees or taxes.</p></div>
+      <Estimator/>
+    </section>}
+    <div class="paper-section"><Explore/></div>
+  </>}
+  {hero && <Workflow showSolutions={false}/>}
+  {faq && <Questions items={faq}/>}
+  <div class="ecology paper-section"><Ecosystem/></div>
+</Page>
+<script>
+  import { setupAnalytics } from '../scripts/analytics';
+  import { setupEstimate } from '../scripts/compliance';
+  if(document.querySelector('[data-analytics]')) setupAnalytics();
+  if(document.querySelector('[data-estimate]')) setupEstimate();
+</script>
+<style>
+  .intro h1 { max-width:15.5em }
+  .logo-area { display:flow-root }
+  .logo-area :global(.agent-logos) { padding-bottom:0 }
+  .logo-area + :global(.analytics) { padding-top:var(--section-gap) }
+  .board-demo { padding:clamp(74px,7vw,114px) 0 clamp(58px,6.6vw,104px); overflow:clip }
+  .portfolio-area { overflow:clip }
+  .portfolio-area > div:first-child { width:min(660px,100% - var(--gutter)*2); text-align:center; margin:0 auto 54px }
+  .portfolio-area p, .banner p { margin-top:17px }
+  .banner, .estimate-area { display:flex; align-items:center; justify-content:space-between; gap:5%; padding-block:var(--section-gap) }
+  .banner > div { max-width:655px }
+  .estimate-area :global(.estimator) { width:52%; flex:none; container-type:inline-size }
+  .demo-strip :global(.feature-card) { background:#e5ecf7 }
+  .paper-section + .paper-section:not(.logo-area) :global(.explore) { padding-top:0 }
+  @media(max-width:900px) {
+    .banner, .estimate-area { flex-direction:column; align-items:flex-start; gap:34px }
+    .estimate-area :global(.estimator) { width:100% }
+    .portfolio-area > div:first-child { margin-bottom:32px }
+    .board-demo { padding-top:50px }
+  }
+</style>

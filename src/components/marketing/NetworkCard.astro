@@ -1,0 +1,16 @@
+---
+import Arrow from '@lucide/astro/icons/arrow-up-right';
+import type { Profile } from '../../data/network';
+interface Props { profile: Profile }
+const { profile:p }=Astro.props;
+---
+<a class="property" href={p.href}>
+  <div class="property-top">
+    <i class={'publisher-mark m'+p.mark} aria-hidden="true">{p.short}</i>
+    <div>{p.access.map(a=><span>{a}</span>)}</div>
+  </div>
+  <div class="property-info">
+    <h2>{p.title}<Arrow size={19}/></h2>
+    <p>{p.description}</p>
+  </div>
+</a>

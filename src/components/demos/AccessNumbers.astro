@@ -1,0 +1,87 @@
+---
+import Arrow from '@lucide/astro/icons/arrow-right';
+import {issues,format,money} from '../../data/research';
+
+const values=issues.map(issue=>[issue.reads,issue.referrals,issue.paid,issue.gross]);
+const names=['Successful AI reads','Attributed referral visits','Licensed reads','Gross license revenue'];
+const output=(n:number,i:number)=>i===3?money(n).replace(/\.00$/,''):format(n);
+---
+<section data-dark data-figures class="numbers">
+  <div class="wrap">
+    <div class="header">
+      <h2>One month of AI traffic, by the numbers</h2>
+      <p>Explore a fictional 30-day sample from each edition of State of the Bots.</p>
+      <label>Report edition
+        <select>
+          {issues.map((issue,i)=><option value={values[i].join(',')} data-path={issue.path}>{issue.period}</option>)}
+        </select>
+      </label>
+      <a class="button button-blue" href={issues[0].path}>Explore the report <Arrow size={16}/></a>
+    </div>
+    <dl>
+      {names.map((name,i)=><div><dt>{name}</dt><dd>{output(values[0][i],i)}</dd></div>)}
+    </dl>
+    <span class="sr-only" aria-live="polite" data-announcement></span>
+  </div>
+</section>
+<script>
+  import { motionAllowed } from '../../scripts/motion';
+  const area=document.querySelector<HTMLElement>('[data-figures]');
+  if(area){
+    const select=area.querySelector('select')!;
+    const cells=Array.from(area.querySelectorAll('dd'));
+    const read=()=>select.value.split(',').map(Number);
+    const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0});
+    const number=new Intl.NumberFormat('en-US');
+    let displayed=read(),frame=0;
+    function update(start:number[]) {
+      const finish=read();
+      const begin=performance.now();
+      cancelAnimationFrame(frame);
+      area!.querySelector('a')!.href=select.selectedOptions[0].dataset.path!;
+      function draw(now:number){
+        const t=motionAllowed()&&!document.hidden?Math.min(1,Math.max(0,now-begin)/820):1;
+        displayed=finish.map((to,i)=>t===1?to:Math.round(start[i]+(to-start[i])*(1-(1-t)**4)));
+        cells.forEach((cell,i)=>cell.textContent=(i===3?currency:number).format(displayed[i]));
+        if(t<1)frame=requestAnimationFrame(draw);
+      }
+      frame=requestAnimationFrame(draw);
+    }
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      observer.disconnect();
+      update([0,0,0,0]);
+    },{threshold:.18});
+    observer.observe(area);
+    select.addEventListener('change',()=>{
+      observer.disconnect();
+      update(displayed);
+      const values=read();
+      area.querySelector('[data-announcement]')!.textContent=number.format(values[0])+' AI reads, '+currency.format(values[3])+' gross license revenue.';
+    });
+  }
+</script>
+<style>
+  .numbers { background:var(--night); color:white; padding-block:var(--section-gap) }
+  .wrap { display:grid; grid-template-columns:minmax(0,.91fr) minmax(0,1.94fr); gap:5.1vw }
+  h2 { font-size:clamp(34px,3vw,49px) }
+  p { color:#b8c5dd; margin-top:17px }
+  label { display:flex; align-items:center; gap:14px; font-size:14px; margin-block:24px; color:#d5dcf2; flex-wrap:wrap }
+  select { border-radius:8px; padding:10px var(--select-end) 10px 14px; background-color:#1b2233; border:1px solid #485168; color:white; font-size:14px }
+  dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:44px 3.2vw; align-content:center }
+  dl div { display:flex; flex-direction:column-reverse; gap:9px; justify-content:end }
+  dt { color:#cad4eb; font-size:clamp(14px,1.2vw,18px) }
+  dd { font-weight:690; font-size:clamp(42px,5.63vw,93px); line-height:1.04; letter-spacing:-.068em; font-variant-numeric:tabular-nums }
+  @media(max-width:930px) {
+    .wrap { grid-template-columns:1fr; gap:52px }
+    h2 { max-width:18em } p { max-width:35em }
+    dd { font-size:clamp(32px,8.7vw,74px) }
+    dl { gap:29px 14px }
+  }
+  @media(max-width:510px) {
+    dd { font-size:8.45vw }
+    dt { font-size:12px; line-height:1.45 }
+    select { font-size:16px }
+  }
+  @media(scripting:none) { label {display:none} .button {margin-top:20px} }
+</style>

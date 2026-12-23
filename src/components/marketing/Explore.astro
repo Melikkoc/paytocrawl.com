@@ -1,0 +1,35 @@
+---
+import Arrow from '@lucide/astro/icons/arrow-right';
+import { audiences } from '../../data/solutions';
+import News from '@lucide/astro/icons/newspaper';
+import Audio from '@lucide/astro/icons/audio-lines';
+import Cart from '@lucide/astro/icons/shopping-bag';
+const symbols = [News,Audio,Cart];
+const { skip = '' } = Astro.props;
+---
+<section class="explore wrap" data-reveal>
+  <div class="subheading"><div><h2>How will agents use your site?</h2></div></div>
+  <div class="paths">
+    {audiences.map(({slug,name,intro},i)=>{
+      const Icon = symbols[i];
+      return slug!==skip && <a href={'/solutions/'+slug}>
+        <div class="stamp"><Icon size={28} stroke-width={1.6}/></div>
+        <div><h3>For {name.toLowerCase()}</h3><p>{intro}</p></div>
+        <Arrow size={19}/>
+      </a>
+    })}
+  </div>
+</section>
+<style>
+  .explore { padding-block:var(--section-gap) }
+  .paths { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:16px }
+  .paths a { display:grid; gap:40px 12px; grid-template-columns:minmax(0,1fr) auto; align-items:end; background:var(--ice); border:1px solid var(--keyline); padding:var(--card-pad); border-radius:19px; transition:transform .4s var(--ease),background .4s,box-shadow .4s }
+  .stamp { grid-column:1/-1; display:grid; place-items:center; width:55px; height:55px; background:#fff; border:1px solid var(--keyline); border-radius:15px; color:var(--blue); box-shadow:0 6px 12px #20396a0d; transform:rotate(-5deg); transition:transform .45s var(--ease) }
+  .paths h3 { font-size:22px }
+  .paths p { margin-top:5px; font-size:14px }
+  .paths a:hover { background:white; box-shadow:var(--shadow); transform:translateY(-5px) }
+  .paths a:hover .stamp { transform:rotate(0) scale(1.05) }
+  .paths a > svg { margin-bottom:3px; transition:transform .4s var(--ease) }
+  .paths a:hover > svg { color:var(--blue); transform:translateX(5px) }
+  @media(max-width:700px) { .paths a { gap:24px } .paths h3 { font-size:20px } }
+</style>

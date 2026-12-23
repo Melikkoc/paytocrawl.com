@@ -1,0 +1,139 @@
+---
+import perplexity from '@lobehub/icons-static-svg/icons/perplexity-color.svg?url&no-inline';
+import claude from '@lobehub/icons-static-svg/icons/claude-color.svg?url&no-inline';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+const totals = [40,65,58,87,68,82];
+---
+<div class="glass-horizon" data-animate data-tilt aria-hidden="true">
+  <div class="glass-stage">
+    <div class="sheet blank one"></div>
+    <div class="sheet blank two"></div>
+    <div class="sheet dot-sheet">
+      <div class="pane loop">
+        <img src={perplexity} alt="" width="24" height="24"/>
+        <b>Perplexity</b>
+        <span>48K reads · 180 referrals</span>
+        <div class="matrix">
+          <svg viewBox="0 0 220 166">
+            {Array.from({length:48},(_,i)=><circle class:list={['loop',{lit:i===47}]} cx={12+i%8*28} cy={12+Math.floor(i/8)*28} r="10"/>)}
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="sheet center">
+      <div class="pane loop">
+        <b>AI crawler traffic</b>
+        <span>Monthly requests to your site</span>
+        <div class="big-number">1.2M <small><ArrowUpRight size="1.2em"/> 18%</small></div>
+        <svg viewBox="0 0 268 166">
+          {[8,46,84,122,160].map(y=><path d={'M0 '+y+'h268'} stroke="#a9b5cb" stroke-opacity=".44"/>)}
+          {totals.map((v,i)=><rect class="loop" x={10+44*i} y={160-v*1.65} width="27" height={v*1.65} rx="13.5"/>)}
+        </svg>
+        <div class="ticks">{['Jan','Feb','Mar','Apr','May','Jun'].map(m=><span>{m}</span>)}</div>
+      </div>
+    </div>
+    <div class="sheet curve">
+      <div class="pane loop">
+        <img src={claude} alt="" width="24" height="24"/>
+        <b>Visits from Claude</b>
+        <span>People following a citation</span>
+        <div class="big-number">1,900</div>
+        <svg viewBox="0 0 240 110">
+          {[10,45,80].map(y=><path d={'M0 '+y+'h240'} stroke="#a9b5cb" stroke-opacity=".42" />)}
+          <path class="loop" pathLength="100" stroke="#204ff5" stroke-linecap="round" fill="none" stroke-width="6" d="M4 84 Q25 83 36 61 T72 63 T112 38 T176 49 T209 30 T236 12"/>
+        </svg>
+      </div>
+    </div>
+    <div class="sheet blank four"></div>
+    <div class="sheet blank five"></div>
+  </div>
+</div>
+<script>
+  import { motionAllowed, onStage } from '../../scripts/motion';
+  const zone = document.querySelector<HTMLElement>('[data-tilt]')!;
+  onStage(zone, () => {
+    let frame = 0;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      zone.style.setProperty('--tilt', ((e.clientX/innerWidth-.5)*8).toFixed(2)+'deg');
+    };
+    const reset = () => zone.style.setProperty('--tilt','0deg');
+    const sync = () => {
+      frame = 0;
+      const progress = Math.max(0, Math.min(1, (innerHeight * .4 - zone.getBoundingClientRect().top) / innerHeight));
+      zone.style.setProperty('--offset', progress.toFixed(3));
+    };
+    const scroll = () => { frame ||= requestAnimationFrame(sync) };
+    sync();
+    addEventListener('scroll', scroll, {passive:true});
+    zone.addEventListener('pointermove',move);
+    zone.addEventListener('pointerleave',reset);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener('scroll',scroll);
+      zone.removeEventListener('pointermove',move);
+      zone.removeEventListener('pointerleave',reset);
+      if (!motionAllowed()) { reset(); zone.style.removeProperty('--offset') }
+    }
+  });
+</script>
+<style>
+  .glass-horizon {
+    --offset:0; --tilt:0deg; position:relative; isolation:isolate; overflow:clip;
+    margin-top: clamp(14px,2.4vw,48px); mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 77%,transparent);
+  }
+  .glass-stage { position:relative; width:min(100%,1780px); aspect-ratio: 2.45; margin:auto; container-type:inline-size }
+  .glass-stage::before { content:''; position:absolute; inset:24% -12% 0; background:radial-gradient(ellipse at 42% 60%,#d1ddf5a1 0,transparent 69%) }
+  .sheet {
+    position:absolute; transform-style:preserve-3d; width:19.2%; aspect-ratio: .95;
+    font-size: 1.05cqw; transform:translateY(calc(var(--offset)*var(--fall,0%))) rotateZ(-8deg) skewY(-6deg) scaleX(.82) rotateY(var(--tilt));
+    transition:transform .65s var(--ease);
+  }
+  .sheet::before { content:''; position:absolute; top:97%; left:6%; width:104%; height:58%; background:linear-gradient(175deg, #25397070, #637aae31 58%,transparent); transform:skewX(47deg); transform-origin:top left; filter:blur(1.05cqw); border-radius:1em }
+  .one { left:-11%; top:1%; --fall:-20% }
+  .two { left:-1.6%; top:12%; --fall:6% }
+  .dot-sheet { left:9.5%; top:24%; --fall:-15% }
+  .center { left:38.2%; width:23%; top:15%; --fall:10%; transform:translateY(calc(var(--offset)*var(--fall))) rotate(-2deg) skewY(-6deg) scaleX(.93) rotateY(var(--tilt)) }
+  .curve { left:68.1%; top:30%; --fall:-24% }
+  .four { left:82%; top:41%; --fall:-14% }
+  .five { left:92.5%; top:53%; --fall:8% }
+  .pane, .blank::after {
+    box-shadow:inset 4px 3px 4px #ffffffd4, inset 0 0 15px #8095c043, 0 2px 3px #a5b6d485, -.4em .2em .08em #ebf1fa, -.55em .28em .18em #b8c5dd61, 0 9px 35px #5069991c;
+    position:relative; display:block; border-radius: 1.7em; width:100%; height:100%; padding: 1.6em;
+    border:1px solid #dfe6f369; background:linear-gradient(149deg,#fff9,#fff4 34%,#f0f5ff66 80%,#fff8);
+    backdrop-filter:blur(8px);
+  }
+  .pane { animation:floatPane 6.7s ease-in-out infinite }
+  .blank::after { content:''; background:linear-gradient(160deg,#fff7,#becae26b 85%,#d3d9ecbb); backdrop-filter:blur(7px) }
+  .curve .pane { animation-delay:-2.7s }
+  .center .pane { animation-delay:-4s }
+  .pane img { width:2.55em; height:2.55em; background:white; padding:.48em; border-radius:50%; margin-bottom:.72em; box-shadow:0 2px 9px #7287b41a }
+  .pane b { display:block; font-size:1.19em; letter-spacing:-.04em; font-weight:710 }
+  .pane span { display:block; margin-top:.26em; font-size:.84em; color:var(--body); letter-spacing:-.02em }
+  .pane > svg { width:100%; height:auto }
+  .big-number { margin-block:.45em .2em; font-size:2.05em; letter-spacing:-.063em; font-weight:700; display:flex; gap:.3em; align-items:center }
+  .big-number small { display:flex; align-items:center; gap:.1em; background:#cfecdf; font-size:.42em; letter-spacing:-.01em; padding:.2em .66em; color:#157a56; border-radius:2em }
+  .matrix { margin-top:.9em }
+  .ticks { display:flex; justify-content:space-around }
+  .matrix circle { fill:#94b3ff; animation:pulseDot 3.8s ease-in-out infinite }
+  .matrix circle:nth-child(3n), .center rect:nth-child(2n) { animation-delay:-1s }
+  .matrix circle:nth-child(4n+2), .center rect:nth-child(3n) { animation-delay:-2s }
+  .matrix circle:nth-child(7n) { animation-delay:-3s }
+  .matrix .lit, .center rect:nth-last-child(3) { fill:var(--blue) }
+  .center rect { fill:#a9c2ff; animation:barRise 4.5s ease-in-out infinite; transform-origin:50% 96% }
+  .curve path.loop { stroke-dasharray:100; animation:plotStroke 6s var(--ease) infinite }
+  @keyframes floatPane { 50% { transform:translateY(-.83em) } }
+  @keyframes barRise { 50% { transform:scaleY(.63) } }
+  @keyframes pulseDot { 44% { opacity:.33 } }
+  @keyframes plotStroke { 0% {stroke-dashoffset:100} 34%,80%,100% { stroke-dashoffset:0 } 83% { opacity:1 } 94%,0% { opacity:0 } 12% { opacity:1 } }
+  @media(max-width:850px) {
+    .glass-stage { width:125%; margin-left:-12.5% }
+    .glass-horizon { margin-top:28px }
+  }
+  @media(max-width:540px) {
+    .glass-stage { width:154%; margin-left:-27% }
+    .center { width:27%; left:36%; font-size:1.22cqw }
+    .dot-sheet { left:12% }
+    .curve { left:67% }
+  }
+</style>

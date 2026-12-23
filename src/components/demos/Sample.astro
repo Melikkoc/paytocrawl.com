@@ -1,0 +1,137 @@
+---
+import type { Example } from '../../data/solutions';
+import { agents, compact, sites, rankings } from '../../data/analytics';
+import LineChart from './LineChart.astro';
+import Check from '@lucide/astro/icons/check';
+import Play from '@lucide/astro/icons/play';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Eye from '@lucide/astro/icons/eye';
+import Pen from '@lucide/astro/icons/pen-line';
+import openai from '@lobehub/icons-static-svg/icons/openai.svg?url&no-inline';
+import claude from '@lobehub/icons-static-svg/icons/claude-color.svg?url&no-inline';
+import perplexity from '@lobehub/icons-static-svg/icons/perplexity-color.svg?url&no-inline';
+interface Props { mode: Example }
+const { mode } = Astro.props;
+const marks = [openai,claude,perplexity];
+type Sheet = [string, string, string[][]];
+const views: Partial<Record<Example,Sheet>> = {
+  access: ['Content controls','/news/*', [['Headline & link','Public','Include'],['Article','Licensed','Include'],['Agency photos','Third party','Exclude']]],
+  license: ['License offers','Per 1K reads', [['Citation','Link only','Free'],['Summary','Excerpt','$0.40'],['Full display','Full text','$1.50']]],
+  readability: ['Product details','Arc One', [['Model name','Arc One','Visible'],['Price','$249','Visible'],['Warranty','2 years','Missing']]],
+  actions: ['Shopping tools','Arc One', [['Compare models','Product','Enabled'],['Check local stock','Location','Enabled'],['Reserve a pair','Pickup','Review']]],
+  sessions: ['Session trace','4.8 seconds', [['Find Arc One','2.1 s','Product'],['Select a store','1.8 s','Portland'],['Check stock','0.9 s','8 left']]],
+  protocol: ['Agent response formats','Live preview', [['Search crawler','Article','HTML'],['Answer engine','Source','Markdown'],['Shopping agent','Actions','MCP']]],
+  sources: ['Portfolio','7 days', sites.map(s=>[s.name,compact.format(s.reads[0])+' reads',s.referrals[0]+' visits'])],
+  requests: ['Request log','Today', [['/news/rail','11:04:36','200 OK'],['/premium','11:04:42','402 Offer'],['/members','11:04:47','403 Blocked']]],
+  referrals: ['AI referrals','7 days', agents.map(a=>[a.title,compact.format(a.reads[0])+' reads', a.referrals[0]+' visits'])],
+  pages: ['Most read pages','7 days', rankings.map(r=>[r.path,'AI reads',compact.format(r.reads[0])])],
+};
+const view = views[mode];
+---
+<div class="sample panel stack" data-animate data-sample={mode}>
+  {view && <>
+    <div class="panel-top"><b>{view[0]}</b><span class="tag neutral">{view[1]}</span></div>
+    <div class="records">
+      {view[2].map(([label,mid,outcome],i)=><div class="record">
+        <b>{mode==='referrals'? <img src={marks[i]} width="19" height="19" alt=""/> :
+          <i class="record-index">0{i+1}</i>}{label}</b>
+        <span>{mid}</span>
+        <span class:list={['tag',{
+          negative:/Missing|Exclude|403/.test(outcome),
+          positive:/Visible|Enabled|Include|200|visits|left/.test(outcome),
+        }]}>{outcome}</span>
+      </div>)}
+    </div>
+  </>}
+  {mode==='traffic' && <>
+    <div class="panel-top"><b>AI reads by platform</b><span class="tag neutral">7 days</span></div>
+    <div class="key">{agents.map(a=><span>{a.title}</span>)}</div>
+    <LineChart series={agents.map(a=>a.samples[0])} max={23} compact />
+    <div class="axis"><span>Monday</span><span>Sunday</span></div>
+  </>}
+  {mode==='price' && <>
+    <div class="panel-top"><b>Bot Paywall</b><span class="tag neutral">Sample month</span></div>
+    <div class="bill"><small>Paid reads</small><span>180,000</span></div>
+    <div class="bill"><small>Rate per 1,000</small><span>$5.00</span></div>
+    <div class="bill last"><b>Gross revenue</b><b>$900.00</b></div>
+  </>}
+  {mode==='editor' && <>
+    <div class="panel-top"><b><Pen size={15}/> Answer editor</b><span class="tag neutral">Arc One</span></div>
+    <div class="draft">
+      <small>How long does the battery last?</small>
+      <b>Up to 36 hours with noise cancellation on.</b>
+    </div>
+    <a class="text-link" href="/products/agent-cms#editor"><Eye size={16}/> Edit a sample answer <ArrowRight size={15}/></a>
+  </>}
+  {mode==='benchmark' && <>
+    <div class="panel-top"><b>Find local stock</b><button type="button" class="play-check" data-run><Play size={12}/> Run test</button></div>
+    <div class="records">
+      {['Find the correct model','Choose Portland','Check inventory'].map((step,i)=><div class="record test">
+        <b><i class="record-index">0{i+1}</i>{step}</b>
+        <span class="tag positive" data-pass><Check size={12}/> Passed</span>
+      </div>)}
+    </div>
+    <span class="sr-only" aria-live="polite" data-run-result>3 of 3 sample steps passed</span>
+  </>}
+</div>
+<script>
+  import { motionAllowed } from '../../scripts/motion';
+  for(const sample of document.querySelectorAll<HTMLElement>('[data-sample=benchmark]')) {
+    const start=sample.querySelector<HTMLButtonElement>('[data-run]')!;
+    const marks=Array.from(sample.querySelectorAll<HTMLElement>('[data-pass]'));
+    const output=sample.querySelector('[data-run-result]')!;
+    start.addEventListener('click',async()=>{
+      start.disabled=true;
+      output.textContent='Checking sample steps';
+      marks.forEach(item=>{item.classList.remove('positive'); item.textContent='Pending'});
+      for(const item of marks) {
+        item.textContent='Checking';
+        await new Promise(resolve=>setTimeout(resolve,motionAllowed()?640:70));
+        item.classList.add('positive');
+        item.textContent='✓ Passed';
+      }
+      start.disabled=false;
+      output.textContent='3 of 3 sample steps passed';
+    });
+  }
+</script>
+<style>
+  .sample { display:flex; flex-direction:column; justify-content:space-between; width:100%; min-width:0; text-align:left; color:var(--ink); min-height:226px; container-type:inline-size }
+  .sample .panel-top { margin-bottom:16px }
+  .sample .panel-top b { font-size:clamp(14px,4.7cqw,18px) }
+  .records { display:grid; gap:0; flex:1 }
+  .record { display:grid; grid-template-columns:1.75fr .95fr auto; gap:10px; align-items:center; min-height:46px; border-top:1px solid #e6ecf5; font-size:13px }
+  .record.test { grid-template-columns:1fr auto }
+  .record b { display:flex; align-items:center; gap:10px; overflow-wrap:anywhere; font-size:inherit }
+  .record-index { font:500 10px var(--mono); color:var(--body) }
+  .record span:not(.tag) { color:var(--body); font-size:12px }
+  .sample.entered .record { animation:recordIn .6s var(--ease) both }
+  .sample.entered .record:nth-child(2) { animation-delay:.1s }
+  .sample.entered .record:nth-child(3) { animation-delay:.2s }
+  @keyframes recordIn { from {opacity:0; transform:translateY(7px)} }
+  .key, .axis { display:flex; gap:14px; font-size:11px; color:var(--body); align-items:center; flex-wrap:wrap }
+  .key { margin-bottom:10px }
+  .key span { display:inline-flex; gap:5px; align-items:center }
+  .key span::before { content:''; display:block; width:7px; height:7px; border-radius:50%; background:var(--blue) }
+  .key span:nth-child(2)::before { background:#ea835e }
+  .key span:last-child::before { background:#1aa780 }
+  .axis { justify-content:space-between; font:400 11px var(--mono) }
+  .bill { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid var(--keyline); font-variant-numeric:tabular-nums }
+  .bill.last { font-size:16px; padding-bottom:0 }
+  .bill.last b:last-child { color:var(--blue); font-size:20px; letter-spacing:-.05em }
+  .draft { display:grid; gap:7px; background:var(--ice); border:1px solid var(--keyline); padding:16px; border-radius:10px; margin-bottom:14px }
+  .play-check { display:inline-flex; gap:6px; align-items:center; background:var(--blue); color:white; padding:8px 13px; font-size:12px; border-radius:50px; font-weight:600 }
+  .play-check:disabled { opacity:.55 }
+  @container(max-width:350px) {
+    .record { gap:6px; grid-template-columns:auto auto; font-size:12px }
+    .record span:not(.tag) { display:none }
+    .record .tag { justify-self:end }
+    .key { gap:8px; font-size:10px }
+    .sample .text-link { font-size:12px; gap:5px }
+  }
+  @container(max-width:255px) {
+    .record-index { display:none }
+    .sample .panel-top { flex-wrap:wrap }
+    .record .tag { font-size:10px }
+  }
+</style>

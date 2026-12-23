@@ -1,0 +1,30 @@
+---
+import Page from '../layouts/Page.astro';
+import { privacy } from '../data/legal';
+import '../styles/reading.css';
+import Back from '@lucide/astro/icons/arrow-left';
+---
+<Page heading="Privacy Policy for the Local Preview" summary="Learn how the PayToCrawl preview handles form submissions, example workspace data, technical requests and external links." parent={['Legal','/legal']} noindex>
+  <div class="wrap folio">
+    <aside class="folio-head">
+      <a class="back-link" href="/legal"><Back size={16}/> All documents</a>
+      <nav aria-label="Privacy sections">{privacy.map(([id,title])=><a href={'#'+id}>{title}</a>)}</nav>
+    </aside>
+    <article class="folio-content">
+      <h1>Privacy policy</h1>
+      <p class="notice">This notice describes the local PayToCrawl preview. Please use sample information in all forms.</p>
+      <div class="prose">
+        {privacy.map(([id,title,text])=><section class="topic" id={id}><h2>{title}</h2><p>{text}</p></section>)}
+      </div>
+    </article>
+  </div>
+</Page>
+<style>
+  .folio { grid-template-columns: minmax(0,.83fr) minmax(0,1fr) }
+  .folio-head { align-items:start; min-height:min(700px,calc(100svh - 193px)); gap:26px }
+  nav { display:grid; gap:24px }
+  nav a { font-size:15px; font-weight:540 }
+  nav a:hover { color:var(--blue) }
+  h1 { font-size:clamp(33px,3vw,48px); margin:0 0 23px }
+  @media(max-width:870px) { .folio-head { min-height:0 } nav { display:none } }
+</style>

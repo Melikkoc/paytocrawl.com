@@ -1,0 +1,165 @@
+import { test, expect } from '@playwright/test';
+
+test.use({ reducedMotion: 'no-preference' });
+
+test('only same-origin assets load, and the 3D module loads near the revenue example', async ({page, baseURL}) => {
+  const issues: string[] = [];
+  const assets: string[] = [];
+  page.on('pageerror', error => issues.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') issues.push(message.text());
+  });
+  page.on('request', request => {
+    if (request.url().startsWith('data:')) return;
+    if (new URL(request.url()).origin !== baseURL) issues.push('Unexpected request to ' + request.url());
+    assets.push(request.url());
+  });
+  page.on('response', r => { if (r.status() >= 400) issues.push('Failed to load ' + r.url()) });
+  await page.goto('/');
+  await expect(page.locator('.data-wave')).toHaveJSProperty('width',1440);
+  expect(assets.some(url => url.includes('/renderer.'))).toBeFalsy();
+  for (const selector of ['.agent-preview', '.gallery-stage', '#analytics', '.ask', '#compliance', '#how-it-works', '#solutions', '.film', '.ecosystem', '.closing']) {
+    await page.locator(selector).evaluate(node => node.scrollIntoView({block:'center', behavior:'instant'}));
+    if (selector === '.film') {
+      await expect.poll(() => assets.some(url => url.includes('/renderer.'))).toBeTruthy();
+      await expect(page.locator('.playback')).toHaveAccessibleName('Pause animation');
+      await expect(page.locator('.film-progress i')).not.toHaveCSS('transform', 'none');
+    }
+  }
+  await expect.poll(() => page.locator('.letterpress img').first().evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(issues).toEqual([]);
+});
+
+test('motion settings keep the page readable and every example interactive', async ({page}) => {
+  await page.goto('/');
+  const button = page.locator('[data-motion]');
+  await button.click();
+  await expect(page.locator('html')).toHaveAttribute('data-paused','');
+  await expect(button).toHaveAccessibleName('Resume site animations');
+  await expect(page.locator('.gallery')).not.toHaveClass(/pinned/);
+  await expect(page.locator('.agent-response')).toHaveCSS('opacity','1');
+  await expect(page.locator('.agent-logos .marquee-track')).toHaveCSS('animation-play-state','paused');
+  await page.getByRole('button',{name:'Errors'}).click();
+  await expect(page.locator('.conversation:visible p')).toHaveCSS('opacity','1');
+  await expect(page.locator('.playback')).toHaveAccessibleName('Play animation');
+  await page.locator('.stats button').nth(1).click();
+  await expect(page.locator('.film-copy div:visible')).toHaveCSS('opacity','1');
+  await page.getByRole('button',{name:/Nieman Lab/}).click();
+  await expect(page.locator('blockquote:visible')).toHaveCSS('opacity','1');
+  await page.locator('.closing').evaluate(el => el.scrollIntoView({behavior:'instant'}));
+  await expect(page.locator('.letterpress .pay')).toHaveCSS('transform','none');
+  await button.click();
+  await expect(button).toHaveAccessibleName('Pause site animations');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.locator('.gallery')).not.toHaveClass(/pinned/);
+  await expect(page.locator('.playback')).toHaveAccessibleName('Play animation');
+});
+
+test('desktop scroll drives the horizontal gallery without stealing range keys', async ({page}) => {
+  await page.goto('/');
+  const gallery = page.locator('.gallery');
+  if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+    await expect(gallery).toHaveClass(/pinned/);
+    await gallery.evaluate(node => node.scrollIntoView({behavior:'instant'}));
+    await expect(page.locator('.route-card')).toBeInViewport({ratio:.7});
+    await page.evaluate(() => window.scrollBy({top:670,behavior:'instant'}));
+    await expect(page.locator('.route-card')).not.toBeInViewport();
+    await expect(page.locator('.session-card')).toBeInViewport({ratio:.8});
+    await page.locator('[data-next]').click();
+    await expect(page.locator('.compare-card')).toBeInViewport({ratio:.9});
+    const range = page.locator('[data-compare] input');
+    await range.press('ArrowLeft');
+    await expect(range).toHaveValue('52');
+    await page.locator('[data-next]').click();
+    await expect(page.locator('[data-next]')).toHaveAttribute('aria-disabled','true');
+    await expect(page.locator('.cms-card')).toBeInViewport({ratio:.9});
+  }
+});
+
+test('analytics galleries stay aligned, follow page scroll and retain the current card on resize', async ({page}) => {
+  for (const path of ['/products/analytics','/products/agent-site']) {
+    const directLink=path==='/products/agent-site';
+    await page.setViewportSize(directLink ? {width:1440,height:950} : {width:1467,height:826});
+    await page.goto(path+(directLink ? '#insights-heading' : ''));
+    await page.evaluate(() => document.fonts.ready);
+    const gallery=page.getByRole('region',{name:'Analytics examples'});
+    const cards=gallery.locator('article');
+    const left=()=>cards.first().evaluate(card=>card.getBoundingClientRect().left);
+    const pinned=await page.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches);
+    if(pinned) {
+      await expect(gallery).toHaveClass(/pinned/);
+      if(!directLink) await gallery.evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-parseFloat(el.style.getPropertyValue('--offset')),behavior:'instant'}));
+      await expect(gallery.locator('h2')).toBeInViewport({ratio:1});
+      const inset=await gallery.locator('h2').evaluate(el=>el.getBoundingClientRect().left);
+      expect(inset).toBeGreaterThan(32);
+      await expect.poll(async()=>Math.abs(await left()-inset)).toBeLessThan(2);
+      await expect(gallery.locator('.gallery-controls')).toBeInViewport({ratio:1});
+      const step=await cards.evaluateAll(els=>els[1].getBoundingClientRect().left-els[0].getBoundingClientRect().left);
+      await page.evaluate(top=>scrollBy({top,behavior:'instant'}),step);
+      await expect.poll(async()=>Math.abs(await left()+step-inset)).toBeLessThan(2);
+      await expect(gallery.locator('h2')).toBeInViewport({ratio:1});
+      await page.evaluate(top=>scrollBy({top:-top,behavior:'instant'}),step);
+      await expect.poll(async()=>Math.abs(await left()-inset)).toBeLessThan(2);
+      await gallery.locator('[data-next]').click();
+      await expect.poll(async()=>Math.abs(await left()+step-inset)).toBeLessThan(2);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await expect(gallery).not.toHaveClass(/pinned/);
+    const rail=gallery.locator('.gallery-window');
+    if(pinned) await expect.poll(()=>cards.nth(1).evaluate(el=>Math.round(el.getBoundingClientRect().left))).toBe(18);
+    await rail.press('End');
+    await expect(gallery.locator('[data-next]')).toHaveAttribute('aria-disabled','true');
+    await rail.press('Home');
+    await expect.poll(left).toBe(18);
+    expect(await cards.nth(1).evaluate(el=>el.getBoundingClientRect().left)).toBeGreaterThanOrEqual(389);
+  }
+});
+
+test('small screens keep native swipe and next-button navigation', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await expect(page.locator('.gallery')).not.toHaveClass(/pinned/);
+  const next = page.locator('[data-next]');
+  await next.evaluate(node => node.scrollIntoView({block:'center',behavior:'instant'}));
+  for (const cls of ['actions','session','compare','cms','protocols']) {
+    await next.click();
+    await expect(page.locator('.' + cls + '-card')).toBeInViewport({ ratio: .7 });
+    await expect.poll(() => page.locator('.' + cls + '-card').evaluate(card => card.getBoundingClientRect().x)).toBeLessThan(32);
+  }
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('the 3D feature falls back to a visible brand mark if graphics are unavailable', async ({page}) => {
+  await page.addInitScript(() => {
+    const canvas = HTMLCanvasElement.prototype;
+    const getContext = canvas.getContext;
+    Object.defineProperty(canvas, 'getContext', { value(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+      return type === 'webgl2' ? null : Reflect.apply(getContext, this, [type,...args]);
+    }});
+  });
+  await page.goto('/');
+  const module = page.waitForResponse(r => r.url().includes('/renderer.'));
+  await page.locator('.film').evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+  await module;
+  await expect(page.locator('.fallback-coin')).toBeVisible();
+  await page.locator('.stats button').last().click();
+  await expect(page.locator('.film-copy div:visible')).toContainText('$900');
+});
+
+test('direct CMS URL shows the editor on a desktop with pinned scrolling', async ({page}) => {
+  await page.goto('/#agent-cms');
+  await expect(page.locator('[data-cms]')).toBeInViewport({ratio:.9});
+  await page.locator('[data-cms-next]').click();
+  await expect(page.locator('[data-answer]')).toBeInViewport({ratio:.9});
+});
+
+test('direct links below the gallery arrive under the floating navigation', async ({page}) => {
+  for (const id of ['analytics', 'compliance', 'solutions']) {
+    await page.goto('/#' + id);
+    await expect.poll(() => page.locator('#' + id).evaluate(el => {
+      const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      return Math.abs(el.getBoundingClientRect().top - inset);
+    }), { message: 'Anchor offset for ' + id }).toBeLessThan(2);
+    await page.goto('about:blank');
+  }
+});

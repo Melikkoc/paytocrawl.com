@@ -1,0 +1,46 @@
+---
+import Page from '../layouts/Page.astro';
+import { receive } from '../server/requests';
+import Check from '@lucide/astro/icons/check';
+import Alert from '@lucide/astro/icons/circle-exclamation-point';
+import Arrow from '@lucide/astro/icons/arrow-right';
+
+export const prerender=false;
+// Native form submissions get the same validation, storage and receipt as the
+// enhanced form. Only the server-generated status and short reference are shown.
+if(Astro.request.method!=='POST')return Astro.redirect('/contact-us',303);
+const result=await receive(Astro);
+const {saved,reference,error}=await result.json();
+Astro.response.status=result.status;
+Astro.response.headers.set('Cache-Control','no-store');
+Astro.response.headers.set('X-Robots-Tag','noindex');
+const retry=result.headers.get('Retry-After');
+if(retry)Astro.response.headers.set('Retry-After',retry);
+const title=saved?'Request saved':'Request not saved';
+---
+<Page heading={title} summary="Submission status for your local PayToCrawl demo request." minimal noindex>
+  <div class="wrap receipt">
+    <article>
+      <span class:list={{error:!saved}}>{saved?<Check size={25}/>:<Alert size={25}/>}</span>
+      <h1>{title}</h1>
+      {saved ? <>
+        <p>Your request is in the local demo inbox. No email was sent or appointment scheduled.</p>
+        <small>Reference {reference.toUpperCase()}</small>
+      </> : <>
+        <p>{error}</p>
+        <p>Use your browser’s Back button to return to the form.</p>
+      </>}
+      <a class="button button-blue" href="/">Back to home <Arrow size={16}/></a>
+    </article>
+  </div>
+</Page>
+<style>
+  .receipt { display:grid; place-items:center; min-height:calc(100svh - 92px); padding:40px 0 100px }
+  article { width:min(475px,100%); background:white; padding:clamp(25px,3vw,48px); border-radius:18px; box-shadow:var(--shadow) }
+  span { display:grid; place-items:center; border-radius:50%; width:52px; height:52px; background:#ddf6ee; color:var(--positive); margin-bottom:22px }
+  .error { background:#ffeaeb; color:var(--negative) }
+  h1 { font-size:clamp(27px,2.4vw,36px) }
+  p { margin-top:16px }
+  small { display:block; font:500 13px var(--mono); color:var(--body); margin-top:19px }
+  .button { margin-top:31px }
+</style>

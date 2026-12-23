@@ -1,0 +1,98 @@
+---
+import Page from '../../layouts/Page.astro';
+import NetworkCard from '../../components/marketing/NetworkCard.astro';
+import '../../styles/network.css';
+import { profiles } from '../../data/network';
+import Search from '@lucide/astro/icons/search';
+import Chevron from '@lucide/astro/icons/chevron-down';
+---
+<Page heading="Publisher Network & AI Content Directory" type="CollectionPage" summary="Explore a sample publisher network. Find content by topic, market or access method and preview coverage, source formats and license terms.">
+  <div class="wrap network-index">
+    <section class="sub-lead">
+      <div>
+        <h1>The publisher network</h1>
+        <p>Explore {profiles.length} sample publications by topic, market or access method. These fictional profiles show how publishers can offer content to AI developers. <a href="/contact-us">Contact us</a></p>
+      </div>
+      <div class="find">
+        <label><Search size={17}/><input aria-label="Search sites" type="search" placeholder="Search sites" data-find maxlength="90"/></label>
+        <select data-method aria-label="Access method">
+          <option value="">All methods</option>
+          <option>API</option><option>MCP</option><option>Direct access</option>
+        </select>
+      </div>
+    </section>
+    <div class="property-grid" data-network>{profiles.slice(0,6).map(profile=><NetworkCard profile={profile}/>)}</div>
+    <div class="network-footer">
+      <span role="status" data-results>Showing 6 of {profiles.length} sample sites</span>
+      <button class="button button-outline" data-more>Load more <Chevron size={15}/></button>
+      <button class="text-link" data-clear hidden>Clear filters</button>
+    </div>
+    <noscript><details><summary>All sample sites</summary><ul>{profiles.map(p=><li><a href={p.href}>{p.title}</a></li>)}</ul></details></noscript>
+  </div>
+</Page>
+<script>
+  import { filterProfiles, profiles, type Profile } from '../../data/network';
+  const grid = document.querySelector<HTMLElement>('[data-network]')!;
+  const cell=grid.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
+  const find=document.querySelector<HTMLInputElement>('[data-find]')!;
+  const method=document.querySelector<HTMLSelectElement>('[data-method]')!;
+  const more=document.querySelector<HTMLButtonElement>('[data-more]')!;
+  const clear=document.querySelector<HTMLButtonElement>('[data-clear]')!;
+  const status=document.querySelector<HTMLElement>('[data-results]')!;
+  function render(p:Profile) {
+    const node=cell.cloneNode(true) as HTMLAnchorElement;
+    node.href=p.href;
+    const mark=node.querySelector('i')!;
+    mark.className='publisher-mark m'+p.mark;
+    mark.textContent=p.short;
+    node.querySelector('.property-top > div')!.replaceChildren(...p.access.map(name=>{
+      const tag=document.createElement('span');tag.textContent=name;return tag;
+    }));
+    node.querySelector('h2')!.firstChild!.textContent=p.title;
+    node.querySelector('p')!.textContent=p.description;
+    return node;
+  }
+  function update(limit=6,focus=false) {
+    const matches=filterProfiles(find.value,method.value);
+    const prev=grid.children.length;
+    const visible=matches.slice(0,limit);
+    grid.replaceChildren(...visible.map(render));
+    status.textContent=matches.length?'Showing '+visible.length+' of '+matches.length+(matches.length===1?' sample site':' sample sites'):'No sites match these filters.';
+    more.hidden=limit>=matches.length;
+    clear.hidden=!find.value&&!method.value;
+    if(focus) (grid.children[prev] as HTMLElement|undefined)?.focus({preventScroll:true});
+    const url=new URL(location.href);
+    for(const [key,value] of [['q',find.value.trim()],['access',method.value],['limit',limit>6?String(limit):'']]) {
+      if(value)url.searchParams.set(key,value); else url.searchParams.delete(key);
+    }
+    history.replaceState(null,'',url);
+  }
+  find.addEventListener('input',()=>update());
+  method.addEventListener('change',()=>update());
+  more.addEventListener('click',ev=>update(profiles.length,ev.detail===0));
+  clear.addEventListener('click',()=>{find.value='';method.value='';update();find.focus()});
+  const params=new URLSearchParams(location.search);
+  find.value=(params.get('q')||'').slice(0,90);
+  method.value=params.get('access')||'';
+  if(method.selectedIndex===-1) method.selectedIndex=0;
+  if(params.size) update(Math.max(6,Math.min(profiles.length, Math.trunc(Number(params.get('limit')))||6)));
+</script>
+<style>
+  .network-index { padding-bottom:var(--section-gap) }
+  .sub-lead { display:flex; justify-content:space-between; align-items:end; gap:32px; margin-bottom:55px }
+  .sub-lead h1 { font-size:clamp(38px,3.3vw,54px); max-width:13em }
+  .sub-lead p { max-width:65ch }
+  .find { display:flex; align-items:center; gap:10px }
+  .find label { display:flex; gap:11px; align-items:center; background:#e7edf7; padding:0 17px; border-radius:30px; color:var(--body); min-height:48px }
+  .find input { background:none; border:none; font-size:15px; flex:1; width:clamp(155px,17vw,265px); outline:none; color:var(--ink); cursor:text }
+  .find input::placeholder { color:#56647b }
+  .find label:focus-within { outline:2px solid var(--blue) }
+  .find select { font-size:13px; padding:12px var(--select-end) 12px 18px; min-height:48px; border-radius:30px; background-color:#e7edf7 }
+  .network-footer { text-align:center; display:flex; flex-direction:column; align-items:center; gap:19px; margin-top:48px }
+  .network-footer span { font-size:13px; color:var(--body) }
+  [hidden] { display:none!important }
+  @media(max-width:1040px) { .sub-lead { align-items:start; flex-direction:column; margin-bottom:32px } .find label { flex:1 } .find { width:min(580px,100%) } .find input { min-width:0; width:100% } }
+  @media(max-width:470px) { .find label { gap:6px; padding-inline:12px } .find select { --select-inset:11px; font-size:12px; padding-inline-start:14px } .find input { font-size:16px } }
+  @media(max-width:350px) { .find { display:grid; grid-template-columns:100% } }
+  @media(scripting:none) { .find,.network-footer { display:none } }
+</style>

@@ -1,0 +1,16 @@
+---
+import Actions from './Actions.astro';
+const { title = 'Build your site for the agentic internet', copy = 'Find out which AI agents already visit your site and decide what their next request is worth.' } = Astro.props;
+---
+<section class="closing" aria-labelledby="closing-title">
+  <div class="wrap" data-reveal>
+    <h2 id="closing-title">{title}</h2>
+    <p>{copy}</p>
+    <Actions />
+  </div>
+  <div class="letterpress" aria-hidden="true" data-animate>
+    {['pay','to','crawl'].map(word => (
+      <img class={word} alt="" width="1634" height="504" src="/letterpress.svg" loading="lazy" decoding="async" />
+    ))}
+  </div>
+</section>

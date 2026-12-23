@@ -1,0 +1,44 @@
+---
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
+import Volume from '@lucide/astro/icons/volume-2';
+import Mute from '@lucide/astro/icons/volume-x';
+
+const numbers = [
+  ['1M', 'AI reads in 30 days', 'Total reads across three AI platforms'],
+  ['180K', 'Licensed reads', 'Reads covered by a paid license'],
+  ['$5', 'Price per 1,000 reads', 'Example rate for summarization'],
+  ['$900', 'Gross license revenue', 'Illustrative monthly revenue'],
+];
+---
+<section id="revenue-example" class="report wrap" aria-labelledby="report-title" data-report>
+  <div class="section-heading" data-reveal>
+    <div class="section-copy">
+      <h2 id="report-title">What a month of AI traffic can earn</h2>
+      <p>Follow a sample month on the Forma Agent Site, from the first AI request to the revenue from licensed summaries.</p>
+    </div>
+  </div>
+  <div class="film" data-dark>
+    <div class="fallback-coin" aria-hidden="true"><img src="/favicon.svg" loading="lazy" alt="" width="140" height="140" /></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="film-copy" aria-hidden="true">
+      {numbers.map(([value, name], i) => <div hidden={i!==0}><b>{value}</b><span>{name}</span></div>)}
+    </div>
+    <div class="film-bar">
+      <button class="playback" type="button" aria-label="Play animation">
+        <Play size={16} /><Pause size={16} />
+      </button>
+      <div class="film-progress" aria-hidden="true"><i></i></div>
+      <button class="sound-toggle" type="button" aria-pressed="false">
+        <span>Sound off</span><i><Mute size={17} /><Volume size={17} /></i>
+      </button>
+    </div>
+  </div>
+  <div class="stats" role="group" aria-label="Explore the sample month">
+    {numbers.map(([value,,caption], i) => (
+      <button type="button" aria-pressed={i===0 ? 'true':'false'}>
+        <strong>{value}</strong><span>{caption}</span>
+      </button>
+    ))}
+  </div>
+</section>

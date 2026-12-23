@@ -1,0 +1,54 @@
+---
+import Page from '../layouts/Page.astro';
+import Lookup from '../components/resources/Lookup.astro';
+import { scrapers,types } from '../data/scrapers';
+import Arrow from '@lucide/astro/icons/arrow-up-right';
+---
+<Page heading="Scraper Index & Web Data Services" type="CollectionPage" summary="A publisher’s guide to web data services, archives and extraction frameworks. Compare the kind of content they process and the formats they describe.">
+  <section class="wrap sheet">
+    <div class="sub-lead">
+      <h1>Scraper index</h1>
+      <h2>State of the Bots</h2>
+      <p>Compare the kinds of data that web collection services describe. A service name in a log rarely tells the whole story about who requested your material.</p>
+    </div>
+    <Lookup label="Types" categories={types} total={scrapers.length} placeholder="Search services"/>
+    <div role="region" aria-label="Web data service comparison" tabindex="0" class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Service</th><th colspan="2">About the service</th><th colspan="2">Content and delivery</th></tr>
+          <tr><th>Source</th><th>Category</th><th>Overview</th><th>Material</th><th>Typical output</th></tr>
+        </thead>
+        <tbody>
+          {scrapers.map(([name,type,input,output,notes,link])=>
+            <tr data-entry={[name,type,input,output,notes].join(' ')} data-group={type}>
+              <th scope="row"><a href={link} target="_blank" rel="noopener noreferrer">{name}<Arrow size={14}/></a></th>
+              <td><span class="tag neutral">{type}</span></td><td>{notes}</td><td>{input}</td><td>{output}</td>
+            </tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">The service links lead to public documentation or product descriptions. This directory makes no claims about access to a particular site.</p>
+    <div class="links"><a class="button button-blue" href="/products/scraper-audit">Explore Scraper Audit <Arrow size={16}/></a><a class="text-link" href="/reports">Read the reports <Arrow size={15}/></a></div>
+  </section>
+</Page>
+<style>
+  .sheet { padding-bottom:var(--section-gap) }
+  .sub-lead { margin-bottom:42px }
+  .sub-lead h2 { color:var(--body); margin-top:4px }
+  .table-wrap { background:white; border:1px solid var(--keyline); border-radius:16px; overflow:auto }
+  table { width:100%; min-width:930px; border-spacing:0; font-size:14px; text-align:left }
+  th,td { padding:19px 21px; border-right:1px solid var(--keyline); border-bottom:1px solid var(--keyline); line-height:1.55 }
+  thead th { background:#e4ebf9; padding-block:15px; letter-spacing:-.025em }
+  thead tr+tr th { color:var(--body); background:#eef3fc; font-weight:550; font-size:13px }
+  tr > *:last-child { border-right:0 }
+  tbody tr:last-child > * { border-bottom:0 }
+  tbody th { position:sticky; left:0; background:white }
+  tbody tr:hover > * { background:#f7faff }
+  th a { display:flex; gap:10px; align-items:center; white-space:nowrap }
+  tbody th svg, th a:hover { color:var(--blue) }
+  td { color:var(--body) }
+  td:nth-child(3) { min-width:290px; width:40% }
+  .table-note { font-size:13px; margin-top:19px }
+  .links { display:flex; gap:26px; align-items:center; flex-wrap:wrap; margin-top:42px }
+  @media(max-width:700px) { th,td { padding:14px 12px } table { font-size:13px } }
+</style>

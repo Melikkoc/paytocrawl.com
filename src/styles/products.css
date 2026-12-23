@@ -1,0 +1,66 @@
+.section-copy { max-width: 640px }
+.section-copy > p { margin-top: 16px; max-width: 61ch }
+.eyebrow {
+  display: inline-flex; align-items: center; padding: 7px 14px; margin-bottom: 15px;
+  background: #dfe9ff; color: var(--blue-deep); border: 1px solid #d5e4ff; border-radius: 7px;
+  font-size: 13px; font-weight: 610; line-height: 1.3; letter-spacing: -.012em;
+}
+.section-actions { display: flex; align-items: center; gap: 9px; margin-top: 33px }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; margin-bottom: 42px }
+.section-heading .button { flex-shrink: 0 }
+.feature-card {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  gap: 34px; min-width: 0; border-radius: 22px; background: var(--tile); padding: var(--card-pad);
+  box-shadow: inset 0 0 0 1px #52689909;
+}
+.card-copy { position: relative; z-index: 1; pointer-events: none }
+.card-copy a, .card-copy button { pointer-events: auto }
+.card-copy p { margin-top: 7px; font-size: 14.5px; line-height: 1.68; max-width: 68ch }
+.card-copy .text-link { margin-top: 22px; line-height: 1.65 }
+.panel {
+  position: relative; background: linear-gradient(120deg,#f9fbff 0%,white 48%);
+  padding: clamp(20px, 1.8vw, 26px); border-radius: 17px; font-size: 14px; line-height: 1.5;
+  box-shadow: var(--shadow);
+}
+.stack { isolation: isolate; margin-bottom: 14px }
+.stack::before, .stack::after {
+  content: ''; pointer-events: none; position: absolute; inset: auto 14px -10px;
+  height: 11px; border-radius: 0 0 12px 12px; background: #ffffff9e; z-index: -1;
+}
+.stack::after { inset-inline: 25px; bottom: -19px; opacity: .6 }
+.panel b { font-weight: 680; letter-spacing: -.01em }
+.panel small { display: block; font-size: 12.5px; line-height: 1.55; color: var(--body) }
+.panel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 15px }
+.panel-top b { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; letter-spacing: -.03em }
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--blue-deep); background: #e2edff; font-size: 11px; border-radius: 5px;
+  font-weight: 600; padding: 4px 7px; line-height: 1.33; white-space: nowrap;
+}
+.tag.positive { color: var(--positive); background: #def5ec }
+.tag.negative { color: var(--negative); background: #ffeaeb }
+.tag.neutral { background: #eef2f7; color: var(--body) }
+.avatar {
+  flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  color: white; background: #161e2f;
+}
+.blueprint { position: relative; isolation: isolate }
+.blueprint::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(circle, #97afd480 1px, transparent 1.15px);
+  background-size: 15px 15px;
+  mask-image: radial-gradient(ellipse at center, black 2%, transparent 76%);
+}
+@media (max-width: 940px) {
+  .section-heading { align-items: flex-start; flex-direction: column; gap: 23px; margin-bottom: 32px }
+}
+@media (max-width: 640px) {
+  .section-actions { margin-top: 24px }
+  .section-actions .button { padding: 0 19px }
+  .card-copy p { font-size: 14px }
+  .panel { padding: 16px; border-radius: 13px; font-size: 13px }
+  .panel-top b { font-size: 14px }
+  .panel small { font-size: 12px }
+  .feature-card { border-radius: 18px }
+  .tag { font-size: 10px }
+}

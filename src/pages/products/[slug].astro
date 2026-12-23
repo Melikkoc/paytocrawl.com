@@ -1,0 +1,6 @@
+---
+import ProductPage from '../../layouts/Product.astro';
+import { catalogue } from '../../data/products';
+export const getStaticPaths=()=>catalogue.map(product=>({params:{slug:product.slug},props:{product}}));
+---
+<ProductPage product={Astro.props.product}/>

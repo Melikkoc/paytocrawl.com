@@ -1,0 +1,8 @@
+---
+import Page from '../layouts/Page.astro';
+import ContactForm from '../components/marketing/ContactForm.astro';
+---
+<Page heading="Product Feedback" summary="Share feedback on PayToCrawl products, report a site issue or suggest an improvement to the publisher and developer tools." type="ContactPage">
+  <div class="wrap form-space"><ContactForm kind="feedback"/></div>
+</Page>
+<style>.form-space { padding-block:var(--intro-top) var(--section-gap) }</style>

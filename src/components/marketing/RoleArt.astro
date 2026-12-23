@@ -1,0 +1,31 @@
+---
+interface Props { index:number }
+const {index}=Astro.props;
+const shade=['#1649ef','#9c4127','#2d706e','#35318f','#172237','#8c423e'][index];
+const tint=['#cbdcff','#f8d3c3','#c3e6e3','#e1dfff','#d6deed','#f5d4ce'][index];
+---
+<div class={'role-art type-'+index} data-animate aria-hidden="true">
+  <svg viewBox="0 0 236 236" fill="none">
+    <rect width="236" height="236" fill={tint}/>
+    <g class="studio-icon" stroke={shade} stroke-width="1.5">
+      {index===0&&Array.from({length:10},(_,i)=><path d={'M'+(44+i*4)+' '+(46+i*10)+' L'+(187-i*3)+' '+(67+i*10)+' L'+(187-i*3)+' '+(95+i*10)+' L'+(44+i*4)+' '+(77+i*10)+'Z'} fill={i%3===0?shade:tint}/>)}
+      {index===1&&Array.from({length:19},(_,i)=><ellipse rx="39" ry="81" cx="118" cy="118" transform={'rotate('+(i*10)+' 118 118)'}/>)}
+      {index===2&&Array.from({length:13},(_,i)=><path d={'M'+(23+i*6)+' 160 Q'+(91-i*3)+' 80 119 '+(138-i*7)+' T'+(214-i*3)+' '+(120+i*4)} />)}
+      {index===3&&Array.from({length:18},(_,i)=><rect x={38+i*3.7} y={38+i*3.7} width={160-i*7.4} height={160-i*7.4} rx={i*1.6} transform={'rotate('+(15+i*3)+' 118 118)'}/>)}
+      {index===4&&Array.from({length:12},(_,i)=><path d={'M38 '+(169-i*5)+' C90 '+(158+i*3)+',128 '+(51+i*11)+',198 '+(51+i*5)} stroke-width="2.5"/>)}
+      {index===5&&Array.from({length:24},(_,i)=><circle cx={118+Math.cos(i*Math.PI/12)*49} cy={118+Math.sin(i*Math.PI/12)*49} r="34" />)}
+    </g>
+    <circle cx="118" cy="118" r="13" fill={shade}/>
+    <circle cx="118" cy="118" r="4" fill="white"/>
+  </svg>
+</div>
+<style>
+  .role-art { width:clamp(150px,16vw,235px); border-radius:50%; overflow:hidden; margin:0 auto 29px }
+  .studio-icon { transform-origin:118px 118px; transition:transform 1.3s var(--ease) }
+  .role-art svg { width:100%; transition:transform .7s var(--ease) }
+  .role-art:hover svg { transform:scale(1.11) }
+  .role-art:hover .studio-icon { transform:rotate(53deg) }
+  .role-art.entered { animation:rollIn 1.2s var(--ease) both }
+  @keyframes rollIn { from { opacity:.25; transform:rotate(-30deg) scale(.93) } }
+  @media(max-width:680px) { .role-art { width:clamp(103px,32vw,164px); margin-bottom:19px } }
+</style>

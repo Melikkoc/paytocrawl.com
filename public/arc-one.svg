@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none">
+  <title>Forma Arc One headphones in midnight blue</title>
+  <defs>
+    <linearGradient id="frame" x1="20" x2="263" y1="30" y2="190" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#050d25"/><stop offset=".18" stop-color="#566981"/><stop offset=".5" stop-color="#1b2c4b"/>
+      <stop offset=".91" stop-color="#101829"/><stop offset="1" stop-color="#546883"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#384564"/><stop offset=".25" stop-color="#131e34"/><stop offset=".7" stop-color="#07111c"/><stop offset="1" stop-color="#344668"/>
+    </linearGradient>
+    <linearGradient id="edge" x1=".1" x2=".8" y1="0" y2="1">
+      <stop stop-color="#c1cfe0"/><stop offset=".12" stop-color="#647c99"/><stop offset=".38" stop-color="#273b56"/>
+      <stop offset=".82" stop-color="#0d1931"/><stop offset=".95" stop-color="#40597d"/><stop offset="1" stop-color="#172947"/>
+    </linearGradient>
+    <linearGradient id="finish" x1="0" x2=".85" y1="0" y2="1">
+      <stop stop-color="#b5cbe6"/><stop offset=".2" stop-color="#6681a6"/><stop offset=".55" stop-color="#364964"/>
+      <stop offset=".75" stop-color="#243955"/><stop offset="1" stop-color="#516581"/>
+    </linearGradient>
+    <radialGradient id="inset">
+      <stop offset=".55" stop-color="#000715"/><stop offset="1" stop-color="#19263c"/>
+    </radialGradient>
+    <radialGradient id="ground">
+      <stop stop-color="#122344" stop-opacity=".42"/><stop offset="1" stop-color="#172d52" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="153" cy="272" rx="133" ry="15" fill="url(#ground)"/>
+  <g transform="rotate(-12 150 140)">
+    <path d="M37 181C3 23 116 -3 179 28c45 21 82 66 66 150" stroke="#101c2d" stroke-width="14" stroke-linecap="round"/>
+    <path d="M47 140C25 7 211 -19 232 132" stroke="url(#leather)" stroke-width="22"/>
+    <path d="M31 167C6 56 70 -5 151 15c75 14 112 72 97 158" stroke="url(#frame)" stroke-width="20"/>
+    <path d="M24 147C8 53 73 -6 150 14c74 13 113 72 105 145" stroke="#9eafbf" stroke-opacity=".65" stroke-width="1.5"/>
+    <path d="m22 117 21 1 4 51-18 7z" fill="url(#edge)"/>
+    <path d="m242 121 17 2-1 48-21 1z" fill="url(#edge)"/>
+    <g transform="rotate(-17 65 193)">
+      <rect x="11" y="146" width="72" height="110" rx="33" fill="url(#edge)"/>
+      <rect x="29" y="139" width="79" height="122" rx="36" fill="url(#leather)"/>
+      <rect x="45" y="139" width="70" height="122" rx="34" fill="url(#frame)"/>
+      <rect x="59" y="155" width="42" height="91" rx="21" fill="url(#inset)" stroke="#586784"/>
+      <path d="M65 143C32 158 39 252 73 257" stroke="#7489a8" stroke-opacity=".55" stroke-dasharray="2 2"/>
+    </g>
+    <g transform="rotate(18 208 202)">
+      <rect x="135" y="143" width="93" height="136" rx="44" fill="url(#leather)"/>
+      <rect x="149" y="142" width="90" height="136" rx="44" fill="url(#frame)"/>
+      <path d="M175 149C135 174 145 259 180 271" stroke="#7489a8" stroke-opacity=".55" stroke-dasharray="2 2"/>
+      <rect x="166" y="141" width="100" height="133" rx="48" fill="url(#edge)" stroke="#172746"/>
+      <rect x="183" y="144" width="88" height="126" rx="43" fill="url(#finish)" stroke="url(#edge)" stroke-width="2"/>
+      <rect x="187" y="147" width="81" height="119" rx="40" stroke="white" stroke-opacity=".2"/>
+      <path d="M216 210h5l4-16h4l-3 15h6l-3 11h4" stroke="#c3d6e8" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="172" y="228" width="4" height="15" rx="2" fill="#121d35"/>
+      <circle cx="175" cy="248" r="1.5" fill="#77d7fe"/>
+      <path d="M216 109v39c0 10 5 15 13 16" stroke="url(#edge)" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="230" cy="163" r="7" fill="url(#finish)" stroke="#243754"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,67 @@
+.report .section-copy { max-width: 760px }
+.film {
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 21px; aspect-ratio: 16/8.4;
+  color: #fff; background: radial-gradient(ellipse at 70% 61%, #132965 1%, #06122f 34%, transparent 62%), #030614;
+}
+.film canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2 }
+.film::after {
+  content: ''; pointer-events: none; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #030614 1%, #030614a6 25%, transparent 53%), linear-gradient(0deg,#020511bf,transparent 23%);
+}
+.film-copy { position: absolute; left: 7%; top: 50%; width: 39%; transform: translateY(-53%); letter-spacing: -.025em }
+.film-copy b { display: block; font-size: clamp(72px, 10.6vw, 164px); font-weight: 630; line-height: 1.15; letter-spacing: -.075em; margin-left: -.035em }
+.film-copy span { display: block; font-size: clamp(18px, 2.15vw, 34px); font-weight: 570; color: #c4d6ff; margin-top: 12px; letter-spacing: -.035em }
+.film-copy div:not([hidden]) { animation: metric-in .73s var(--ease) both }
+@keyframes metric-in {
+  0% { opacity: 0; transform: translateY(14px); filter: blur(7px) }
+  100% { opacity: 1; transform: none; filter: none }
+}
+.fallback-coin {
+  position: absolute; width: 29%; left: 56%; top: 18%; aspect-ratio: 1; z-index: -2;
+  background: linear-gradient(120deg,#7cc6ff,#1345fb 44%,#0b197c 80%,#78b8fe);
+  border-radius: 50%; border: 2px solid #6f96ff; transform: rotate(13deg) rotateY(-27deg);
+  box-shadow: inset 0 0 0 10px #2737ad, inset 0 0 0 12px #499dff, 6px 6px #193cdf, 9px 10px #1a2397, 11px 11px #498bff, 30px 30px 76px #031272;
+  display: grid; place-items: center;
+}
+.fallback-coin img { filter: brightness(0) invert(1); width: 54%; height: auto }
+.film.rendered .fallback-coin { display: none }
+.film-bar {
+  position: absolute; inset: auto 3.5% 5%; display: flex; align-items: center; gap: 25px; font-size: 13px;
+}
+.film-bar .playback, .sound-toggle i {
+  display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0;
+  border-radius: 50%; border: 1px solid #ffffff50; background: #ffffff0f; transition: background .28s;
+}
+.sound-toggle { display: flex; align-items: center; gap: 14px }
+.film-bar .playback:hover, .sound-toggle:hover i { background: #ffffff29 }
+.film-bar .playback:not(.running) svg + svg, .film-bar .playback.running svg:first-child,
+.sound-toggle[aria-pressed=false] svg + svg, .sound-toggle[aria-pressed=true] svg:first-child { display: none }
+.film-progress { height: 2px; border-radius: 5px; background: #ffffff30; flex: 1 }
+.film-progress i { display: block; height: 100%; background: #a4c7ff; width: 100%; transform: scaleX(0); transform-origin: left center }
+.stats { display: grid; gap: 24px; grid-template-columns: repeat(4, minmax(0,1fr)); margin-top: 39px }
+.stats button { display: flex; flex-direction: column; text-align: left; gap: 10px; padding-block: 15px; border-top: 2px solid var(--keyline); transition: border-color .45s, color .45s }
+.stats button:is(:hover,[aria-pressed=true]) { color: var(--blue); border-color: var(--blue) }
+.stats strong { font-size: clamp(40px, 4vw, 65px); letter-spacing: -.055em; font-weight: 680 }
+.stats span { font-size: 15px; line-height: 1.55; color: var(--body); text-wrap: pretty }
+@media (max-width: 800px) {
+  .film { aspect-ratio: 1.6 }
+  .stats { margin-top: 24px; gap: 15px }
+  .stats span { font-size: 14px }
+}
+@media (max-width: 640px) {
+  .film { aspect-ratio: .82; border-radius: 17px; background: radial-gradient(ellipse at 50% 63%, #142f77, #0b1434 42%, #030614 73%) }
+  .film::after { background: linear-gradient(0deg,#030614c9,transparent 22%),linear-gradient(180deg,#030614aa,transparent 35%) }
+  .film-copy { top: 5%; width: 100%; left: 0; transform: none; text-align: center }
+  .film-copy b { font-size: clamp(54px, 16vw, 94px); margin: 0 }
+  .film-copy span { font-size: clamp(16px,4vw,20px); margin-top: 3px }
+  .fallback-coin { left: 26%; top: 34%; width: 48% }
+  .film-bar { gap: 13px; font-size: 11px; inset-inline: 5%; bottom: 4% }
+  .film-bar .playback, .sound-toggle i { width: 36px; height: 36px }
+  .sound-toggle { gap: 7px }
+  .stats { grid-template-columns: 1fr 1fr; gap: 12px 20px; margin-top: 27px }
+  .stats button { gap: 5px; padding-top: 11px }
+  .stats strong { font-size: 35px }
+  .stats span { font-size: 13px }
+}
+
+.finale { background: white }

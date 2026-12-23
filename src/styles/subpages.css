@@ -1,0 +1,115 @@
+@import './global.css';
+@import './navigation.css';
+@import './motion.css';
+@import './products.css';
+@import './footer.css';
+
+.subpage { --reading: 795px; --section-gap: clamp(80px,9vw,140px); --intro-top: clamp(155px,14vw,229px) }
+.subpage.paper, .paper-section { background: white }
+.subpage .white-area { background: white; padding-block: var(--section-gap) }
+.subpage .directory-compact { background: white }
+.subpage .site-footer .footer-pause { margin-top: 21px; color: white; border-color: #b6bed073 }
+.subpage .site-footer .footer-pause:hover { color: var(--ink) }
+.plain-head { display: flex; align-items: center; justify-content: space-between; min-height: 92px }
+.plain-head a:last-child { color: var(--body) }
+.site-header a[aria-current=page]:not(.button), .site-header .nav-group:has(a[aria-current=page]) summary { color: var(--blue) }
+.site-header.inverse .nav-group:has(a[aria-current=page]) summary { color: #adc8ff }
+.site-footer a[aria-current=page] { color: #fff }
+@keyframes rise { from {opacity:0; transform:translateY(17px)} to {opacity:1; transform:none} }
+:where(.subpage) h1 {
+  font-size: clamp(43px,3.8vw,63px); line-height: 1.13;
+  font-weight: 690; letter-spacing: -.055em; text-wrap: balance;
+}
+:where(.subpage) h1 em, .blue { font-style: normal; color: var(--blue) }
+.subpage .tag { letter-spacing: -.008em }
+.subpage .back-link { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 560; color: var(--body) }
+.subpage .back-link:hover { color: var(--blue) }
+.subpage .link { font-weight: 620; color: var(--blue-deep); text-decoration: underline; text-underline-offset: .21em; text-decoration-color: #a6bafa }
+.subpage .link:hover { text-decoration-color: currentColor }
+.intro { text-align: center; padding-top: var(--intro-top); margin-inline: auto; width: min(940px,100% - 2 * var(--gutter)) }
+.intro h1 { margin-inline: auto; max-width: 16em; animation: rise .75s var(--ease) both }
+.intro .eyebrow { margin-bottom: 20px; font-size: 14px }
+.intro p { margin: 20px auto 0; max-width: 68ch; font-size: clamp(16px,1.26vw,20px); line-height: 1.66; text-wrap: balance; animation: rise .8s var(--ease) .04s both }
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 29px; margin-top: 38px; animation: rise .75s .1s var(--ease) both }
+.subheading { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 42px }
+.subheading > div:first-child { max-width: 720px }
+.subheading p { margin-top: 15px; max-width: 64ch; text-wrap: pretty }
+.subheading h2 { font-size: clamp(33px,2.7vw,45px); max-width: 18em }
+.subsection { padding-block: var(--section-gap) }
+.subsection + .subsection:not(.paper-section) { padding-top: 0 }
+.sub-lead { padding-top: var(--intro-top); margin-bottom: clamp(44px,5vw,81px) }
+.sub-lead p { margin-top: 17px; max-width: 63ch; font-size: clamp(16px,1.22vw,19px) }
+.sub-lead h1 { max-width: 18em }
+.sub-lead p a { color: var(--blue); font-weight: 650 }
+.sub-lead p a:hover { text-decoration: underline }
+.back-link + h1 { margin-top: 34px }
+.round-control {
+  display: inline-grid; place-items: center; flex-shrink: 0; width: 43px; height: 43px; border: 1px solid #becce1;
+  border-radius: 50%; transition: background .25s, color .25s, transform .25s var(--ease);
+}
+.round-control:not([aria-disabled=true]):hover { background: var(--ink); color: white; transform: translateY(-2px) }
+.round-control[aria-disabled=true] { opacity: .46; cursor: default }
+.check-list { display: grid; gap: 13px; font-size: 15px; color: var(--body); line-height: 1.55 }
+.check-list li { display: flex; align-items: flex-start; gap: 10px }
+.check-list svg { color: var(--blue); margin-top: 4px }
+.form-input {
+  width: 100%; min-width: 0; padding: 14px var(--select-end,15px) 14px 15px; color: var(--ink);
+  font: inherit; font-size: 15px; background-color: #fff; border: 1px solid #cdd7e8;
+  border-radius: 10px; outline-offset: 3px; cursor: text;
+}
+/* Keep the native picker and reserve the same inset for its indicator in every layout. */
+select:not([multiple]) {
+  --select-inset: 14px;
+  --select-size: 16px;
+  --select-end: calc(var(--select-inset) + var(--select-size) + 8px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6' fill='none' stroke='%23182032' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-position: right var(--select-inset) center;
+  background-size: var(--select-size) var(--select-size);
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+[data-dark] select:not([multiple]) {
+  color-scheme: dark;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6' fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+@media (forced-colors: active) {
+  select:not([multiple]), [data-dark] select:not([multiple]) {
+    appearance: auto; background-image: none; --select-end: .75em;
+  }
+}
+.form-input::placeholder { color: #687485; opacity: 1 }
+.form-input:focus { border-color: var(--blue) }
+.subpage .prose { font-size: 17px; color: var(--body); line-height: 1.78; overflow-wrap: anywhere }
+.prose :is(h2,h3,h4,b,strong) { color: var(--ink) }
+.prose h2 { font-size: clamp(26px,2.1vw,36px); margin-block: 2em .66em; letter-spacing: -.04em }
+.prose h3 { font-size: 21px; margin-block: 1.7em .5em }
+.prose > :first-child { margin-top: 0 }
+.prose p { margin-block: 1em; font-size: inherit; line-height: inherit }
+.prose ul, .prose ol { margin-block: 20px; padding-left: 1.5em }
+.prose ul { list-style: disc }
+.prose ol { list-style: decimal }
+.prose li { margin-block: 6px }
+.prose li::marker { color: var(--blue) }
+@media (max-width: 800px) {
+  .subpage { --intro-top: 130px; --section-gap: 74px }
+  :where(.subpage) h1 { font-size: clamp(33px,6.3vw,48px) }
+  .intro-actions { margin-top: 28px; gap: 16px }
+  .subheading { flex-direction: column; align-items: flex-start; gap: 20px; margin-bottom: 28px }
+  .subheading h2 { font-size: 30px }
+  .plain-head { min-height: 76px }
+  .plain-head a:last-child { font-size: 12px }
+  .intro .eyebrow { font-size: 12px }
+  .subpage .prose { font-size: 16px }
+  .form-input { font-size: 16px }
+}
+@media (max-width: 480px) {
+  .intro p { text-wrap: pretty; margin-top: 16px }
+  .intro h1 { font-size: clamp(32px,8.9vw,41px) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation: auto }
+  .subpage .site-header { view-transition-name: page-navigation }
+}
+.ecology { overflow:clip; padding-block:var(--section-gap) }
+.ecology .ecosystem { margin:0 }
+@media(prefers-reduced-motion:no-preference) { .subpage .intro .eyebrow { animation:rise .67s var(--ease) both } }

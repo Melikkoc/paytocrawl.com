@@ -1,0 +1,43 @@
+---
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
+import openai from '@lobehub/icons-static-svg/icons/openai.svg?url&no-inline';
+import openaiText from '@lobehub/icons-static-svg/icons/openai-text.svg?url&no-inline';
+import claude from '@lobehub/icons-static-svg/icons/claude.svg?url&no-inline';
+import claudeText from '@lobehub/icons-static-svg/icons/claude-text.svg?url&no-inline';
+import perplexity from '@lobehub/icons-static-svg/icons/perplexity.svg?url&no-inline';
+import perplexityText from '@lobehub/icons-static-svg/icons/perplexity-text.svg?url&no-inline';
+import google from '@lobehub/icons-static-svg/icons/google-brand.svg?url&no-inline';
+import meta from '@lobehub/icons-static-svg/icons/meta-brand.svg?url&no-inline';
+import copilot from '@lobehub/icons-static-svg/icons/copilot.svg?url&no-inline';
+import copilotText from '@lobehub/icons-static-svg/icons/copilot-text.svg?url&no-inline';
+type Company = [name: string, mark: string | null, text: string, width: number];
+const companies: Company[] = [
+  ['OpenAI',openai,openaiText,86], ['Claude',claude,claudeText,97], ['Perplexity',perplexity,perplexityText,117],
+  ['Google',null,google,77], ['Meta',null,meta,103], ['Copilot',copilot,copilotText,73],
+];
+---
+<section class="agent-logos wrap" data-animate aria-labelledby="agents-title">
+  <div>
+    <h2 id="agents-title">Know the AI behind each visit</h2>
+    <p>Identify crawlers and assistants in your logs.</p>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track">
+      {[0,1].map(copy => (
+        <ul aria-hidden={copy === 1 ? 'true' : undefined}>
+          {companies.map(([name, mark, text, width]) => (
+            <li>
+              {mark && <img class="agent-mark" width="30" height="30" loading="lazy" src={mark} alt="" />}
+              <img class="agent-word" width={width} height="24" loading="lazy" src={text} alt={name} />
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+  <button type="button" class="motion-control" data-motion aria-label="Pause site animations" title="Pause site animations">
+    <Pause size={15} stroke-width={2.2} />
+    <Play size={15} stroke-width={2.2} />
+  </button>
+</section>

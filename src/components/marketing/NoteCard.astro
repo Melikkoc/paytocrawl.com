@@ -1,0 +1,13 @@
+---
+import Arrow from '@lucide/astro/icons/arrow-up-right';
+import type {Article} from '../../data/journal';
+interface Props { note:Article; featured?:boolean }
+const { note, featured }=Astro.props;
+---
+<a class="reading-item" href={note.hrefNote} data-category-note={note.category} data-reveal>
+  <div class="edition-line">
+    {featured && <span class="tag">New</span>}
+    <span>{note.category}</span><span>Field note {note.number}</span><Arrow size={18}/>
+  </div>
+  <h2>{note.title}</h2><p>{note.intro}</p>
+</a>

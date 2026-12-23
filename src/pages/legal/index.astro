@@ -1,0 +1,23 @@
+---
+import Page from '../../layouts/Page.astro';
+import '../../styles/reading.css';
+import Arrow from '@lucide/astro/icons/arrow-up-right';
+import { agreements } from '../../data/legal';
+---
+<Page heading="Legal & Privacy Documents" type="CollectionPage" summary="Review the PayToCrawl preview’s privacy notice and draft agreement outlines for publishers, developers and brand customers." noindex>
+  <section class="intro">
+    <h1>PayToCrawl legal</h1>
+    <p>These draft outlines describe the scope of future agreements. They are provided for review and have no binding effect.</p>
+  </section>
+  <div class="wrap reading-list">
+    {agreements.map(({slug,title,summary})=><a class="reading-item" href={'/legal/'+slug} data-reveal>
+      <div class="edition-line">Draft for review <Arrow size={19}/></div>
+      <h2>{title}</h2><p>{summary}</p>
+    </a>)}
+    <a class="reading-item" href="/privacy-policy">
+      <div class="edition-line">Local preview <Arrow size={19}/></div>
+      <h2>Privacy policy</h2><p>How this preview handles website requests and submitted form data.</p>
+    </a>
+  </div>
+</Page>
+<style>.reading-item { min-height:clamp(202px,16vw,258px) }</style>

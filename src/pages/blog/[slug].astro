@@ -1,0 +1,76 @@
+---
+import Page from '../../layouts/Page.astro';
+import '../../styles/reading.css';
+import Back from '@lucide/astro/icons/arrow-left';
+import Arrow from '@lucide/astro/icons/arrow-right';
+import Link from '@lucide/astro/icons/link';
+import Sample from '../../components/demos/Sample.astro';
+import NoteCard from '../../components/marketing/NoteCard.astro';
+import { journal,related,type Article } from '../../data/journal';
+export const getStaticPaths=()=>journal.map(note=>({params:{slug:note.slug},props:{note}}));
+interface Props { note:Article }
+const { note }=Astro.props;
+const more=related(note);
+const articleURL=new URL(note.hrefNote,Astro.site).href;
+---
+<Page heading={note.title} summary={note.intro} type="Article" parent={['Blog','/blog']} published={note.published}>
+  <article class="wrap folio" data-note>
+    <header class="folio-head">
+      <div>
+        <a href="/blog" class="back-link"><Back size={16}/> All articles</a>
+        <div class="edition-line"><span class="tag">{note.category}</span> Field note {note.number} · {note.minutes} min read</div>
+      </div>
+      <div>
+        <h1>{note.title}</h1>
+        <div class="byline">
+          <time datetime={note.published}>{new Date(note.published).toLocaleDateString('en-US',{timeZone:'UTC',dateStyle:'long'})}</time>
+          <button type="button" data-copy={articleURL}><Link size={14}/><span>Copy link</span></button>
+        </div>
+        <div class="read-progress" aria-hidden="true"><i></i></div>
+      </div>
+    </header>
+    <div class="folio-content">
+      <div class="prose">
+        <p class="lede">{note.intro}</p>
+        {note.sections.map(([title,copy,extra],i)=><>
+          <section class="topic" id={'part-'+(i+1)}>
+            <h2><a href={'#part-'+(i+1)}>{title}</a></h2>
+            <p>{copy}</p>{extra&&<p>{extra}</p>}
+          </section>
+          {i===0&&<div class="article-visual"><Sample mode={note.example}/></div>}
+        </>)}
+      </div>
+      <div class="article-foot"><a class="text-link" href={note.href}>Explore the example <Arrow size={16}/></a></div>
+    </div>
+  </article>
+  {more.length>0&&<section class="more-notes paper-section">
+    <div class="wrap"><h2>Keep reading</h2><div class="related">{more.map(item=><NoteCard note={item}/>)}</div></div>
+  </section>}
+</Page>
+<script>
+  const article=document.querySelector<HTMLElement>('[data-note]')!;
+  const fill=article.querySelector<HTMLElement>('.read-progress i')!;
+  let frame=0;
+  function update() {
+    frame=0;
+    const rect=article.getBoundingClientRect();
+    const progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height-innerHeight)));
+    fill.style.setProperty('--read',String(progress));
+  }
+  const schedule=()=>{frame ||= requestAnimationFrame(update)};
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',schedule,{passive:true});
+  update();
+</script>
+<style>
+  .byline { display:flex; align-items:center; gap:16px 27px; flex-wrap:wrap; margin-top:28px; font-size:14px; color:var(--body) }
+  .byline button { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:620; color:var(--blue-deep) }
+  .read-progress { margin:20px 0 0; width:100%; height:2px; background:var(--keyline) }
+  .read-progress i { display:block; height:100%; background:var(--blue); transform-origin:left; transform:scaleX(var(--read,0)) }
+  .more-notes { padding-block:var(--section-gap) }
+  .related { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; margin-top:36px }
+  .related :global(.reading-item) { background:var(--ice); border-radius:16px }
+  .related :global(h2) { font-size:clamp(22px,1.8vw,28px) }
+  @media(max-width:810px) { .related { grid-template-columns:1fr } }
+  @media(max-width:870px), (scripting:none) { .read-progress { display:none } }
+</style>

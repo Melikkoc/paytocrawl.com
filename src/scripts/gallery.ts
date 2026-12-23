@@ -1,0 +1,295 @@
+import { motionAllowed, onStage } from './motion';
+
+const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max));
+
+export function setupGallery(section: HTMLElement) {
+  const stage = section.querySelector<HTMLElement>('.gallery-stage')!;
+  const rail = stage.querySelector<HTMLElement>('.gallery-window')!;
+  const track = stage.querySelector<HTMLElement>('.gallery-track')!;
+  const cards = [...track.querySelectorAll<HTMLElement>(':scope > article')];
+  const progress = section.querySelector<HTMLElement>('.gallery-progress')!;
+  const desktop = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+  let pinned = false, offset = 0, distance = 0, width = 0, x = 0, queued = false;
+  let position: 'before' | 'active' | 'after' = 'before';
+  let destination: number | undefined;
+  let stops: number[] = [];
+
+  function releaseTarget() {
+    destination = undefined;
+  }
+
+  function sync() {
+    queued = false;
+    const before = x;
+    const y = Math.round(offset - section.getBoundingClientRect().top);
+    const tolerance = pinned ? 1 : 64;
+    position = y < -tolerance ? 'before' : y > (pinned ? distance : 0) + tolerance ? 'after' : 'active';
+    x = clamp(pinned ? y : rail.scrollLeft, distance);
+    if (destination !== undefined && Math.abs(destination - x) <= 2) releaseTarget();
+    if (pinned && before !== x) track.style.setProperty('--x', -Math.round(x) + 'px');
+    if (before === x && progress.style.getPropertyValue('--progress')) return;
+    progress.style.setProperty('--progress', String(x >= distance - 1 ? 1 : (x + width) / (distance + width)));
+  }
+
+  function measure() {
+    const room = window.innerHeight - stage.offsetHeight;
+    const newOffset = Math.round(Math.max(93, (room + 72) / 2));
+    const newDistance = Math.max(0, track.scrollWidth - rail.clientWidth);
+    const canPin = desktop.matches && motionAllowed() && room >= 100 && newDistance > 0;
+    if (width === rail.clientWidth && distance === newDistance && offset === newOffset && pinned === canPin) return;
+    releaseTarget();
+    const oldTravel = pinned ? distance : 0;
+    const atEnd = distance > 0 && x >= distance - 2;
+    const index = stops.findLastIndex(stop => stop <= x + 1);
+    const fraction = index >= 0 && index < stops.length - 1
+      ? (x - stops[index]) / (stops[index + 1] - stops[index]) : 0;
+    offset = newOffset;
+    width = rail.clientWidth;
+    distance = newDistance;
+    const wasPinned = pinned;
+    pinned = canPin;
+    stops = [...new Set(cards.map(card => clamp(card.offsetLeft - cards[0].offsetLeft, distance)))];
+    if (stops.at(-1) !== distance) stops.push(distance);
+    const start = stops[index] ?? distance;
+    const target = atEnd ? distance : start + fraction * ((stops[index + 1] ?? distance) - start);
+    section.classList.toggle('pinned', pinned);
+    section.style.setProperty('--travel', (pinned ? distance : 0) + 'px');
+    section.style.setProperty('--offset', offset + 'px');
+    if (wasPinned !== pinned) {
+      track.style.setProperty('--x', pinned ? -Math.round(x) + 'px' : '0px');
+      if (pinned) rail.addEventListener('wheel', horizontalWheel, { passive: false });
+      else rail.removeEventListener('wheel', horizontalWheel);
+    }
+    // Keep the same card when the layout or the visitor's motion setting changes.
+    // Below the gallery, compensate only for the change in vertical scroll distance.
+    if (position === 'active' && (wasPinned || pinned)) {
+      const shift = section.getBoundingClientRect().top - offset + (pinned ? target : 0);
+      window.scrollBy({ top: shift, behavior: 'instant' });
+    } else if (position === 'after' && wasPinned !== pinned) {
+      window.scrollBy({ top: (pinned ? distance : 0) - oldTravel, behavior: 'instant' });
+    }
+    if (wasPinned !== pinned) rail.scrollLeft = pinned ? 0 : target;
+    progress.style.removeProperty('--progress');
+    sync();
+  }
+
+  // A sideways trackpad gesture can move the pinned rail, too. Vertical scrolling
+  // and zoom gestures always stay under the browser's control.
+  function horizontalWheel(event: WheelEvent) {
+    if (!event.cancelable || event.ctrlKey || event.metaKey || position !== 'active') return;
+    const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+    if (!dx || Math.abs(dx) < Math.abs(event.deltaY)) return;
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? width : 1;
+    const current = offset - section.getBoundingClientRect().top;
+    const target = clamp(current + dx * unit, distance);
+    if (Math.abs(target - current) < .5) return;
+    event.preventDefault();
+    window.scrollBy({ top: target - current, behavior: 'instant' });
+  }
+
+  function requestSync() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(sync);
+  }
+
+  function go(to: number, animate = true) {
+    const behavior = animate && motionAllowed() ? 'smooth' : 'instant';
+    destination = to;
+    if (pinned) {
+      window.scrollTo({ top: scrollY + section.getBoundingClientRect().top - offset + to, behavior });
+    } else {
+      rail.scrollTo({ left: to, behavior });
+    }
+  }
+
+  function navigate(forward: boolean) {
+    // Use the last destination when a key repeats during smooth scrolling.
+    const from = destination ?? x;
+    const target = forward ? stops.find(n => n > from + 2) : [...stops].reverse().find(n => n < from - 2);
+    if (target !== undefined) go(target);
+  }
+
+  function showLinkedCard(card: HTMLElement, animate: boolean) {
+    const target = clamp(card.offsetLeft - (width - card.clientWidth) / 2, distance);
+    card.focus({ preventScroll: true });
+    if (!pinned) {
+      stage.scrollIntoView({
+        block: stage.clientHeight + 130 < innerHeight ? 'center' : 'start',
+        behavior: animate && motionAllowed() ? 'smooth' : 'instant',
+      });
+    }
+    go(target, animate);
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+    const card = cards.find(item => item.id && link.hash === '#' + item.id);
+    if (!card) continue;
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      if (link.hash !== location.hash) history.pushState(null, '', link.hash);
+      showLinkedCard(card, true);
+    });
+  }
+  // Align a link to the heading with the start of the sticky section. Normal
+  // anchor padding can otherwise move a wide screen partway into the first card.
+  function showFragment(target: HTMLElement) {
+    if (cards.includes(target)) showLinkedCard(target, false);
+    else if (pinned && target === stage.querySelector('h2')) go(0, false);
+    else return false;
+    return true;
+  }
+  window.addEventListener('hashchange', () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) showFragment(target);
+  });
+
+  // WebKit can resolve the initial fragment before the first ResizeObserver
+  // notification. Pinning changes the position of every section below the rail.
+  const fragment = location.hash;
+  if (fragment) {
+    window.addEventListener('load', async () => {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      const target = document.getElementById(fragment.slice(1));
+      if (!target || location.hash !== fragment) return;
+      measure();
+      if (showFragment(target)) return;
+      const top = scrollY + target.getBoundingClientRect().top;
+      const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      window.scrollTo({ top: top - inset, behavior: 'instant' });
+    }, { once: true });
+  }
+
+  stage.addEventListener('keydown', event => {
+    if (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable],[role=tablist]')) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      navigate(event.key === 'ArrowRight');
+    } else if (event.target === rail && (event.key === 'Home' || event.key === 'End')) {
+      event.preventDefault();
+      go(event.key === 'Home' ? 0 : distance);
+    }
+  });
+  rail.addEventListener('focusin', event => {
+    const target = event.target as HTMLElement;
+    const card = target.closest('article');
+    if (!card || target === card || !pinned) return;
+    const { left, right } = card.getBoundingClientRect();
+    if (left < 0 || right > window.innerWidth) go(clamp(card.offsetLeft - cards[0].offsetLeft, distance), false);
+  });
+  window.addEventListener('scroll', requestSync, { passive: true });
+  rail.addEventListener('scroll', requestSync, { passive: true });
+  window.addEventListener('wheel', releaseTarget, { passive: true });
+  rail.addEventListener('pointerdown', releaseTarget, { passive: true });
+  document.addEventListener('scrollend', releaseTarget);
+  rail.addEventListener('scrollend', releaseTarget);
+  desktop.addEventListener('change', measure);
+  window.addEventListener('resize', measure, { passive: true });
+  document.addEventListener('motionchange', measure);
+  const observer = new ResizeObserver(measure);
+  observer.observe(track);
+  observer.observe(stage);
+  measure();
+}
+
+export function setupAgentExamples() {
+  const panel = document.querySelector<HTMLElement>('[data-actions]')!;
+  const switches = [...panel.querySelectorAll('button')];
+  for (const button of switches) {
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-checked', String(button.getAttribute('aria-checked') !== 'true'));
+      panel.querySelector('[data-action-count]')!.textContent =
+        switches.filter(item => item.getAttribute('aria-checked') === 'true').length + ' enabled';
+    });
+  }
+
+  const compare = document.querySelector<HTMLElement>('[data-compare]')!;
+  const tabs = [...compare.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const panels = [...compare.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+
+  function selectView(index: number) {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(index === i));
+      tab.tabIndex = index === i ? 0 : -1;
+      panels[i].hidden = index !== i;
+    });
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectView(index));
+    tab.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const key = event.key;
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
+      event.preventDefault();
+      const to = key === 'Home' ? 0 : key === 'End' ? 1 : 1 - index;
+      selectView(to);
+      tabs[to].focus({ preventScroll: true });
+    });
+  });
+
+  const cms = document.querySelector<HTMLElement>('[data-cms]')!;
+  const field = cms.querySelector<HTMLTextAreaElement>('[data-answer]')!;
+  const submit = cms.querySelector<HTMLButtonElement>('[data-cms-next]')!;
+  const published = cms.querySelector<HTMLElement>('[data-published-answer]')!;
+  const specs = compare.querySelector<HTMLElement>('[data-specs]')!;
+  const faq = compare.querySelector<HTMLElement>('[data-agent-faq]')!;
+  const copy = compare.querySelector<HTMLElement>('[data-agent-answer]')!;
+  const announce = cms.querySelector('[data-cms-label]')!;
+  function validate() {
+    submit.disabled = !field.value.trim();
+    cms.querySelector('[data-length]')!.textContent = field.value.length + '/' + field.maxLength;
+  }
+  field.addEventListener('input', validate);
+  cms.querySelector('a')!.addEventListener('click', () => selectView(1));
+  submit.addEventListener('click', () => {
+    if (cms.dataset.state === 'preview') {
+      // The demo only copies plain text between two local panels.
+      published.textContent = copy.textContent = field.value.trim().replace(/\s+/g,' ');
+      specs.hidden = true;
+      faq.hidden = false;
+      cms.dataset.state = 'published';
+      announce.textContent = 'The FAQ is now visible in the demo Agent Site.';
+    } else if (cms.dataset.state === 'published') {
+      delete cms.dataset.state;
+      specs.hidden = false;
+      faq.hidden = true;
+      published.textContent = copy.textContent = '';
+      field.value = field.defaultValue;
+      selectView(0);
+      announce.textContent = 'Editor reset to the original draft.';
+    } else {
+      cms.dataset.state = 'preview';
+      validate();
+      announce.textContent = 'Previewing the new answer about replacing ear pads.';
+    }
+  });
+
+  const session = document.querySelector<HTMLElement>('[data-session]')!;
+  const steps = [...session.querySelectorAll('button')];
+  const routes = ['/headphones','/headphones/arc-one','/compare','/stores','/stock','/inventory/arc-one'];
+  const times = ['00:00','00:03','00:08','00:12','00:18','00:24'];
+  let selected = 0, manual = false;
+  function select(index: number) {
+    selected = index;
+    steps.forEach((step,i) => step.setAttribute('aria-pressed',String(i === index)));
+    session.querySelector('[data-time]')!.textContent = times[index];
+    session.querySelector('[data-route]')!.textContent = routes[index];
+    const code = session.querySelector('[data-code]')!;
+    code.textContent = index === 4 ? '404 Not Found' : '200 OK';
+    code.classList.toggle('negative', index === 4);
+    code.classList.toggle('positive', index !== 4);
+  }
+  steps.forEach((step,i) => step.addEventListener('click', () => {
+    manual = true;
+    select(i);
+  }));
+  onStage(session, () => {
+    const timer = setInterval(() => {
+      if (!manual && !session.matches(':hover, :focus-within')) select((selected + 1) % steps.length);
+    }, 2150);
+    return () => clearInterval(timer);
+  });
+}
+

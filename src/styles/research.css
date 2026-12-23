@@ -1,0 +1,44 @@
+.research { display:grid; grid-template-columns:minmax(232px,22%) minmax(0,840px); gap:min(8vw,130px); padding:var(--intro-top) 0 var(--section-gap) }
+.research article { min-width:0 }
+.research h1 { font-size:clamp(39px,3.55vw,58px); letter-spacing:-.055em; text-wrap:pretty }
+.research h1 span { display:block; font-size:.82em; margin-top:7px; color:var(--body) }
+.research .paper-title { font-size:clamp(33px,3.15vw,49px) }
+.research .paper-meta { margin-block:28px 0; color:var(--body); font-size:15px; line-height:1.67 }
+.research .paper-meta b { color:var(--ink); font-weight:660 }
+.research .research-actions { display:flex; flex-wrap:wrap; gap:10px; margin-block:0 26px; align-items:center }
+.research .research-actions.after { margin-block:34px 0 }
+.research .prose > section { margin-top:clamp(60px,5.6vw,88px) }
+.research .prose h2 { font-size:clamp(25px,2.1vw,36px); letter-spacing:-.043em; margin-top:0; line-height:1.26 }
+.research .prose .subhead { font-size:clamp(21px,1.67vw,28px); letter-spacing:-.037em; line-height:1.31 }
+.research .prose .subhead span { font-size:.82em; margin-right:12px; color:var(--blue-deep); font-weight:530; font-family:var(--mono) }
+.research .figure { border-radius:16px; background:white; padding:clamp(20px,2.4vw,36px); border:1px solid var(--keyline); margin-block:36px 0 }
+.research .figure figcaption { margin-top:20px; font-size:13px; line-height:1.6; color:var(--body) }
+.research .figure-title { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; margin-bottom:30px }
+.research .figure-title b { font-size:18px; letter-spacing:-.026em }
+.research .data-wrap { overflow:auto; margin:24px 0 }
+.research table { border-collapse:collapse; width:100%; text-align:left; font-size:14px; line-height:1.45; color:var(--body); font-variant-numeric:tabular-nums }
+.research caption { font-size:13px; text-align:left; caption-side:bottom; padding-top:14px; line-height:1.65 }
+.research th,.research td { border-bottom:1px solid var(--keyline); padding:14px 12px }
+.research th { font-weight:590; color:var(--ink) }
+.research td { text-align:right }
+.research thead { background:#e7edf8 }
+.research thead th:not(:first-child) { text-align:right }
+.research .conclusion { padding:clamp(25px,2.55vw,37px); background:#e4edff; border:1px solid #cfddf6; border-radius:15px; margin-top:39px }
+.research .conclusion p { color:#344769 }
+.research .conclusion b { color:var(--blue-deep) }
+.research .prose a.text-link { margin-top:14px }
+.research .page-links { border-top:1px solid var(--keyline); display:flex; gap:24px; flex-wrap:wrap; justify-content:space-between; padding-top:35px; margin-top:64px }
+@media(max-width:1020px) { .research { gap:5%; grid-template-columns:220px minmax(0,1fr) } }
+@media(max-width:850px) {
+  .research { display:flex; flex-direction:column; gap:41px }
+  .research h1 { font-size:clamp(33px,6.35vw,46px) }
+  .research .prose > section { margin-top:48px }
+  .research .research-actions .button { font-size:12px; padding-inline:15px }
+  .research table { font-size:13px }
+  .research th,.research td { padding:13px 10px }
+}
+@media print {
+  .research { display:block; padding:0 }
+  .research .page-links,.research .research-actions { display:none }
+  .research section,.research figure { break-inside:avoid }
+}

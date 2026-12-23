@@ -1,0 +1,71 @@
+---
+import { insights } from '../../data/solutions';
+import Gallery from '../Gallery.astro';
+import Sample from '../demos/Sample.astro';
+---
+<section class="insights paper-section" aria-labelledby="insights-heading">
+  <Gallery label="Analytics examples">
+    <div slot="heading" class="wrap subheading" data-reveal>
+      <div>
+        <h2 id="insights-heading">From portfolio to individual request</h2>
+        <p>Explore five views of sample traffic. A single page can explain a large shift in your weekly report.</p>
+      </div>
+    </div>
+    {insights.map(([mode,label,title,description]) => (
+      <article>
+        <div class="stage"><Sample mode={mode}/></div>
+        <div class="caption"><span>{label}</span><h3>{title}</h3><p>{description}</p></div>
+      </article>
+    ))}
+  </Gallery>
+</section>
+<style>
+  .insights { padding-block: var(--section-gap) }
+  .insights .subheading { margin-bottom: clamp(24px, 3.8svh, 42px) }
+  .insights :global(.gallery-track) {
+    display: grid; grid-auto-flow: column; grid-auto-columns: min(44vw,605px);
+    grid-template-rows: auto auto; column-gap: 16px; row-gap: 0;
+  }
+  article {
+    display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0;
+    scroll-snap-align: start;
+  }
+  .stage {
+    display: grid; align-items: center; padding: clamp(24px, 5svh, 60px) clamp(22px, 3.8vw, 60px);
+    background: var(--tile); border-radius: 20px; overflow: hidden;
+  }
+  .caption { padding: clamp(16px,2.4svh,24px) 12px 0 0 }
+  .caption span { font: 500 11px var(--mono); color: var(--body); text-transform: uppercase; letter-spacing: .06em }
+  .caption h3 { margin: 8px 0 }
+  .caption p { font-size: 15px }
+  @media (min-width: 1024px) and (max-height: 780px) {
+    .insights .subheading { margin-bottom: 19px }
+    .subheading h2 { font-size: 33px }
+    .subheading p { margin-top: 8px }
+    .stage { padding-block: 20px 24px }
+    .caption { padding-top: 13px }
+    .caption h3 { margin: 5px 0 }
+    .insights :global(.gallery-progress) { padding-top: 14px }
+  }
+  @media (min-width: 1024px) and (max-height: 700px) {
+    .stage { padding-block: 14px 19px }
+    .stage :global(.panel) { padding-block: 16px }
+    .caption p { font-size: 14px }
+  }
+  @media (max-width: 800px) {
+    .insights :global(.gallery-track) { grid-auto-columns: min(100cqw - 2 * var(--gutter), 485px); column-gap: var(--gutter) }
+    .stage { padding: 18px 14px 24px }
+    .caption p { font-size: 14px }
+  }
+  @media (max-width: 520px) {
+    .caption { padding-right: 0 }
+  }
+  @media (max-width: 520px) and (max-height: 740px) {
+    .insights .subheading { margin-bottom: 18px }
+    .subheading h2 { font-size: 27px }
+    .subheading p { font-size: 14px; margin-top: 9px }
+    .stage { padding-block: 14px 17px }
+    .caption { padding-top: 13px }
+    .caption h3 { margin: 4px 0 }
+  }
+</style>

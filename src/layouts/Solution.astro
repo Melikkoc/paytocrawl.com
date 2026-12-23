@@ -1,0 +1,104 @@
+---
+import '../styles/agent.css';
+import '../styles/workflow.css';
+import '../styles/ecosystem.css';
+import Page from './Page.astro';
+import Workflow from '../components/Workflow.astro';
+import Ecosystem from '../components/Ecosystem.astro';
+import LayerStack from '../components/demos/LayerStack.astro';
+import Sample from '../components/demos/Sample.astro';
+import Explore from '../components/marketing/Explore.astro';
+import News from '@lucide/astro/icons/newspaper';
+import Audio from '@lucide/astro/icons/megaphone';
+import Cart from '@lucide/astro/icons/shopping-bag';
+import Check from '@lucide/astro/icons/check';
+import Arrow from '@lucide/astro/icons/arrow-right';
+import { audiences, solutionFor } from '../data/solutions';
+interface Props { slug?: string }
+const {slug} = Astro.props;
+const index=!slug;
+const audience=solutionFor(slug);
+const icons=[News,Audio,Cart];
+---
+<Page heading={audience.title} type={index?'CollectionPage':'WebPage'}
+  summary={index?'Compare AI web tools for editorial teams, brands and retailers. Explore analytics, control which content leaves your site and add actions for shopping agents.':audience.copy}
+  parent={index?undefined:['Solutions','/solutions']} closing={{title:'Get your site ready for agents',copy:'Pick one path, one audience and a goal. We’ll show you what a first rollout could look like.'}}>
+  <section class="intro">
+    <span class="eyebrow">Solutions for {audience.name.toLowerCase()}</span>
+    <h1>{audience.headline}</h1>
+    <p>AI agents read, compare and act on behalf of people. Choose your business to explore the tools behind each visit.</p>
+    <nav class="chooser" aria-label="Choose your business">
+      {audiences.map(({slug:target,name},i)=>{
+        const Icon=icons[i];
+        return <a href={'/solutions/'+target} aria-current={target===slug?'page':undefined}><Icon size={16}/> {name}</a>
+      })}
+    </nav>
+  </section>
+  <div class="story wrap">
+    <LayerStack layers={audience.layers}/>
+    <div class="copy" id={slug}>
+      <section class="overview" data-reveal>
+        <span>{index?'A shopping journey':'For '+audience.name.toLowerCase()}</span>
+        <h2>{audience.intro}</h2><p>{audience.copy}</p>
+      </section>
+      {audience.layers.map(({id,title,label,copy,tags,href,link},i)=><section class="layer" id={id} tabindex="-1">
+        <div class="layer-name"><span>0{i+1}</span> {label}</div>
+        <h3>{title}</h3>
+        <p>{copy}</p>
+        <div class="showcase" data-reveal>
+          <Sample mode={id}/>
+        </div>
+        <small>Illustrative data from the PayToCrawl demo</small>
+        <ul>{tags.map(tag=><li><Check size={14}/>{tag}</li>)}</ul>
+        <a class="text-link" href={href}>{link}<Arrow size={17}/></a>
+      </section>)}
+    </div>
+  </div>
+  <div class="paper-section">
+    <Workflow showSolutions={false}/>
+    <div class="ecology"><Ecosystem/></div>
+    <Explore skip={slug}/>
+  </div>
+</Page>
+<style>
+  .intro h1 { max-width:15em }
+  .intro p { max-width:58ch }
+  .chooser { display:inline-flex; gap:4px; background:white; padding:6px; border:1px solid #dfe6f3; border-radius:60px; box-shadow:0 12px 24px -8px #2b44651c; margin-top:42px }
+  .chooser a { display:flex; align-items:center; justify-content:center; gap:9px; font-size:14px; font-weight:580; letter-spacing:-.02em; padding:15px 26px; border-radius:50px; transition:background .3s,color .3s }
+  .chooser a:hover { background:var(--ice) }
+  .chooser a[aria-current] { color:white; background:var(--ink); box-shadow:0 4px 8px #1e273917 }
+  .story { display:grid; grid-template-columns: minmax(0,.94fr) minmax(0,1.02fr); gap:6.2%; position:relative; margin-top:clamp(85px,7vw,125px); padding-bottom:var(--section-gap) }
+  .copy { min-width:0 }
+  .overview { padding-bottom:4vw }
+  .overview span, .layer-name { display:flex; gap:12px; align-items:center; color:var(--body); font-weight:550; font-size:14px; letter-spacing:-.02em }
+  .overview h2 { font-size:clamp(36px,3.2vw,52px); margin-top:20px; letter-spacing:-.054em }
+  .copy p { max-width:62ch; font-size:clamp(16px,1.19vw,19px); margin-top:15px }
+  .layer { padding-block:clamp(40px,3.7vw,65px); border-top:1px solid #d5deee; scroll-margin-top:6vh }
+  .layer:last-child { padding-bottom:2vh }
+  .layer-name { color:var(--ink) }
+  .layer-name span { display:inline-block; padding:6px 9px; border-radius:7px; background:#dde8ff; color:var(--blue-deep); font:500 13px var(--mono) }
+  .layer h3 { font-size:clamp(26px,2.1vw,36px); letter-spacing:-.042em; line-height:1.26; margin-top:17px }
+  .showcase { position:relative; background:linear-gradient(135deg,#e1e9f8,#ecf2fb); border:1px solid #dae4f5; border-radius:17px; padding:clamp(25px,2.5vw,41px); margin-block:29px 11px; overflow:hidden }
+  .showcase::after { content:''; position:absolute; top:0; left:0; width:0; height:2px; background:linear-gradient(90deg,transparent,#2456f6 36%,#95b8ff 85%,transparent) }
+  .showcase.entered::after { width:100%; transition:width 1.8s var(--ease) .32s }
+  .layer small { color:var(--body); font-size:12px }
+  .layer ul { display:flex; flex-wrap:wrap; gap:14px 26px; align-items:center; padding:18px 0; border-block:1px solid var(--keyline); margin-block:24px 32px }
+  .layer li { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:520 }
+  .layer li svg { color:var(--blue) }
+  .ecology { padding-block:0 }
+  @media(max-width:1110px) { .story { gap:4.7% } .layer li { font-size:12px } }
+  @media(max-width:880px) {
+    .story { grid-template-columns:1fr; gap:52px; margin-top:62px }
+    .overview { padding-bottom:36px }
+    .overview h2 { font-size:32px }
+    .chooser { margin-top:28px; padding:5px }
+    .chooser a { padding:13px 20px; font-size:13px }
+    .layer { scroll-margin-top:0 }
+  }
+  @media(max-width:510px) {
+    .chooser { width:100%; display:grid; grid-template-columns:1fr .8fr 1fr; padding:4px }
+    .chooser a { padding:13px 4px; font-size:12.5px }
+    .chooser svg { display:none }
+    .showcase { padding:14px 13px 24px; margin-top:22px }
+  }
+</style>

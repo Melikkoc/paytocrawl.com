@@ -1,0 +1,70 @@
+---
+import File from '@lucide/astro/icons/file-text';
+import Arrow from '@lucide/astro/icons/arrow-up-right';
+import {issues} from '../../data/research';
+interface Props {items:[string,string][]; issue?:string }
+const {items,issue}=Astro.props;
+---
+<aside class="research-nav">
+  {issue&&<>
+    <div class="resource-label">Resource center</div>
+    <nav class="resources" aria-label="Resources">
+      <a href="/docs">Platform documentation</a>
+      <a href="/developers">API documentation <Arrow size={14}/></a>
+      <a href="/white-paper">Agent Site white paper</a>
+      <a href="/reports"><b>State of the Bots reports</b></a>
+    </nav>
+    <nav class="issues" aria-label="Report editions">
+      {issues.map(item=><a href={item.path} aria-current={issue===item.slug?'page':undefined}>
+        <File size={15}/><span>{item.period}<small>{item.name}</small></span>
+      </a>)}
+    </nav>
+  </>}
+  {!issue&&<div class="resource-label">On this page</div>}
+  <nav class="outline" aria-label="On this page">
+    {items.map(([id,label])=><a href={'#'+id} data-section-link>{label}</a>)}
+  </nav>
+</aside>
+<script>
+  const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-link]'));
+  const sections=links.map(link=>document.getElementById(link.hash.slice(1))!);
+  let frame=0;
+  function refresh() {
+    frame=0;
+    let active=0;
+    for(const [index,section] of sections.entries()) {
+      if(section.getBoundingClientRect().top<=Math.max(145,innerHeight*.32))active=index;
+    }
+    links.forEach((link,i)=>{
+      if(i===active)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll',()=>{frame ||= requestAnimationFrame(refresh)},{passive:true});
+  refresh();
+</script>
+<style>
+  .research-nav { position:sticky; top:110px; max-height:calc(100svh - 133px); overflow:auto; align-self:start; scrollbar-width:thin }
+  .resource-label { font:500 12px var(--mono); color:var(--body); text-transform:uppercase; letter-spacing:.04em; padding-block:5px 13px; border-bottom:1px solid var(--keyline); margin-bottom:13px }
+  nav a { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--body); font-weight:510; line-height:1.55; padding:8px 0 }
+  nav a:hover, nav a[aria-current] { color:var(--blue-deep) }
+  .resources b { color:var(--ink); font-weight:650 }
+  .issues { margin:20px 0; border-radius:14px; padding:7px; background:white; border:1px solid var(--keyline) }
+  .issues a { padding:9px 13px; font-size:13px; border-radius:8px; font-weight:650 }
+  .issues a[aria-current] { background:#e4edff }
+  .issues small { font-size:12px; font-weight:480; display:block }
+  .outline a { border-left:1px solid #cdd9e9; padding:9px 13px; font-size:13px }
+  .outline a[aria-current] { border-color:var(--blue); font-weight:650 }
+  @media(max-width:850px) {
+    .research-nav { position:static; width:100%; overflow:visible; max-height:none }
+    .resources, .issues, .outline { display:flex; gap:7px; overflow:auto; scrollbar-width:thin; align-items:center; padding:5px }
+    nav a { flex:none }
+    .outline a { border-left:none; border-radius:20px; background:white; border:1px solid var(--keyline); font-size:12px; padding:8px 12px }
+    .issues { margin:10px 0; gap:3px }
+    .issues a { padding:9px }
+    .issues small { font-size:11px }
+    .resources { display:none }
+    .resource-label { margin-bottom:5px }
+  }
+  @media print { .research-nav { display:none } }
+</style>

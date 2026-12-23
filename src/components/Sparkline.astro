@@ -1,0 +1,25 @@
+---
+interface Props {
+  variant: number;
+  id: string;
+  path?: string;
+}
+const { variant, id, path } = Astro.props;
+const curves = [
+  'M0 50 C20 47 32 19 52 26 S88 46 109 26 S140 4 160 14 S179 16 200 6',
+  'M0 42 C23 19 42 46 65 34 S91 2 118 16 S142 38 160 24 S185 5 200 10',
+  'M0 18 C23 8 38 18 58 26 S84 9 111 15 S156 50 176 38 S190 30 200 28',
+  'M0 37 C23 34 31 16 56 24 S79 42 107 34 S128 8 148 11 S178 28 200 9',
+  'M0 32 C23 39 40 56 66 44 S88 16 111 18 S145 35 167 20 S190 5 200 7',
+];
+const d = path ?? curves[variant % curves.length];
+---
+<svg viewBox="0 0 200 64" class="spark" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#3064ff" stop-opacity=".28"/><stop offset="1" stop-color="#477fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d={d + 'V64H0Z'} fill={'url(#' + id + ')'} />
+  <path d={d} stroke="currentColor" fill="none" stroke-width="2" vector-effect="non-scaling-stroke" pathLength="1" />
+</svg>

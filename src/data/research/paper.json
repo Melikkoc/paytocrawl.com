@@ -1,0 +1,94 @@
+{
+  "title": "How to benchmark an Agent Site against a storefront",
+  "subtitle": "A practical evaluation of five shopping tasks",
+  "abstract": "An assistant can complete a shopping task only if the product, its conditions and the next available action survive the journey from one page to the next. This paper sets out a repeatable comparison between a regular storefront and a dedicated Agent Site. A worked example shows how to report task completion, elapsed time and failure modes separately.",
+  "tasks": [
+    [
+      "Find the model",
+      19,
+      20,
+      7.8,
+      5.1
+    ],
+    [
+      "Compare battery life",
+      16,
+      19,
+      14.4,
+      10.2
+    ],
+    [
+      "Choose a finish",
+      18,
+      19,
+      9.6,
+      6.8
+    ],
+    [
+      "Check stock in Portland",
+      15,
+      18,
+      18.3,
+      12.5
+    ],
+    [
+      "Prepare a pickup",
+      14,
+      17,
+      22.7,
+      16.9
+    ]
+  ],
+  "sections": [
+    [
+      "Key results",
+      "In the illustrative dataset, a storefront completes 82 of 100 tasks and an agent edition completes 93. The difference is 11 percentage points. The largest gaps appear where the visitor must preserve a choice or a condition across multiple steps.",
+      "The sample times describe successful runs only. A faster successful run cannot compensate for a wrong product or an incomplete handoff. These figures demonstrate the calculation and make no claim about a real model or store."
+    ],
+    [
+      "The problem",
+      "Consider a customer who has already chosen a finish and a city. A technically valid response can still send the assistant to the wrong product if the link omits the variant. A page-level success code cannot identify that loss.",
+      "A useful comparison needs a statement of the customer’s goal, an expected outcome and a way to inspect the state at each step. This makes the test repeatable across changes to the site."
+    ],
+    [
+      "What an Agent Site changes",
+      "An Agent Site is a separate representation of the same approved product data. In this example, a storefront exposes the information through its normal menus and product pages. The agent version presents explicit variant identifiers, labelled conditions and a short list of available actions.",
+      "The product catalogue, inventory source and eligibility rules remain fixed. The comparison changes how an application reaches the underlying information."
+    ],
+    [
+      "What counts as success",
+      "Define the expected result before each run. A correct stock answer must identify the product, finish, location and availability at the stated time. If the item is unavailable, an accurate negative response is a success.",
+      "Score the outcome before judging speed. A partial response, an unsupported claim and a request that leaves the approved path each need their own label in the review log."
+    ],
+    [
+      "Evaluation method",
+      "Choose five tasks that cover discovery, comparison, selection, inventory and handoff. Repeat each task under both conditions with the same prompt and limits. Randomize the order of conditions and start each run without state from the previous one.",
+      "Store the run identifier, surface, task, expected result, observed result and elapsed time. Keep a separate record of the first point at which the two paths diverge."
+    ],
+    [
+      "Scope",
+      "The sample covers one catalogue, two headphone finishes and a small set of store locations. A pickup task stops at a review screen. The exercise never reserves inventory, takes a payment or changes an account.",
+      "A broader evaluation would include unavailable items, translated pages, alternate units and a change of destination midway through the conversation."
+    ],
+    [
+      "Experimental setup",
+      "For a real evaluation, freeze the catalogue, stock snapshot and product copy. Record the browser, model version, locale and step limit. Use a fixed start page and a fresh session. Replace the sample values in the table with the recorded results.",
+      "The worked table assumes 20 runs per task per surface. All 200 outcomes and the example timings are constructed for this paper. No live agent traffic was measured."
+    ],
+    [
+      "Results and observations",
+      "The simplest task has a small difference. Both surfaces provide the product name early. Comparing battery life requires the response to retain a condition, and looking up inventory requires the selected store to survive a transition.",
+      "The table gives completion counts out of 20 and mean elapsed seconds for successful runs. Review failures separately. A slow failure can disappear from a successful-run timing average."
+    ],
+    [
+      "Limitations",
+      "The example does not estimate a general performance effect. The outcomes are synthetic, the catalogue is small and the two surfaces represent only one design each. A different task mix can change the total substantially.",
+      "A real test should include uncertainty intervals, repeated runs on more than one day and a review of failures by someone who does not know which implementation generated the response."
+    ],
+    [
+      "Discussion",
+      "A useful benchmark gives the product team a change it can test. If the wrong finish survives a handoff, keep the variant identifier visible at every step. If a number loses its condition, edit the source field that binds them together.",
+      "Repeat the same tasks after the change. Publish the completion counts, time distribution, unresolved failures and conditions of the test alongside the headline result."
+    ]
+  ]
+}

@@ -1,0 +1,17 @@
+---
+import { tools } from '../../data/ecosystem';
+const companies=[6,1,13,24,3,7,0,2,4,5,8];
+---
+<div class="marquee stack-row" data-animate>
+  <div class="marquee-track">
+    {[0,1].map(copy=><ul aria-hidden={copy===1?'true':undefined}>
+      {companies.map(index=><li><svg width="23" height="23" aria-hidden="true"><use href={'/stack.svg#'+tools[index][0]}/></svg>{tools[index][1]}</li>)}
+    </ul>)}
+  </div>
+</div>
+<style>
+  .stack-row { --gap:40px; --duration:44s; margin-top:18px; padding:8px 0 }
+  .stack-row li { display:flex; gap:7px; align-items:center; font-size:15px; font-weight:680; letter-spacing:-.04em; color:#525f78 }
+  .stack-row svg { filter:grayscale(1); opacity:.69 }
+  .stack-row li:hover svg { opacity:1; filter:none }
+</style>

@@ -1,0 +1,192 @@
+[
+  {
+    "slug": "q1-q2-2026",
+    "period": "2026 Q1 & Q2",
+    "date": "2026-07-14",
+    "name": "The delivery gap",
+    "title": "Which AI reads turn into licensed use?",
+    "abstract": "In a sample month with one million AI reads, 180,000 qualify for a paid license. We follow the gap between total demand and the smaller number of reads that carry a price.",
+    "question": "How many successful requests would a publisher actually invoice?",
+    "buckets": [
+      136000,
+      147000,
+      127000,
+      194000,
+      203000,
+      193000
+    ],
+    "referrals": 5000,
+    "paid": 180000,
+    "rate": 500,
+    "topics": [
+      [
+        "From traffic to delivery",
+        "A crawler dashboard can include unsuccessful attempts, redirects and requests for assets. This example starts later, with one million successful page reads. It counts only the eligible page response once, leaving the other events available for an operational review.",
+        "Three collections contribute to the total. Public headlines remain free, included partner traffic is covered by a separate agreement, and 180,000 deliveries meet the terms of a paid summary offer. Only the last group enters the revenue calculation."
+      ],
+      [
+        "The referral question",
+        "At 5,000 attributed visits, the example yields 200 successful AI reads per recorded referral. Visits and licensed deliveries can overlap. Someone may follow a citation after an application has already retrieved a paid excerpt.",
+        "The ratio describes the sample as a whole. It cannot say which individual reads produced a visit. Keep the two event types separate when comparing a high-volume research feed with an assistant that answers a specific question."
+      ],
+      [
+        "What the invoice would show",
+        "A $5 rate per thousand licensed deliveries turns the 180,000 reads into 180 units and $900 in gross revenue. Pricing all one million reads would have produced a misleading $5,000 estimate.",
+        "Change one assumption at a time. At the same rate, a buyer taking 120,000 reads would produce $600. The difference is a demand assumption, not a change to the collection cost."
+      ]
+    ],
+    "action": "Start a pilot with one eligible collection. Identify the record that proves a licensed delivery before using traffic figures in a revenue forecast."
+  },
+  {
+    "slug": "q3-q4-2025",
+    "period": "2025 Q3 & Q4",
+    "date": "2026-01-15",
+    "name": "What the response contains",
+    "title": "A policy is only as useful as the response it produces",
+    "abstract": "An archive and a current article can have the same subscription label and different responses. This edition compares templates and explains how to read an exposure review.",
+    "question": "Which parts of a subscriber article are actually available to an agent?",
+    "buckets": [
+      128000,
+      116000,
+      162000,
+      139000,
+      157000,
+      138000
+    ],
+    "referrals": 4200,
+    "paid": 126000,
+    "rate": 450,
+    "topics": [
+      [
+        "One label, several templates",
+        "The sample publisher uses separate layouts for current news, long features and older archive stories. All three show a subscription prompt to a reader. A useful review checks which fields arrive in the response for each layout.",
+        "The intended public edition has a title, an author and a short preview. The full body is included only for a buyer with the correct grant. A third-party photograph remains outside both versions."
+      ],
+      [
+        "Measure each field",
+        "A field-level result can distinguish an omitted byline from a body that was returned unexpectedly. Treat those outcomes as separate issues, even when both reduce the same aggregate score.",
+        "Select a fixed set of pages for each template and record their expected state. A comparison after a template release then measures a real change against the same starting point."
+      ],
+      [
+        "Connect the review to usage",
+        "Out of 840,000 successful AI reads in the model, 126,000 are eligible for a full licensed response. A transaction record should describe only what was delivered under an approved offer.",
+        "A mismatch in a separate sample check is a reason to investigate the response. It is not evidence that the mismatched field was sold or that a particular organization collected it."
+      ]
+    ],
+    "action": "Add a rights review to the release checklist for every template that can deliver subscriber text or third-party assets."
+  },
+  {
+    "slug": "q2-2025",
+    "period": "2025 Q2",
+    "date": "2025-07-10",
+    "name": "The return visit",
+    "title": "How much traffic comes back from an AI answer?",
+    "abstract": "This example follows 650,000 AI reads and 5,200 incoming visits across one model month. It separates the measured referral from the citation that a reader may have seen.",
+    "question": "Can a publisher compare referral performance when client coverage differs?",
+    "buckets": [
+      95000,
+      106000,
+      111000,
+      97000,
+      125000,
+      116000
+    ],
+    "referrals": 5200,
+    "paid": 65000,
+    "rate": 400,
+    "topics": [
+      [
+        "Define a visit",
+        "Count a referral when a person arrives from an identified AI source. This depends on what the incoming client reports. A link opened in another application may arrive with no useful referral information.",
+        "Keep these unclassified visits in the underlying website analytics. Assigning them to the last crawler seen on the same path would manufacture a relationship the data cannot establish."
+      ],
+      [
+        "Compare like with like",
+        "The model records 125 AI reads for each attributed referral. A reference table that answers a complete question may generate a different pattern from an itinerary that invites someone to open a map.",
+        "Group pages by editorial purpose before comparing the ratio. Show the total number of reads and visits next to each result, particularly where a few clicks can move the ratio sharply."
+      ],
+      [
+        "Follow the next action",
+        "A referral can lead to a subscription, a saved guide or a short visit. Choose one meaningful action and measure it with the same definitions used for other incoming traffic.",
+        "The paid delivery record belongs in a separate report. In this example 65,000 reads fall under a licensing agreement. No assumption about a referral is required to count them."
+      ]
+    ],
+    "action": "Publish the referral count, the read count and an explanation of attribution coverage together. Keep the business outcome as a separate measure."
+  },
+  {
+    "slug": "q1-2025",
+    "period": "2025 Q1",
+    "date": "2025-04-14",
+    "name": "Retrieval at answer time",
+    "title": "What an assistant needs from a live source",
+    "abstract": "An answer can depend on a single paragraph retrieved moments before display. This model tracks which source fields help an application explain where that answer came from.",
+    "question": "How does a publisher preserve context when a response contains only an excerpt?",
+    "buckets": [
+      69000,
+      74000,
+      68000,
+      92000,
+      89000,
+      88000
+    ],
+    "referrals": 4000,
+    "paid": 38400,
+    "rate": 350,
+    "topics": [
+      [
+        "Choose a source unit",
+        "A useful excerpt keeps the subject, the relevant value and its conditions together. A line containing a price without the product variant may be shorter, yet it gives an application too little information to make a reliable comparison.",
+        "The example collection uses a stable article identifier, canonical URL, original date and revision time. The excerpt is linked to that record even when the application only presents a sentence."
+      ],
+      [
+        "Distinguish retrieval from display",
+        "A system can retrieve multiple sources before choosing which ones to cite. One answered question may therefore involve several delivered reads. A publication needs a defined commercial unit before it can interpret that activity.",
+        "In this model, a paid use is a qualifying retrieval. Whether the answer goes on to display a particular source is a separate measurement problem."
+      ],
+      [
+        "Plan for a correction",
+        "A source may change after an application retrieves it. The example feed retains an update time so a receiver can distinguish the corrected material from its previous copy.",
+        "With 38,400 paid reads in a month, a publisher can sample responses and compare their recorded source revision with the version available at delivery. This is most useful for material that changes quickly."
+      ]
+    ],
+    "action": "Ask a developer to trace a single answer back to the exact source revision and the permitted use recorded at retrieval."
+  },
+  {
+    "slug": "q4-2024",
+    "period": "2024 Q4",
+    "date": "2025-01-14",
+    "name": "A first traffic baseline",
+    "title": "Count requests before changing access",
+    "abstract": "A first month of edge logs can show a different audience from a browser dashboard. This example establishes a baseline for successful reads, incoming visits and eligible delivery.",
+    "question": "Which events belong in the first report on automated readership?",
+    "buckets": [
+      44000,
+      52000,
+      46000,
+      61000,
+      57000,
+      60000
+    ],
+    "referrals": 3200,
+    "paid": 16000,
+    "rate": 300,
+    "topics": [
+      [
+        "Start at the edge",
+        "A browser analytics tag records an event when the relevant script runs. A server log records a request. An application can retrieve a document without running the script that powers a reader dashboard.",
+        "The first report groups eligible page requests by host, date and response status. It excludes static assets and retains a separate total for unfamiliar traffic so an uncertain classification is visible."
+      ],
+      [
+        "Define a successful read",
+        "The example counts a delivered page once and keeps blocked requests and errors in other categories. The 320,000 reads are a volume measure. They cannot tell us the number of people or applications behind those requests.",
+        "Compare one publication with itself over time before introducing other sites. Check whether a product launch, a missing log file or a change to classification explains an unusual day."
+      ],
+      [
+        "Add a commercial scenario",
+        "The sample includes 16,000 eligible deliveries at a hypothetical $3 per thousand. This gives a first illustration of how an offer narrows the total to a billable subset.",
+        "The model assumes a buyer has accepted the offer. Observing traffic alone cannot establish that willingness to pay. Keep the commercial scenario separate from the observed counts in any real rollout."
+      ]
+    ],
+    "action": "Record a full month of traffic, document exclusions and preserve the original counts before introducing a price or a new route."
+  }
+]

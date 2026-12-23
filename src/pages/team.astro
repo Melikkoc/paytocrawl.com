@@ -1,0 +1,61 @@
+---
+import Page from '../layouts/Page.astro';
+import RoleArt from '../components/marketing/RoleArt.astro';
+import Arrow from '@lucide/astro/icons/arrow-right';
+const groups=[
+  ['Publisher partnerships','Designing offers around the rights and economics of each publication.'],
+  ['Product design','Making the effect of an access rule clear before it goes live.'],
+  ['Data & research','Following AI traffic from a request to a measurable outcome.'],
+  ['Engineering','Building the delivery layer between publishers and applications.'],
+  ['Developer experience','Helping buyers understand formats, source attribution and usage.'],
+  ['Customer success','Turning a first domain setup into a repeatable rollout.'],
+];
+---
+<Page heading="The Team Behind PayToCrawl" summary="Explore the work behind PayToCrawl, from publisher partnerships and research to agent experiences, engineering and developer tools." type="AboutPage">
+  <div class="wrap about">
+    <div class="name-art" data-animate aria-label="The meaning of the name PayToCrawl">
+      <div><strong>PAY</strong><p><i>verb /peɪ/</i><span>Give value in return for access.</span></p></div>
+      <div><p><i>verb /krɔːl/</i><span>Visit and read pages automatically.</span></p><strong><em>to</em> CRAWL</strong></div>
+    </div>
+    <h1>Meet the team</h1>
+    <p>Six areas of work behind a single AI request.</p>
+    <div class="teams">
+      {groups.map(([name,copy],index)=><section><RoleArt index={index}/><h2>{name}</h2><p>{copy}</p></section>)}
+    </div>
+    <div class="join" data-reveal>
+      <h2>Work with us</h2>
+      <a href="/careers" class="button button-blue">Explore careers <Arrow size={16}/></a>
+    </div>
+  </div>
+</Page>
+<style>
+  .about { max-width:1190px; padding-block:clamp(140px,12vw,200px) var(--section-gap); text-align:center }
+  .name-art { max-width:910px; margin:auto; container-type:inline-size }
+  .name-art div { display:flex; align-items:center; justify-content:center; gap:4cqw }
+  .name-art div+div { margin-top:3.1cqw }
+  .name-art strong { display:flex; align-items:center; font-size:17.2cqw; font-weight:800; letter-spacing:-.095em; line-height:1 }
+  .name-art div:first-child strong { font-size:20.9cqw }
+  .name-art em { font:italic 430 .34em Georgia,serif; margin-right:1.65cqw; color:var(--blue); letter-spacing:-.03em }
+  .name-art p { display:grid; gap:5px; text-align:left; font-size:clamp(12px,1.47cqw,16px); line-height:1.42 }
+  .name-art div+div p { text-align:right }
+  .name-art i { font:italic 400 clamp(18px,3.3cqw,38px) Georgia,serif }
+  .name-art.entered div { animation:wordIn 1.25s var(--ease) both }
+  .name-art.entered div+div { --direction:1; animation-delay:.1s }
+  @keyframes wordIn { from { opacity:0; transform:translateX(calc(var(--direction,-1) * min(8%, var(--gutter) - 1px))) } }
+  h1 { margin-top:var(--section-gap); font-size:clamp(34px,3vw,48px) }
+  h1+p { margin:13px auto 0 }
+  .teams { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(56px,6.6vw,104px) 25px; margin-top:70px }
+  .teams h2 { font-size:clamp(19px,1.64vw,26px) }
+  .teams p { max-width:27ch; margin:10px auto 0; font-size:14px }
+  .join { border-top:1px solid var(--keyline); padding-top:var(--section-gap); margin-top:var(--section-gap) }
+  .join h2 { margin-bottom:25px }
+  @media(max-width:700px) {
+    .teams { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:48px; gap:42px 15px }
+    .teams h2 { font-size:17px }
+    .teams p { font-size:12px }
+    .name-art span { font-size:11px; max-width:21ch }
+    .name-art div+div { margin-top:7cqw }
+    .name-art strong { font-size:15.2cqw }
+  }
+  @media(max-width:365px) { .name-art span { font-size:10px } .name-art i { font-size:15px } }
+</style>

@@ -1,0 +1,39 @@
+---
+import Page from '../layouts/Page.astro';
+import '../styles/gateway.css';
+import ContactForm from '../components/marketing/ContactForm.astro';
+import StackRow from '../components/marketing/StackRow.astro';
+import Chart from '@lucide/astro/icons/chart-no-axes-combined';
+import Settings from '@lucide/astro/icons/sliders-horizontal';
+import Bot from '@lucide/astro/icons/bot';
+import Coins from '@lucide/astro/icons/coins';
+const features=[
+  [Chart,'Measure AI demand','Find the platforms that read your pages and the visits they send back.'],
+  [Settings,'Choose what leaves your site','Review a live preview of an article with selected fields removed.'],
+  [Bot,'Give agents a dedicated site','Edit a product fact and see the version an assistant receives.'],
+  [Coins,'Set a rate','Work through a pricing example for a month of licensed access.'],
+] as const;
+---
+<Page heading="Book a PayToCrawl Demo" summary="Request a walkthrough of PayToCrawl Analytics, Agent Site, Content Controls and pay-per-crawl pricing for your team." minimal type="ContactPage">
+  <div class="gateway wrap">
+    <ContactForm kind="demo"/>
+    <section class="gateway-right" data-reveal>
+      <h2>See your website from an AI agent’s perspective</h2>
+      <p>In a 30-minute walkthrough, explore what agents request, where your rules apply and how a licensed read works.</p>
+      <ul>
+        {features.map(([Icon,title,copy])=><li>
+          <Icon size={23} stroke-width={1.7}/><h3>{title}</h3><p>{copy}</p>
+        </li>)}
+      </ul>
+      <h3 class="stack-title">A walkthrough for the tools you already use</h3>
+      <StackRow/>
+    </section>
+  </div>
+</Page>
+<style>
+  ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:34px 28px; margin-top:48px }
+  li h3 { font-size:16px; margin-top:13px }
+  li p { font-size:14px; margin-top:7px }
+  li svg { color:var(--blue) }
+  @media(max-width:560px) { ul { grid-template-columns:1fr; gap:25px; margin-top:30px } }
+</style>

@@ -1,0 +1,160 @@
+---
+import Check from '@lucide/astro/icons/check';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Gallery from './Gallery.astro';
+import CirclePlus from '@lucide/astro/icons/circle-plus';
+import CodeXml from '@lucide/astro/icons/code-xml';
+import FileText from '@lucide/astro/icons/file-text';
+import Globe from '@lucide/astro/icons/globe';
+import Unplug from '@lucide/astro/icons/unplug';
+import PencilLine from '@lucide/astro/icons/pencil-line';
+import Eye from '@lucide/astro/icons/eye';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import claude from '@lobehub/icons-static-svg/icons/claude-color.svg?url&no-inline';
+import AgentPreview from './AgentPreview.astro';
+import TrafficSplit from './TrafficSplit.astro';
+import AgentComparison from './AgentComparison.astro';
+
+const actions = [
+  ['Check availability', 'Look up stock in a nearby store'],
+  ['Compare models', 'Check price, fit and battery life'],
+  ['Reserve for pickup', 'Hold a pair at the selected store'],
+];
+const protocols = [
+  [CodeXml, 'MCP'], [Globe, 'NLWeb'], [Unplug, 'A2A'], [FileText, 'Markdown'],
+] as const;
+---
+<section class="agent-site" id="agent-site" aria-labelledby="agent-title">
+  <div class="agent-intro wrap">
+    <div class="section-copy" data-reveal>
+      <span class="eyebrow">Agent Site</span>
+      <h2 id="agent-title">Give AI agents a site of their own</h2>
+      <p>An Agent Site is a version of your website built for AI crawlers and assistants. Publish clear product facts, articles and actions on a separate subdomain while people keep using your existing website.</p>
+      <div class="section-actions">
+        <a class="button button-outline button-small" href="/solutions/publishers">For publishers</a>
+        <a class="button button-outline button-small" href="/solutions/brands">For brands</a>
+      </div>
+    </div>
+    <AgentPreview />
+  </div>
+
+  <Gallery label="Agent Site examples">
+    <article class="feature-card route-card" data-animate>
+      <div class="card-copy">
+        <h3>Separate bots from people</h3>
+        <p>Route selected crawlers to your Agent Site. PayToCrawl’s bot CDN serves clean HTML or Markdown while your main site handles human visits.</p>
+      </div>
+      <TrafficSplit />
+    </article>
+    <article class="feature-card actions-card" data-animate>
+      <div class="card-copy">
+        <h3>Let agents take action</h3>
+        <p>Decide which tasks an assistant can complete for a shopper, from checking store inventory to placing a hold.</p>
+      </div>
+      <div class="actions-panel panel" data-actions>
+        <div class="panel-top"><b>Available actions</b><span class="tag" aria-live="polite" data-action-count>2 enabled</span></div>
+        {actions.map(([title, description], i) => (
+          <button type="button" class="action-row" role="switch" aria-checked={i !== 2 ? 'true' : 'false'}>
+            <span><b>{title}</b><small>{description}</small></span>
+            <span class="switch" aria-hidden="true"><i><Check size={12} stroke-width={3} /></i></span>
+          </button>
+        ))}
+      </div>
+    </article>
+    <article class="feature-card session-card" data-animate>
+      <div class="card-copy">
+        <h3>Follow an agent session</h3>
+        <p>Trace each request from the first product search to the final stock check. Select a step to inspect its response.</p>
+      </div>
+      <div class="panel session-panel stack" data-session>
+        <div class="session-label">
+          <span class="avatar"><img src={claude} width="21" height="21" alt=""/></span>
+          <span><b>Claude</b><small>Compare Forma headphones</small></span>
+          <span class="tag">Sample session</span>
+        </div>
+        <div class="request-row">
+          <code>GET <span data-route>/headphones</span></code><span data-code class="tag positive">200 OK</span>
+        </div>
+        <div class="session-time"><span data-time>00:00</span><span>00:24</span></div>
+        <div class="timeline" role="group" aria-label="Session steps">
+          {['Headphones', 'Arc One product', 'Compare models', 'Store search', 'Inventory lookup', 'Stock confirmation'].map((name,i) => (
+            <button type="button" aria-label={name} aria-pressed={i===0 ? 'true':'false'}></button>
+          ))}
+        </div>
+      </div>
+    </article>
+    <article class="feature-card compare-card" id="agent-comparison" tabindex="-1" data-animate>
+      <div class="card-copy">
+        <h3>Compare what people and crawlers see</h3>
+        <p>Switch between the storefront and the Agent Site to check the price, specifications and actions available to a shopping assistant.</p>
+      </div>
+      <AgentComparison />
+    </article>
+    <article class="feature-card cms-card" id="agent-cms" tabindex="-1" data-animate>
+      <div class="card-copy">
+        <h3>Publish directly from Agent CMS</h3>
+        <p>Add a missing FAQ, edit the answer and check the published version on the demo Agent Site. Your storefront stays the same.</p>
+      </div>
+      <div class="cms-panel panel" data-cms>
+        <div class="panel-top">
+          <b><FileText size={17} /> Agent CMS</b><span class="tag">Demo</span>
+        </div>
+        <div class="editor">
+          <strong># Arc One</strong>
+          <div>Wireless headphones · 48h battery</div>
+          <div class="editor-block">
+            <div class="editor-idea">
+              <strong>## Can I replace the ear pads?</strong>
+              <div><PencilLine size={13} /> Missing answer</div>
+            </div>
+            <div class="editor-update">
+              <strong>## Can I replace the ear pads?</strong>
+              <label class="editor-field">
+                <span>Edit answer <small data-length></small></span>
+                <textarea rows="3" maxlength="96" data-answer aria-label="Edit answer" placeholder="Write an answer" autocomplete="off">Yes. Twist the pads off, then click the new pair into place.</textarea>
+              </label>
+              <div class="editor-confirmation">
+                <div data-published-answer></div>
+                <a href="#agent-comparison"><ArrowLeft size={14} /> Check agent view</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="editor-footer">
+          <span class="draft"><PencilLine size={14} /> Draft</span>
+          <span class="preview"><Eye size={14} /> Preview</span>
+          <span class="published"><Check size={15} /> Published in demo</span>
+          <button type="button" data-cms-next>
+            <span class="draft"><CirclePlus size={14}/> Add FAQ</span>
+            <span class="preview">Publish to demo</span>
+            <span class="published"><RotateCcw size={14} /> Reset</span>
+          </button>
+        </div>
+        <span class="sr-only" aria-live="polite" data-cms-label></span>
+      </div>
+    </article>
+    <article class="feature-card protocols-card" data-animate>
+      <div class="card-copy">
+        <h3>One source, multiple protocols</h3>
+        <p>Publish once and make the same facts available to crawlers, search tools and assistants through Markdown, NLWeb and Model Context Protocol (MCP).</p>
+      </div>
+      <div class="protocol-scene blueprint">
+        <div class="protocol-node"><img src="/favicon.svg" alt="" width="43" height="43" /></div>
+        <div class="protocol-path loop"></div>
+        <div class="marquee">
+          <div class="marquee-track">
+            {[0,1].map(copy => (
+              <ul aria-hidden={copy === 1 ? 'true' : undefined}>
+                {protocols.map(([Icon,name]) => <li><Icon size={20} /> {name}</li>)}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </div>
+    </article>
+  </Gallery>
+</section>
+<script>
+  import { setupAgentExamples } from '../scripts/gallery';
+  if (document.querySelector('[data-actions]')) setupAgentExamples();
+</script>

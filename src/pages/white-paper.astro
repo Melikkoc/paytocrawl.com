@@ -1,0 +1,55 @@
+---
+import Page from '../layouts/Page.astro';
+import ResearchNav from '../components/resources/ResearchNav.astro';
+import '../styles/research.css';
+import Download from '@lucide/astro/icons/download';
+import Arrow from '@lucide/astro/icons/arrow-right';
+import { whitepaper as paper } from '../data/research';
+const items:[string,string][]=[['abstract','Abstract'],...paper.sections.map(([title],i):[string,string]=>['part-'+(i+1),String(i+1)+'. '+title])];
+---
+<Page heading="Agent Site White Paper · A Benchmark for Shopping Tasks" type="TechArticle" summary="A practical comparison of storefront and Agent Site performance across five tasks. Includes a worked example, an evaluation method and a downloadable paper.">
+  <div class="research wrap">
+    <ResearchNav items={items}/>
+    <article>
+      <div class="research-actions"><a class="button button-outline button-small" href={paper.pdf} download><Download size={15}/> Download PDF</a></div>
+      <h1 class="paper-title">{paper.title}</h1>
+      <div class="paper-meta"><b>{paper.subtitle}</b><br/>PayToCrawl · Methods paper · Illustrative data</div>
+      <div class="prose">
+        <section id="abstract">
+          <h2>Abstract</h2><p>{paper.abstract}</p>
+        </section>
+        {paper.sections.map(([heading,first,second],i)=><section id={'part-'+(i+1)}>
+          <h2 class="subhead"><span>{String(i+1).padStart(2,'0')}</span>{heading}</h2><p>{first}</p><p>{second}</p>
+          {i===0&&<div class="figure">
+            <div class="figure-title"><b>Sample task completion</b><span class="tag neutral">100 runs per surface</span></div>
+            <div class="bar" data-animate>
+              <b>Storefront</b><span>82%</span><i></i>
+              <b>Agent Site</b><span>93%</span><i></i>
+            </div>
+          </div>}
+          {i===7&&<div class="data-wrap" tabindex="0" role="region" aria-label="Benchmark results by task">
+            <table>
+              <caption>Completions out of 20 attempts per task. Times are mean seconds for successful attempts. Values are synthetic.</caption>
+              <thead><tr><th>Task</th><th>Storefront</th><th>Agent Site</th><th>Storefront time</th><th>Agent time</th></tr></thead>
+              <tbody>{paper.tasks.map(([task,store,agent,st,at])=><tr><th scope="row">{task}</th><td>{store}/20</td><td>{agent}/20</td><td>{st} s</td><td>{at} s</td></tr>)}</tbody>
+            </table>
+          </div>}
+        </section>)}
+      </div>
+      <div class="page-links">
+        <a class="text-link" href="/products/agent-cms#benchmarks">Try a sample task <Arrow size={16}/></a>
+        <a class="text-link" href="/docs">Read the platform guide <Arrow size={16}/></a>
+      </div>
+    </article>
+  </div>
+</Page>
+<style>
+  .research table { min-width:580px }
+  .bar { display:grid; grid-template-columns:1fr auto; gap:9px; font-size:14px }
+  .bar i { grid-column:1/-1; background:#edf2f8; height:15px; border-radius:6px; overflow:hidden }
+  .bar i::after { content:''; display:block; height:100%; width:82%; background:#96a9c5; transform-origin:left }
+  .bar i:first-of-type { margin-bottom:15px }
+  .bar i:last-child::after { width:93%; background:var(--blue) }
+  .bar.entered i::after { animation:fillBar 1.42s var(--ease) both }
+  @keyframes fillBar { from { transform:scaleX(0) } }
+</style>

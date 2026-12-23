@@ -1,0 +1,28 @@
+---
+import Arrow from '@lucide/astro/icons/arrow-right';
+import Sample from '../demos/Sample.astro';
+import type { Layer } from '../../data/solutions';
+interface Props { items: Layer[]; title: string; lead: string; id?: string }
+const { title, lead, items, id } = Astro.props;
+---
+<section class="rows wrap" id={id}>
+  <div class="subheading" data-reveal><div><h2>{title}</h2><p>{lead}</p></div></div>
+  <div class="examples">
+    {items.map(item=><article class="feature-card">
+      <Sample mode={item.id}/>
+      <div class="card-copy">
+        <h3>{item.title}</h3>
+        <p>{item.copy}</p>
+        <a class="text-link" href={item.href}>{item.link}<Arrow size={16}/></a>
+      </div>
+    </article>)}
+  </div>
+</section>
+<style>
+  .rows { padding-block:var(--section-gap) }
+  .examples { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr)); gap:15px }
+  .feature-card { gap:45px }
+  .card-copy { display:flex; flex:1; flex-direction:column; align-items:start }
+  .card-copy p { margin-bottom:auto }
+  @media(max-width:850px) { .feature-card { gap:33px } }
+</style>

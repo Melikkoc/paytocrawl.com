@@ -1,0 +1,17 @@
+---
+import Actions from './Actions.astro';
+import ProductDirectory from './ProductDirectory.astro';
+---
+<section class="hero" aria-labelledby="headline">
+  <div class="hero-stage">
+    <canvas class="data-wave" aria-hidden="true"></canvas>
+    <div class="hero-copy wrap">
+      <h1 id="headline">Your complete<br class="small-break" /> web stack<br class="desktop-break" /> for the<br class="small-break" /> <span>agentic internet</span></h1>
+      <p>See which AI agents visit your site, control what they can access, and get paid when they use your content. All without changing the site your visitors see.</p>
+      <Actions />
+    </div>
+  </div>
+  <div class="wrap hero-directory">
+    <ProductDirectory />
+  </div>
+</section>

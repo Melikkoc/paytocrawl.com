@@ -1,0 +1,102 @@
+---
+import UserRound from '@lucide/astro/icons/user-round';
+import Bot from '@lucide/astro/icons/bot';
+import Cloud from '@lucide/astro/icons/cloud';
+import AudioLines from '@lucide/astro/icons/audio-lines';
+import Newspaper from '@lucide/astro/icons/newspaper';
+import Megaphone from '@lucide/astro/icons/megaphone';
+import ShoppingBag from '@lucide/astro/icons/shopping-bag';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import TrafficPath from './TrafficPath.astro';
+import { solutions } from '../data/navigation';
+const { showSolutions = true } = Astro.props;
+const steps = [
+  ['Connect your CDN', 'Verify your domain and connect your content delivery network (CDN) logs. See who is already visiting before you change a route.'],
+  ['Select the bots to route', 'Send the agents you choose to a dedicated subdomain. People continue to browse the original site on your existing CDN.'],
+  ['Manage the agent experience', 'Edit agent content, set licensing terms and check request logs. Publish changes independently of your main site.'],
+];
+const useCases = [
+  { title: 'Publishers', icon: Newspaper, copy: 'See which stories AI systems read and which platforms send readers back. Offer licenses for summaries, citations or full articles at a price you set.', cta: 'Explore publisher solutions' },
+  { title: 'Marketers', icon: Megaphone, copy: 'Give assistants current product details and answers approved by your team. Use Agent CMS to correct a missing fact before it reaches your next customer.', cta: 'Explore brand solutions' },
+  { title: 'Commerce', icon: ShoppingBag, copy: 'Help a shopper’s assistant compare models, check local stock or make a reservation. Follow the session to see exactly where a sale stalls.', cta: 'Explore agentic commerce' },
+];
+---
+<div class="workflow white-area">
+  <section id="how-it-works" class="wrap" aria-labelledby="how-title">
+    <div class="section-copy" data-reveal>
+      <h2 id="how-title">Add an Agent Site to the website you already run</h2>
+      <p>Keep your hosting, CMS and security settings in place. A routing rule at your CDN separates selected AI requests from visits by people.</p>
+    </div>
+    <div class="routing-map blueprint" role="img" aria-label="People go through your CDN to the main site. Selected AI agents pass through your CDN and the PayToCrawl bot CDN to reach the Agent Site." data-animate>
+      <div class="origin origin-people"><UserRound size={23} /><b>People</b><span>Browsers and apps</span></div>
+      <div class="origin origin-ai"><Bot size={23} /><b>AI agents</b><span>Bots and assistants</span></div>
+      <TrafficPath lane="first-people" from={50} to={81} count={5}/>
+      <TrafficPath lane="first-ai" from={50} to={19} count={5} bots/>
+      <div class="network-node">
+        <Cloud size={35} stroke-width={1.6} />
+        <b>Your CDN</b>
+        <span>Existing infrastructure</span>
+        <div class="marquee">
+          <div class="marquee-track">
+            {[0,1].map(() => <ul><li>Cloudflare</li><li>Fastly</li><li>Akamai</li><li>CloudFront</li></ul>)}
+          </div>
+        </div>
+      </div>
+      <TrafficPath lane="second-people" from={81} to={50} count={10}/>
+      <TrafficPath lane="second-ai" from={19} to={50} count={4} bots/>
+      <div class="routing-logo">
+        <img src="/favicon.svg" loading="lazy" alt="" width="34" height="34"/>
+        <b>PayToCrawl</b><span>Bot CDN</span>
+      </div>
+      <TrafficPath lane="third-ai" from={50} to={50} count={4} bots/>
+      <div class="final-window human-window">
+        <div class="browser-bar"><i></i><i></i><i></i><span>forma.example</span></div>
+        <div class="store-preview">
+          <div>
+            <strong><AudioLines size={17} /> Forma</strong>
+            <b>Arc One</b>
+            <small>Wireless headphones</small>
+            <span>$249</span>
+          </div>
+          <img src="/arc-one.svg" width="300" height="300" alt="" loading="lazy"/>
+        </div>
+      </div>
+      <div class="final-window ai-window">
+        <div class="browser-bar"><i></i><i></i><i></i><span>ai.forma.example</span></div>
+        <div class="agent-markdown"><b># Arc One</b>
+          <div>Wireless headphones</div>
+          <div>- Price: $249.00</div>
+          <div>- Battery: 48h</div>
+          <span>[Check stock](/inventory)</span>
+        </div>
+      </div>
+    </div>
+    <ol class="steps" data-reveal>
+      {steps.map(([title,copy],i) => (
+        <li>
+          <span aria-hidden="true">#{i+1}</span>
+          <h3>{title}</h3>
+          <p>{copy}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+  {showSolutions && <section class="solutions wrap" id="solutions" aria-labelledby="solutions-title">
+    <div class="section-heading" data-reveal>
+      <div class="section-copy">
+        <h2 id="solutions-title">Solutions by industry</h2>
+        <p>From licensing journalism to helping someone choose a pair of headphones, each team can decide how agents use its website.</p>
+      </div>
+    </div>
+    <div class="use-cases">
+      {useCases.map(({ title,icon: Icon,copy,cta },i) => (
+        <a class="use-case" href={solutions[i].href} data-reveal>
+          <Icon size={28} stroke-width={1.7}/>
+          <h3>{title}</h3>
+          <p>{copy}</p>
+          <span class="text-link">{cta}<ArrowRight size={17}/></span>
+        </a>
+      ))}
+    </div>
+  </section>}
+</div>

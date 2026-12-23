@@ -1,0 +1,113 @@
+---
+import Pencil from '@lucide/astro/icons/pen-line';
+import Eye from '@lucide/astro/icons/eye';
+import Check from '@lucide/astro/icons/check';
+import Rotate from '@lucide/astro/icons/rotate-ccw';
+const defaults = [
+  'Arc One delivers up to 48 hours of playback, or 36 hours with active noise cancellation on.',
+  'Up to 48 hours of playback. With active noise cancellation enabled, expect up to 36 hours.',
+  'Battery life is up to 48 hours with noise cancellation off and up to 36 hours with it on.',
+];
+---
+<section id="editor" class="wrap editor-section">
+  <div class="section-copy" data-reveal>
+    <span class="eyebrow">Agent CMS</span>
+    <h2>Update the answer an agent reads</h2>
+    <p>Try editing a product fact or select a platform to tailor the wording. Publish it to this preview and switch between versions to see what each agent receives.</p>
+  </div>
+  <div class="studio blueprint" data-animate data-studio>
+    <div class="panel compose">
+      <div class="panel-top"><b><Pencil size={16}/> Article editor</b><span class="tag neutral">Demo</span></div>
+      <label>Audience<select class="form-input" data-audience>
+        {['Default answer','ChatGPT','Claude'].map((name,i)=><option value={defaults[i]}>{name}</option>)}
+      </select></label>
+      <label>How long does the battery last?
+        <textarea class="form-input" maxlength="225" rows="4" data-draft>{defaults[0]}</textarea>
+      </label>
+      <div class="caption"><span data-publish-status role="status">Ready to preview</span><span data-chars>{defaults[0].length}/225</span></div>
+      <div class="buttons">
+        <button type="button" class="text-link" data-revert><Rotate size={14}/> Reset</button>
+        <button type="button" class="button button-blue button-small" data-publish>Publish to demo <Check size={15}/></button>
+      </div>
+    </div>
+    <div class="preview">
+      <div class="bar"><Eye size={16}/> Agent view <span data-state>Preview</span></div>
+      <div class="code">
+        <span>ai.forma.example/headphones/arc-one</span>
+        <div><i>#</i> Arc One</div>
+        <div><i>##</i> How long does the battery last?</div>
+        <div class="content" data-response>{defaults[0]}</div>
+        <div class="audience">audience &nbsp; <b data-edition>Default answer</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { motionAllowed } from '../../scripts/motion';
+  const studio = document.querySelector<HTMLElement>('[data-studio]')!;
+  const audience = studio.querySelector('select')!;
+  const draft = studio.querySelector('textarea')!;
+  const publish = studio.querySelector<HTMLButtonElement>('[data-publish]')!;
+  const editions = Array.from(audience.options).map(opt=>({text:opt.value,published:''}));
+  function sync() {
+    const value = draft.value.trim();
+    const edition = editions[audience.selectedIndex];
+    const live = Boolean(edition.published) && edition.published===value;
+    edition.text=draft.value;
+    studio.querySelector('[data-state]')!.textContent=live?'Published in demo':'Preview';
+    studio.querySelector('[data-edition]')!.textContent=audience.selectedOptions[0].textContent;
+    studio.querySelector('[data-response]')!.textContent=value||'Write an answer to preview it.';
+    studio.querySelector('[data-chars]')!.textContent=draft.value.length+'/225';
+    studio.querySelector('[data-publish-status]')!.textContent=live?'Published in this demo':!value?'Enter an answer':draft.value===audience.value?'Ready to preview':'Unsaved draft';
+    publish.disabled=!value||live;
+    studio.classList.toggle('published',live);
+  }
+  audience.addEventListener('change',()=>{draft.value=editions[audience.selectedIndex].text;sync()});
+  draft.addEventListener('input',sync);
+  publish.addEventListener('click',()=>{
+    editions[audience.selectedIndex].published=draft.value.trim();
+    sync();
+    if(motionAllowed()) studio.querySelector('.preview')?.animate([{transform:'scale(.98)'},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});
+  });
+  studio.querySelector('[data-revert]')?.addEventListener('click',()=>{
+    draft.value=audience.value;
+    editions[audience.selectedIndex].published='';
+    sync();
+  });
+  sync();
+</script>
+<style>
+  .editor-section { padding-top:var(--section-gap) }
+  .studio { padding:clamp(34px,6.2vw,116px) max(0px,5vw); display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:clamp(18px,2.4vw,36px); align-items:center }
+  .studio::before { mask-image:radial-gradient(ellipse at center,#000 42%,transparent 86%); inset:0 }
+  .compose { padding:clamp(24px,2.6vw,42px); background:white; border:1px solid var(--keyline) }
+  .compose .panel-top b { font-size:19px }
+  .compose label { display:grid; gap:9px; font-size:13px; font-weight:650; margin-top:23px }
+  .compose .form-input { padding:12px var(--select-end,12px) 12px 12px; font-size:14px; font-weight:470; background-color:#f9fbfe }
+  .compose textarea { line-height:1.55; resize:vertical; min-height:114px }
+  .caption, .buttons { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; font-size:12px; color:var(--body) }
+  .buttons { margin-top:26px }
+  .buttons button:disabled { opacity:.63; cursor:default }
+  .buttons .text-link { font-size:13px; gap:6px }
+  .preview { font:400 14px/1.76 var(--mono); color:white; background:#111928; border-radius:17px; box-shadow:0 28px 40px -17px #192d596b; overflow:hidden }
+  .bar { padding:17px 24px; display:flex; gap:9px; align-items:center; font-size:13px; background:#1b263b }
+  .bar span { margin-left:auto; background:#304363; color:#d5e0ff; font-size:12px; padding:2px 9px; border-radius:5px }
+  .published .bar span { color:#97efca; background:#0b533f }
+  .code { display:grid; gap:21px; padding:clamp(22px,2.2vw,34px); overflow-wrap:anywhere; white-space:pre-wrap }
+  .code span { color:#a0b7df; font-size:12px }
+  .code i { color:#83abff; font-style:normal }
+  .content { color:#d1dcf0; min-height:5.25em }
+  .audience { padding-top:19px; border-top:1px solid #48546b; font-size:13px }
+  .audience b { color:#85c9ff; font-weight:500 }
+  @media(max-width:980px) { .studio { padding-inline:0 } }
+  @media(max-width:800px) {
+    .studio { grid-template-columns:1fr; gap:15px }
+    .preview { font-size:13px }
+    .compose { padding:20px }
+    .compose .form-input { font-size:16px }
+    .code { gap:13px }
+    .bar { padding:14px 18px; font-size:12px }
+    .bar span { font-size:10px }
+    .buttons .button { padding:0 14px; gap:7px; font-size:12px }
+  }
+</style>

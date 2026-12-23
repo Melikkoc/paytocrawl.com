@@ -1,0 +1,62 @@
+---
+import Page from '../layouts/Page.astro';
+import Arrow from '@lucide/astro/icons/arrow-up-right';
+import Download from '@lucide/astro/icons/download';
+const stories=[
+  ['Pew Research Center','Research','How AI summaries affect clicks on Google search results','July 2025','https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/'],
+  ['Cloudflare','Product announcement','A pay-per-crawl model for content owners','July 2025','https://blog.cloudflare.com/introducing-pay-per-crawl/'],
+  ['Google','Product announcement','AI Mode brings more complex questions to Search','May 2025','https://blog.google/products-and-platforms/products/search/google-search-ai-mode-update/'],
+  ['Anthropic','Developer news','How the Model Context Protocol connects applications and data','November 2024','https://www.anthropic.com/news/model-context-protocol'],
+  ['Anthropic','Industry news','The Agentic AI Foundation takes on stewardship of MCP','December 2025','https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation'],
+];
+---
+<Page heading="Press Room & AI Publishing News" type="CollectionPage" summary="Find PayToCrawl media resources, contact the team and read selected industry coverage of AI search, crawler access and web publishing.">
+  <section class="intro">
+    <h1>Press room</h1>
+    <p>Covering PayToCrawl? <a class="link" href="/contact-us?topic=press">Send a media inquiry</a> or download our brand assets.</p>
+  </section>
+  <div class="press wrap">
+    <section>
+      <h2>Industry reading</h2>
+      <p>Selected reporting and announcements about the agent web.</p>
+      <div class="headlines">
+        {stories.map(([source,type,title,date,url],i)=><a href={url} target="_blank" rel="noopener noreferrer" data-reveal>
+          <div class="byline">
+            <i>{source[0]}</i><span>{source}</span>
+            {i<3&&<span class="tag">Featured</span>}
+            <Arrow size={17}/>
+          </div>
+          <div><small>{date} &nbsp; · &nbsp; {type}</small><h3>{title}</h3></div>
+        </a>)}
+      </div>
+    </section>
+    <section class="assets">
+      <h2>About PayToCrawl</h2>
+      <p>PayToCrawl helps web publishers and brands measure AI requests, manage what automated visitors can read and offer licensed content to developers. Its Agent Site tools give businesses a separate place to publish information and actions for assistants.</p>
+      <div>
+        <a class="button button-outline button-small" href="/favicon.svg" download="paytocrawl-mark.svg"><Download size={15}/> Mark · SVG</a>
+        <a class="button button-outline button-small" href="/brand.png" download="paytocrawl-brand.png"><Download size={15}/> Icon · PNG</a>
+        <a class="button button-outline button-small" href="/social-card.png" download="paytocrawl-social.png"><Download size={15}/> Social card · PNG</a>
+      </div>
+    </section>
+  </div>
+</Page>
+<style>
+  .press { max-width:940px; padding-block:clamp(50px,5vw,95px) var(--section-gap) }
+  .press h2 { font-size:clamp(26px,2.1vw,36px) }
+  .press p { margin-top:10px; max-width:75ch }
+  .headlines { margin-top:32px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px }
+  .headlines a { background:white; border:1px solid #e4e9f1; padding:26px; display:flex; flex-direction:column; min-height:282px; justify-content:space-between; gap:60px; transition:box-shadow .3s }
+  .headlines a:hover { box-shadow:var(--shadow) }
+  .headlines a:first-child { grid-column:1/-1 }
+  .byline { display:flex; gap:11px; align-items:center; font-size:14px; font-weight:580 }
+  .byline span:first-of-type { margin-right:auto }
+  .byline i { background:var(--ice); display:grid; place-items:center; font:italic 600 26px Georgia,serif; border-radius:50%; width:53px; height:53px }
+  .byline svg { color:var(--blue) }
+  .headlines small { color:var(--body); font-size:13px }
+  .headlines h3 { margin-top:10px; font-size:clamp(22px,1.8vw,30px); letter-spacing:-.043em; line-height:1.26 }
+  .headlines a:hover h3 { color:var(--blue-deep) }
+  .assets { padding-top:var(--section-gap) }
+  .assets > div { display:flex; gap:10px; flex-wrap:wrap; margin-top:23px }
+  @media(max-width:680px) { .headlines { grid-template-columns:1fr } .headlines a { min-height:238px; padding:20px } .byline i { width:38px; height:38px } }
+</style>

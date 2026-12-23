@@ -1,0 +1,40 @@
+---
+import Page from '../layouts/Page.astro';
+import StackRow from '../components/marketing/StackRow.astro';
+import '../styles/gateway.css';
+import Arrow from '@lucide/astro/icons/arrow-right';
+import Layers from '@lucide/astro/icons/layers';
+import Bolt from '@lucide/astro/icons/zap';
+---
+<Page heading="Sign In · Demo Workspace" summary="Open a sample content dashboard and explore PayToCrawl’s analytics and access settings with no account required." minimal noindex>
+  <div class="wrap gateway">
+    <section class="entry" data-reveal>
+      <span class="tag"><Layers size={13}/> Demo workspace</span>
+      <h1>Access your content dashboard</h1>
+      <p>Explore the sample workspace as a guest. This preview uses fictional data and requires no account.</p>
+      <a class="button button-blue" href="/workspace/analytics">Continue as guest <Arrow size={16}/></a>
+      <div class="separate">or</div>
+      <a href="/developers" class="button button-outline"><Bolt size={16}/> Open developer tools</a>
+      <div class="base">Interested in a live account? <a class="link" href="/book-a-demo">Request a demo</a></div>
+    </section>
+    <div class="gateway-right" data-reveal>
+      <StackRow/>
+      <h2>Follow an AI request from the first page read to <em>the price of a license.</em></h2>
+      <p>Switch publications, try an access rule and compare what an agent can read. Each page resets when you reload it.</p>
+    </div>
+  </div>
+</Page>
+<style>
+  .entry { background:#ffffffec; box-shadow:0 28px 68px -19px #2c436771; border:1px solid white; padding:clamp(28px,2.7vw,46px); text-align:center; width:min(430px,100%); margin:auto; border-radius:17px }
+  .entry h1 { font-size:clamp(27px,2.2vw,34px); margin-block:18px 12px; letter-spacing:-.043em }
+  .entry p { font-size:15px; margin-bottom:28px }
+  .entry .button { display:flex; border-radius:9px; width:100% }
+  .entry .button-outline { border-color:#c3d1ea }
+  .entry .base { font-size:13px; margin-top:32px; border-top:1px solid var(--keyline); padding-top:23px; color:var(--body); line-height:1.75 }
+  .separate { display:flex; align-items:center; gap:9px; color:var(--body); font-size:13px; margin:17px auto }
+  .separate::before,.separate::after { content:''; flex:1; height:1px; background:var(--keyline) }
+  .gateway-right h2 { margin-top:clamp(48px,8vw,130px); max-width:15em }
+  .gateway-right p { max-width:44ch; margin-top:25px }
+  .gateway-right em { color:var(--blue); font-style:normal }
+  @media(max-width:500px) { .entry { padding:24px 18px } .entry .button { padding-inline:9px } }
+</style>

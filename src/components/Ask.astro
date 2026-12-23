@@ -1,0 +1,53 @@
+---
+import Terminal from '@lucide/astro/icons/terminal';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Check from '@lucide/astro/icons/check';
+import claude from '@lobehub/icons-static-svg/icons/claude-color.svg?url&no-inline';
+import openai from '@lobehub/icons-static-svg/icons/openai.svg?url&no-inline';
+import codex from '@lobehub/icons-static-svg/icons/codex-color.svg?url&no-inline';
+
+const questions = [
+  {
+    name: 'ChatGPT', icon: openai, label: 'Referrals',
+    prompt: 'Which AI platform sent the most people back this week?',
+    answer: 'OpenAI sent 600 visitors, half of all 1,200 AI referrals. Anthropic sent 420 and Perplexity sent 180.',
+  },
+  {
+    name: 'Claude Code', icon: claude, label: 'Top pages',
+    prompt: 'Which product page did agents read most often?',
+    answer: 'Arc One led the week with 64,000 reads. The comparison page came next with 52,000 reads.',
+  },
+  {
+    name: 'Codex', icon: codex, label: 'Errors',
+    prompt: 'Why did the inventory check fail?',
+    answer: 'The agent requested /stock and received a 404. The retry at /inventory/arc-one succeeded. Update the inventory link on the product page.',
+  },
+];
+---
+<div class="ask" data-dark data-ask data-animate>
+  <div class="section-copy">
+    <h2>Ask about your AI traffic<br /> in <span data-client>ChatGPT</span></h2>
+    <p>Connect the PayToCrawl CLI to the AI tool you use. Explore these sample questions from a week of activity on the Forma store.</p>
+  </div>
+  <div class="assistant-demo">
+    <div class="assistant-header">
+      <div><Terminal size={17} /> paytocrawl</div>
+      <span><span>forma.example · </span>Demo</span>
+    </div>
+    <div class="conversations">
+      {questions.map(({ name, icon, prompt, answer },i) => (
+        <div class="conversation" data-name={name} hidden={i !== 0}>
+          <div class="prompt"><i>&gt;</i><span>{prompt}</span></div>
+          <div class="assistant-client"><img width="23" height="23" src={icon} alt="" loading="lazy" />{name}</div>
+          <p>{answer}</p>
+          <span class="complete"><Check size={14} /> Read from PayToCrawl Analytics</span>
+        </div>
+      ))}
+    </div>
+    <div class="ask-options" role="group" aria-label="Sample questions">
+      {questions.map(({label},i) => (
+        <button type="button" aria-pressed={i===0 ? 'true':'false'}>{label} <ArrowUpRight size={14} /></button>
+      ))}
+    </div>
+  </div>
+</div>

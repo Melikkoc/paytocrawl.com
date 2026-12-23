@@ -1,0 +1,161 @@
+import { test,expect } from '@playwright/test';
+import { issues,format } from '../src/data/research';
+
+test('the configurator updates both the storefront and the machine-readable view',async({page})=>{
+  await page.goto('/products/agent-cms');
+  await expect(page.locator('[data-price]')).toHaveText('$249');
+  await page.locator('[data-finish]').selectOption({label:'Cobalt'});
+  await page.locator('[data-bundle]').selectOption({label:'Travel case'});
+  await expect(page.locator('[data-price]')).toHaveText('$294');
+  await expect(page.locator('[data-usd]')).toHaveText('294.00 USD');
+  await expect(page.locator('.twins [data-selected]')).toHaveText('Cobalt');
+  await expect(page.locator('.twins [data-pack]')).toHaveText('Travel case');
+});
+
+test('the CMS keeps drafts separate, previews plain text and runs a sample benchmark',async({page})=>{
+  await page.goto('/products/agent-cms#editor');
+  const draft=page.locator('[data-draft]');
+  const audience=page.locator('[data-audience]');
+  const answer=page.locator('[data-response]');
+  const publish=page.locator('[data-publish]');
+  const initial=await draft.inputValue();
+  const custom='Up to 36 hours <b>with noise cancellation</b>.';
+  await draft.fill('');
+  await expect(publish).toBeDisabled();
+  await draft.fill(custom);
+  await expect(answer).toHaveText(custom);
+  await expect(answer.locator('b')).toHaveCount(0);
+  await publish.click();
+  await expect(page.locator('[data-state]')).toHaveText('Published in demo');
+  await expect(publish).toBeDisabled();
+  await audience.selectOption({label:'ChatGPT'});
+  await expect(draft).not.toHaveValue(custom);
+  await draft.fill('Travel time');
+  await audience.selectOption({index:0});
+  await expect(draft).toHaveValue(custom);
+  await expect(publish).toBeDisabled();
+  await page.locator('[data-revert]').click();
+  await expect(draft).toHaveValue(initial);
+  await audience.selectOption({label:'ChatGPT'});
+  await expect(draft).toHaveValue('Travel time');
+  await page.locator('[data-run]').click();
+  await expect(page.locator('[data-run-result]')).toHaveText('3 of 3 sample steps passed');
+  await expect(page.locator('[data-pass].positive')).toHaveCount(3);
+});
+
+test('analytics scopes and the carousel change the visible data',async({page})=>{
+  await page.goto('/products/analytics');
+  const panel=page.locator('[data-workspace]');
+  await panel.locator('[data-scope]').selectOption({label:'Germany'});
+  await expect(panel.locator('[data-total]')).toHaveText('46,000');
+  await expect(panel.locator('[data-refs]')).toHaveText('248');
+  await expect(panel.locator('[data-series]:visible')).toHaveCount(1);
+  const deck=page.getByRole('region',{name:'Analytics examples'});
+  const offset=()=>deck.locator('.gallery-window').evaluate(el=>el.scrollLeft);
+  await deck.getByRole('button',{name:'Next analytics view'}).click();
+  await expect.poll(offset).toBeGreaterThan(50);
+  await deck.getByRole('button',{name:'Previous analytics view'}).click();
+  await expect.poll(offset).toBeLessThan(2);
+});
+
+test('paywall policies and the calculator work at narrow mobile width',async({page})=>{
+  await page.setViewportSize({width:320,height:710});
+  await page.goto('/products/bot-paywall');
+  const panel=page.locator('[data-workspace]');
+  await panel.locator('[data-policy]').first().selectOption('Blocked');
+  await expect(panel.locator('[data-count]')).toHaveText('0K priced reads');
+  await panel.locator('[data-reset]').click();
+  await expect(panel.locator('[data-count]')).toHaveText('120K priced reads');
+  const calculator=page.locator('[data-estimate]');
+  for(const slider of await calculator.getByRole('slider').all())await slider.press('End');
+  await expect(calculator.locator('[data-gross]')).toHaveText('$25,000.00');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('field switches, license choices and sample audits change their summaries',async({page})=>{
+  const panel=page.locator('[data-workspace]');
+  await page.goto('/products/content-controls');
+  const switches=panel.locator('[data-field]');
+  await switches.nth(3).check();
+  await expect(panel.locator('[data-fragment]').nth(3)).toBeVisible();
+  for(const field of await switches.all())await field.uncheck();
+  await expect(panel.locator('[data-empty]')).toBeVisible();
+  await panel.locator('[data-reset]').click();
+  await expect(panel.locator('[data-fragment]:visible')).toHaveCount(3);
+  await page.goto('/products/licensed-rag');
+  await panel.locator('[data-offer]').last().check();
+  await expect(panel.locator('[data-count]')).toHaveText('4 of 4 licenses available');
+  await panel.locator('[data-reset]').click();
+  await expect(panel.locator('[data-count]')).toHaveText('3 of 4 licenses available');
+  await page.goto('/products/scraper-audit');
+  await panel.locator('[data-audit-choice]').selectOption({label:'Signal Review'});
+  await expect(panel.locator('[data-count]')).toHaveText('30 of 30 checks');
+  await expect(panel.locator('meter[value="6"]')).toHaveCount(5);
+});
+
+test('solution anchors sync the sticky stack and the audience selector',async({page})=>{
+  await page.goto('/solutions');
+  for(const audience of ['publishers','brands','commerce']){
+    await page.locator('.chooser [href="/solutions/'+audience+'"]').click();
+    await expect(page.locator('.chooser [aria-current=page]')).toHaveAttribute('href','/solutions/'+audience);
+    const steps=page.locator('[data-step]');
+    await expect(steps).toHaveCount(4);
+    for(const i of [1,3,0]){
+      const step=steps.nth(i);
+      await step.click();
+      await expect(page.locator('[data-current-step]')).toHaveText('0'+(i+1));
+      await expect(page.locator('[data-layer]').nth(i)).toHaveClass(/active/);
+      await expect(step).toHaveAttribute('aria-current','step');
+      expect(new URL(page.url()).hash).toBe(await step.getAttribute('href'));
+    }
+  }
+});
+
+test('the access simulator routes each example visitor on a phone',async({page})=>{
+  await page.setViewportSize({width:320,height:780});
+  await page.goto('/bot-management#preview');
+  const simulator=page.locator('[data-edge]');
+  for(const [visitor,decision,status] of [
+    ['Answer engine','Agent Site','402 Offer'],
+    ['Unknown bot','Access denied','403 Denied'],
+    ['Subscriber','Main website','200 OK'],
+  ]){
+    const choice=simulator.getByRole('button',{name:visitor});
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed','true');
+    const panel=simulator.locator('.scenario:visible');
+    await expect(panel).toHaveCount(1);
+    await expect(panel).toContainText(decision);
+    await expect(panel).toContainText(status);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  }
+});
+
+test('the web access preview links each set of numbers to the correct report',async({page})=>{
+  await page.goto('/web-access');
+  const panel=page.locator('[data-figures]');
+  await panel.scrollIntoViewIfNeeded();
+  for(const [i,issue] of issues.entries()){
+    await panel.locator('select').selectOption({index:i});
+    await expect(panel.locator('dd')).toHaveText([
+      format(issue.reads),format(issue.referrals),format(issue.paid),'$'+format(issue.gross),
+    ]);
+    await expect(panel.locator('a')).toHaveAttribute('href',issue.path);
+  }
+  await page.locator('.paths a[href="#access"]').click();
+  await expect(page.locator('#access h2')).toBeInViewport();
+});
+
+test('license setup checklists open the corresponding docs sections',async({page})=>{
+  await page.goto('/licensing-platform');
+  const sections=page.locator('.capabilities details');
+  await expect(sections).toHaveCount(3);
+  for(const section of await sections.all()){
+    await section.locator('summary').click();
+    await expect(section.locator('li')).toHaveCount(3);
+    await expect(section.locator('a')).toBeVisible();
+  }
+  await sections.last().locator('a').click();
+  await expect(page).toHaveURL(/\/docs#ledger$/);
+  await expect(page.locator('#ledger h2')).toBeInViewport();
+});

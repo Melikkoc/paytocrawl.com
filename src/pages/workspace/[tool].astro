@@ -1,0 +1,39 @@
+---
+import Page from '../../layouts/Page.astro';
+import Workspace from '../../components/demos/Workspace.astro';
+import { productFor } from '../../data/products';
+import Arrow from '@lucide/astro/icons/arrow-right';
+export const getStaticPaths=()=>['analytics','bot-paywall','content-controls','licensed-rag','scraper-audit'].map(tool=>({params:{tool}}));
+const { tool }=Astro.params;
+const modes=[['analytics','Analytics'],['bot-paywall','Paywall'],['content-controls','Controls'],['licensed-rag','Licensing'],['scraper-audit','Audit']];
+const name=productFor(tool!).name;
+---
+<Page heading={name+' · Demo Workspace'} summary="Explore a sample publisher workspace, adjust preview settings and review example AI traffic." minimal noindex>
+  <div class="workspace">
+    <div class="wrap work-header">
+      <div><h1>Sample workspace</h1><p>Guest session. Changes stay on this page and reset on reload.</p></div>
+      <a href={'/products/'+tool} class="text-link">View product <Arrow size={16}/></a>
+    </div>
+    <nav class="wrap" aria-label="Sample dashboards">
+      {modes.map(([slug,label])=><a href={'/workspace/'+slug} aria-current={tool===slug?'page':undefined}>{label}</a>)}
+    </nav>
+    <Workspace mode={tool!} links/>
+    <div class="options wrap"><a class="text-link" href="/products/agent-cms#editor">Edit an agent answer <Arrow size={16}/></a><a href="/sign-in">Leave workspace</a></div>
+  </div>
+</Page>
+<style>
+  .workspace { padding-block:clamp(35px,5vw,81px) var(--section-gap); overflow:clip }
+  .workspace .wrap { max-width:1060px }
+  .work-header, .options { display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap }
+  .work-header { margin-bottom:30px }
+  h1 { font-size:clamp(29px,2.8vw,46px) }
+  p { margin-top:10px; font-size:14px }
+  nav { display:none }
+  .options { margin-top:30px; font-size:14px; color:var(--body) }
+  .options a:hover { color:var(--blue) }
+  @media(max-width:680px) {
+    nav { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:15px }
+    nav a { padding:10px 12px; background:white; border:1px solid var(--keyline); border-radius:20px; font-size:12px; font-weight:600 }
+    nav a[aria-current] { background:var(--ink); color:white; border-color:var(--ink) }
+  }
+</style>

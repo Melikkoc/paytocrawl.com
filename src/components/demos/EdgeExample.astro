@@ -1,0 +1,111 @@
+---
+import User from '@lucide/astro/icons/user-round';
+import Bot from '@lucide/astro/icons/bot';
+import Unknown from '@lucide/astro/icons/circle-question-mark';
+import Shield from '@lucide/astro/icons/shield-check';
+import Article from '@lucide/astro/icons/newspaper';
+import Receipt from '@lucide/astro/icons/receipt-text';
+import Lock from '@lucide/astro/icons/lock-keyhole';
+import Arrow from '@lucide/astro/icons/arrow-right';
+
+const options=[
+  ['Subscriber', User, 'Main website', Article, '200 OK', 'HTML article',
+    'The reader opens the regular site. An active subscriber session gives them the full article in its original layout.'],
+  ['Answer engine',Bot,'Agent Site',Receipt,'402 Offer','Summary license',
+    'The publisher recognizes the platform. This example requires a license to retrieve an excerpt, so the agent receives an offer for a summary.'],
+  ['Unknown bot',Unknown,'Access denied',Lock,'403 Denied','No article',
+    'The publisher only offers this subscriber story to approved applications. The unidentified request ends without receiving the text.'],
+] as const;
+---
+<section class="example paper-section" id="preview">
+  <div class="wrap">
+    <div class="section-copy" data-reveal>
+      <h2>One story, three ways in</h2>
+      <p>Choose who requests the same sample article and follow the decision at the edge.</p>
+    </div>
+    <div class="simulator" data-edge>
+      <div class="picker" role="group" aria-label="Select a sample visitor">
+        {options.map(([name,Icon],i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'route-'+i}><Icon size={16}/>{name}</button>)}
+      </div>
+      <div class="blueprint">
+        {options.map(([name,Icon,target,Output,status,format,copy],i)=>
+          <div class="scenario" id={'route-'+i} hidden={i!==0}>
+            <div class="route">
+              <div class="endpoint"><i><Icon size={28}/></i><b>{name}</b><small>/news/rail</small></div>
+              <div class="wire"><i class="loop"></i></div>
+              <div class="endpoint"><i><Shield size={29}/></i><b>CDN</b><small>Access rule</small></div>
+              <div class="wire"><i class="loop"></i></div>
+              <div class="endpoint"><i><Output size={28}/></i><b>{target}</b><small>{format}</small></div>
+            </div>
+            <div class="note"><span class:list={['tag',{'positive':i===0,'negative':i===2}]}>{status}</span><p>{copy}</p></div>
+          </div>
+        )}
+      </div>
+      <span class="sr-only" aria-live="polite" data-decision></span>
+    </div>
+    <a class="text-link" href="/products/content-controls#preview">Choose which article fields to share <Arrow size={16}/></a>
+  </div>
+</section>
+<script>
+  const edge=document.querySelector<HTMLElement>('[data-edge]');
+  if(edge){
+    const choices=edge.querySelectorAll('button');
+    choices.forEach(button=>button.addEventListener('click',()=>{
+      for(const choice of choices) {
+        const active=choice===button;
+        const panel=document.getElementById(choice.getAttribute('aria-controls')!)!;
+        choice.setAttribute('aria-pressed',String(active));
+        panel.hidden=!active;
+        if(active)edge.querySelector('[data-decision]')!.textContent=panel.querySelector('p')!.textContent;
+      }
+    }));
+  }
+</script>
+<style>
+  .example { padding-block:var(--section-gap) }
+  .section-copy { margin:auto; text-align:center }
+  .simulator { margin:42px auto 30px }
+  .picker { display:flex; background:var(--ice); border:1px solid var(--keyline); padding:5px; border-radius:60px; width:max-content; max-width:100%; margin:auto }
+  button { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:580; letter-spacing:-.02em; padding:15px 26px; border-radius:50px; transition:background .3s,color .3s }
+  button:hover { color:var(--blue-deep) }
+  button[aria-pressed=true] { color:white; background:var(--ink); box-shadow:0 4px 8px #1e273917 }
+  .route { display:grid; grid-template-columns:1fr .73fr 1fr .73fr 1fr; align-items:center; padding:72px 0 64px; max-width:1000px; margin:auto }
+  .endpoint { background:white; border:1px solid #dfe7f3; min-width:0; border-radius:20px; box-shadow:var(--shadow); display:grid; align-content:center; justify-items:center; text-align:center; min-height:175px; padding:15px }
+  .endpoint i { color:var(--blue); margin-bottom:15px }
+  .endpoint:nth-child(3) { border:none; color:white; background:linear-gradient(153deg,#5689ff,#1546ed 74%); box-shadow:0 6px #113ec0,0 25px 31px -10px #1444eb45 }
+  .endpoint:nth-child(3) :is(i,small) { color:white }
+  .endpoint b { font-size:18px; letter-spacing:-.035em }
+  .endpoint small { font:400 12px var(--mono); color:var(--body); margin-top:5px }
+  .endpoint:last-child { animation:arrive .69s var(--ease) both }
+  @keyframes arrive { from { opacity:.62; transform:translateX(-11px) } }
+  .wire { height:2px; position:relative; background:#d2dff7; overflow:clip; overflow-clip-margin:9px }
+  .wire i { position:absolute; top:-3px; border-radius:50%; width:8px; height:8px; background:var(--blue); box-shadow:0 0 0 5px #204ff51a; animation:packet 2.7s ease-in-out infinite }
+  .wire:nth-child(4) i { animation-delay:1.04s }
+  @keyframes packet { 0% { opacity:0; left:0 } 8%,39% { opacity:1 } 51%,100% { opacity:0; left:100% } }
+  .note { max-width:785px; margin:auto; background:var(--ice); border:1px solid var(--keyline); display:flex; gap:21px; align-items:start; border-radius:14px; padding:25px }
+  .note p { font-size:15px }
+  .note .tag { margin-top:3px }
+  .text-link { display:flex; margin:auto; justify-content:center; width:fit-content }
+  [hidden] { display:none!important }
+  @media(max-width:800px) {
+    .route { grid-template-columns:1fr .35fr 1fr .35fr 1fr }
+    .endpoint { padding:10px; min-height:145px }
+    .endpoint b { font-size:15px }
+    .picker button { font-size:12px; padding:12px 15px }
+  }
+  @media(max-width:580px) {
+    .picker { width:100%; padding:4px; display:grid; grid-template-columns:.94fr 1.15fr 1fr }
+    .picker button { padding:12px 4px; font-size:clamp(11px,3vw,13px); justify-content:center; line-height:1.3 }
+    .picker svg { display:none }
+    .route { display:flex; flex-direction:column; padding:42px 0 32px }
+    .endpoint { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:16px; width:min(270px,90%); padding:18px 24px; min-height:0; justify-items:start; border-radius:14px }
+    .endpoint i { grid-row:1/-1; margin:0; align-self:center }
+    .wire { height:31px; width:2px }
+    .wire i { left:-3px; top:0; animation-name:vertical }
+    .note { padding:18px; flex-direction:column; gap:13px }
+    .note p { font-size:14px }
+    .text-link { font-size:13px }
+  }
+  @keyframes vertical { 0% {opacity:0; top:0} 8%,39% {opacity:1} 51%,100% {opacity:0; top:100%} }
+  @media(scripting:none) { .picker { display:none } }
+</style>

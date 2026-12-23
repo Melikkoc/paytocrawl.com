@@ -1,0 +1,34 @@
+---
+import { tools } from '../data/ecosystem';
+const rows = [
+  [0,2,4,11,14,21,6,23,24,8],
+  [13,26,10,3,7,5,16,12,22,18],
+  [25,31,17,1,29,30,20,19,15,28],
+  [6,4,27,9,25,11,8,2,10,21],
+  [5,15,13,16,24,14,0,22,18,3],
+];
+---
+<section class="ecosystem" data-animate aria-labelledby="stack-title">
+  <div class="wall-copy" data-reveal>
+    <h2 id="stack-title">Keep the stack you built</h2>
+    <p>Run your Agent Site alongside your CMS, CDN and storefront.</p>
+  </div>
+  <div class="logo-wall marquee" aria-hidden="true">
+    {rows.map(row => (
+      <div class="marquee-track">
+        {[0,1].map(() => (
+          <ul>
+            {row.map(index => {
+              const [id, name, category] = tools[index];
+              return <li class={'logo-' + id}>
+                <svg width="30" height="30"><use href={'/stack.svg#' + id} /></svg>
+                <span>{name}</span>
+                <small>{category}</small>
+              </li>;
+            })}
+          </ul>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>

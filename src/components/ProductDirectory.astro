@@ -1,0 +1,65 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import ArrowDown from '@lucide/astro/icons/arrow-down';
+import Artwork from './Artwork.astro';
+import { products } from '../data/navigation';
+const { compact = false } = Astro.props;
+---
+<div class:list={['directory', { 'directory-compact': compact }]} role="group" aria-label="Product directory">
+  {!compact && (
+    <svg class="paint" aria-hidden="true" width="0" height="0">
+      <defs>
+        <linearGradient id="glass" x2=".95" y2="1">
+          <stop stop-color="#fff"/><stop offset=".38" stop-color="#d8efff" stop-opacity=".94"/>
+          <stop offset=".8" stop-color="#9fcaff" stop-opacity=".91"/><stop offset="1" stop-color="#d2eaff"/>
+        </linearGradient>
+        <linearGradient id="shade" x2=".65" y2="1">
+          <stop stop-color="#9adfff"/><stop offset=".55" stop-color="#4a8fff"/><stop offset="1" stop-color="#2744fa"/>
+        </linearGradient>
+        <linearGradient id="sapphire" x2=".85" y2=".8">
+          <stop stop-color="#5ca9ff"/><stop offset=".54" stop-color="#245bff"/><stop offset="1" stop-color="#142de3"/>
+        </linearGradient>
+        <linearGradient id="edge">
+          <stop stop-color="#254bef"/><stop offset=".43" stop-color="#6295ff"/><stop offset=".5" stop-color="#9ecaff"/>
+          <stop offset=".53" stop-color="#435bff"/><stop offset="1" stop-color="#1634e4"/>
+        </linearGradient>
+        <radialGradient id="ground">
+          <stop stop-color="#1944ef" stop-opacity=".22"/><stop offset="1" stop-color="#114dfe" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+    </svg>
+  )}
+  {products.map(group => (
+    <div class="directory-card">
+      {compact ? <p class="directory-kicker">{group.title}</p> : (
+        <a href={'#'+group.section} class="directory-heading" aria-label={'Jump to '+group.title+' overview'}>
+          <Artwork shape={group.artwork} />
+          <h2>{group.title}</h2>
+          <ArrowDown class="directory-down" size={18} />
+        </a>
+      )}
+      <ul>
+        {group.items.map(item => (
+          <li>
+            <a class="menu-link" href={item.href}>
+              <span>{item.title}<ArrowUpRight size={16} /></span>
+              <small>{item.description}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {!compact && group.artwork === 'cube' && (
+        <a class="mini-cms" href="#agent-cms">
+          <div class="mini-top"><i></i><i></i><i></i><b>Try the CMS demo <ArrowDown size={12}/></b></div>
+          <div class="mini-body" aria-hidden="true">
+            <div class="mini-nav"><i></i><i></i><i></i><i></i></div>
+            <div class="mini-lines"><i></i><i></i><i></i><i></i></div>
+            <svg viewBox="0 0 24 26" width="22" height="24" fill="none">
+              <path d="M3 2 21 13 13 15 10 23Z" fill="#2458ff" stroke="white" stroke-linejoin="round" stroke-width="2"/>
+            </svg>
+          </div>
+        </a>
+      )}
+    </div>
+  ))}
+</div>

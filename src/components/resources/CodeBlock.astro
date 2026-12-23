@@ -1,0 +1,18 @@
+---
+import Copy from '@lucide/astro/icons/copy';
+interface Props { label:string; code:string; result?:boolean }
+const {label,code,result=false}=Astro.props;
+---
+<figure class="code-block">
+  <figcaption>{label}<button type="button" data-copy><Copy size={14}/><span>Copy</span></button></figcaption>
+  <pre tabindex="0" aria-label={label}><code data-api-output={result||undefined}>{code}</code></pre>
+</figure>
+<style>
+  .code-block { background:#111a2c; border-radius:14px; color:#e4eeff; font-size:14px; margin-block:24px; overflow:hidden }
+  figcaption { display:flex; justify-content:space-between; align-items:center; background:#1b263b; padding:11px 20px; font-size:13px; font-weight:580 }
+  figcaption button { display:flex; gap:7px; align-items:center; font-size:12px; padding:7px 8px; border-radius:6px; background:#2d3e5b }
+  figcaption button:hover { background:#425779 }
+  pre { margin:0; max-width:100%; overflow:auto; padding:24px; line-height:1.75; white-space:pre }
+  pre:focus-visible { outline-offset:-3px }
+  @media(max-width:600px) { pre { padding:18px; font-size:12px } }
+</style>

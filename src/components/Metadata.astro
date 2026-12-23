@@ -1,0 +1,86 @@
+---
+import font from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import { products } from '../data/navigation';
+
+interface Props {
+  heading?: string;
+  summary?: string;
+  parent?: [string,string];
+  noindex?: boolean;
+  canonical?: string;
+  type?: 'WebPage' | 'AboutPage' | 'CollectionPage' | 'ContactPage' | 'FAQPage' | 'Article' | 'TechArticle' | 'Report';
+  published?: string;
+  faq?: [string, string][];
+}
+const { heading, summary, parent, noindex = false, canonical, type = 'WebPage', published, faq } = Astro.props;
+const name = 'PayToCrawl.com';
+const title = (heading || 'AI Crawler Analytics, Bot Paywall & Agent CMS') + ' | ' + name;
+const description = summary || 'Track AI crawler traffic, control what bots can access, publish content for AI agents, and license your work with a pay-per-crawl bot paywall.';
+const home = new URL('/', Astro.site).href;
+const url = new URL(canonical ?? (Astro.url.pathname.replace(/\/+$/, '') || '/'), home).href;
+const isHome = url === home;
+const article = ['Article','TechArticle','Report'].includes(type);
+const trail = [{ name, item: home }, ...(parent ? [{ name: parent[0], item: new URL(parent[1],home).href }] : []), { name: heading, item: url }];
+const hasPreview = !noindex && !isHome;
+const preview = hasPreview ? '/social' + new URL(url).pathname + '.jpg' : '/social-card.png';
+const socialImage = new URL(preview, home).href;
+const imageAlt = hasPreview ? title : 'PayToCrawl.com — Your complete web stack for the agentic internet';
+const organization = { '@id': home + '#organization' };
+const website = { '@id': home + '#website' };
+const platform = { '@id': home + '#platform' };
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization', ...organization, name, alternateName: 'PayToCrawl', url: home,
+      logo: { '@type': 'ImageObject', url: new URL('/brand.png', home).href, width: 512, height: 512 },
+    },
+    { '@type': 'WebSite', ...website, name, url: home, inLanguage: 'en', publisher: organization },
+    {
+      '@type': type, '@id': url + (isHome ? '#homepage' : '#page'), name: title, description, url,
+      inLanguage: 'en', isPartOf: website, publisher: organization,
+      ...(isHome && { mainEntity: platform }),
+      ...(faq && { mainEntity: faq.map(([name,text]) => ({ '@type':'Question', name, acceptedAnswer:{ '@type':'Answer', text } })) }),
+      ...(article && { headline: heading, author: organization, image: socialImage, datePublished: published, mainEntityOfPage: url }),
+      ...(!isHome && !article && { breadcrumb: { '@id':url + '#breadcrumbs' } }),
+      primaryImageOfPage: { '@type': 'ImageObject', url: socialImage, width: 1200, height: 630 },
+    },
+    isHome ? {
+      '@type': 'WebApplication', ...platform, name: 'PayToCrawl', url: home, description,
+      applicationCategory: 'BusinessApplication', operatingSystem: 'Web', provider: organization,
+      featureList: products.slice(0,3).flatMap(group => group.items.map(item => item.title)),
+    } : {
+      '@type': 'BreadcrumbList', '@id':url + '#breadcrumbs',
+      itemListElement: trail.map((item, index) => ({ '@type': 'ListItem', position: index + 1, ...item })),
+    },
+  ],
+};
+---
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f4f7fc" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+<link rel="canonical" href={url} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="preload" as="font" href={font} type="font/woff2" crossorigin="anonymous" />
+<meta property="og:type" content={article ? 'article' : 'website'} />
+{article && published && <meta property="article:published_time" content={published} />}
+<meta property="og:site_name" content={name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:image" content={socialImage} />
+<meta property="og:image:type" content={hasPreview ? 'image/jpeg' : 'image/png'} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={socialImage} />
+<meta name="twitter:image:alt" content={imageAlt} />
+<script type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />

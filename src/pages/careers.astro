@@ -1,0 +1,27 @@
+---
+import Page from '../layouts/Page.astro';
+import Arrow from '@lucide/astro/icons/arrow-right';
+import Briefcase from '@lucide/astro/icons/briefcase-business';
+---
+<Page heading="Careers at PayToCrawl" summary="Explore the work of PayToCrawl’s teams and check current job openings in AI publishing and web infrastructure.">
+  <section class="wrap careers">
+    <div class="sub-lead">
+      <h1>Careers at PayToCrawl</h1>
+      <p>Help build a web where publishers can put terms on a read and developers can find a source they’re allowed to use.</p>
+      <a href="/team" class="text-link">Meet the team <Arrow size={16}/></a>
+    </div>
+    <h2>Current openings</h2>
+    <div class="vacancies">
+      <Briefcase size={26} stroke-width={1.6}/>
+      <div><h3>No open positions listed</h3><p>New roles will appear here with a description, working location and application details.</p></div>
+    </div>
+  </section>
+</Page>
+<style>
+  .careers { max-width:930px; padding-bottom:var(--section-gap) }
+  .sub-lead a { margin-top:28px }
+  h2 { font-size:clamp(25px,2.1vw,32px) }
+  .vacancies { margin-top:28px; display:flex; align-items:start; gap:18px; padding:var(--card-pad); border-radius:16px; background:white; border:1px solid var(--keyline) }
+  .vacancies svg { color:var(--blue) }
+  .vacancies p { margin-top:6px; font-size:15px }
+</style>

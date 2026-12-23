@@ -1,0 +1,6 @@
+---
+import Solution from '../../layouts/Solution.astro';
+import { audiences } from '../../data/solutions';
+export const getStaticPaths=()=>audiences.map(({slug})=>({params:{slug}}));
+---
+<Solution slug={Astro.params.slug!}/>

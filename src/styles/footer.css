@@ -1,0 +1,59 @@
+.closing {
+  overflow: clip; text-align: center; padding-top: var(--space);
+  background: linear-gradient(172deg, #f1f5fc, #e1e9f9 69%, #eef4ff);
+}
+.closing h2 { font-size: clamp(36px,3.8vw,60px); max-width: 13em; margin: auto }
+.closing p { max-width: 34em; margin: 20px auto 34px; text-wrap: balance; font-size: clamp(16px,1.22vw,19px) }
+.letterpress {
+  position: relative; width: 100%; aspect-ratio: 3.08; margin: clamp(72px,10.5vw,176px) auto 0;
+  view-timeline-name: --letters;
+}
+.letterpress img { position: absolute; inset: 0; width: 100%; height: auto; transform-origin: center top; scale: 1 1.07 }
+.letterpress .pay { clip-path: inset(0 74.45% 0 0); --lift: 54% }
+.letterpress .to { clip-path: inset(0 53.18% 0 25.5%); --lift: 88% }
+.letterpress .crawl { clip-path: inset(0 0 0 46.8%); --lift: 42% }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .letterpress img {
+      animation: lift linear both;
+      animation-timeline: --letters;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    .letterpress.entered img { animation: lift .95s var(--ease) both }
+  }
+}
+@keyframes lift { from { transform: translateY(var(--lift)) } to { transform: none } }
+.site-footer { background: var(--night); color: white; padding: 52px 0 50px }
+.footer-main { display: grid; grid-template-columns: 31% 1fr; gap: 3% }
+.footer-contact p { color: #b6bed0; font-size: 15px; max-width: 330px; margin-block: 20px }
+.footer-contact .wordmark { font-size: 26px }
+.footer-contact .wordmark svg { color: white }
+.footer-contact .button-outline { border-color: transparent }
+.footer-contact .button-outline:hover { background: #ffffff19 }
+.footer-nav { display: grid; grid-template-columns: 1.1fr 1fr 1.27fr .77fr; gap: 4% }
+.footer-nav h2 { font-size: 15px; letter-spacing: -.012em; margin: 7px 0 23px }
+.footer-nav ul { display: grid; gap: 19px; color: #b6bed0; font-size: 14px; letter-spacing: -.01em; line-height: 1.65 }
+.footer-nav a, .footer-legal a { transition: color .25s; display: inline-block }
+.footer-nav a:hover, .footer-legal a:hover { color: #fff }
+.footer-legal { display: flex; justify-content: space-between; gap: 30px; color: #a3adbf; margin-top: 85px }
+.footer-legal small, .footer-legal a { font-size: 12px; line-height: 1.7 }
+.footer-legal nav { display: flex; column-gap: clamp(16px,3vw,60px); row-gap: 12px; flex-wrap: wrap }
+@media (max-width: 1060px) {
+  .footer-main { grid-template-columns: 1fr; gap: 48px }
+  .footer-contact p { max-width: 425px }
+  .footer-legal { flex-direction: column-reverse; gap: 18px; margin-top: 58px }
+}
+@media (max-width: 690px) {
+  .closing h2 { font-size: clamp(30px,7vw,38px) }
+  .closing p { margin-block: 18px 26px }
+  .footer-contact .wordmark { font-size: 23px }
+  .footer-nav { grid-template-columns: 1fr 1fr; gap: 33px 16px }
+  .footer-nav h2 { margin: 0 0 18px }
+  .footer-nav ul { row-gap: 15px; font-size: 13px }
+  .footer-legal nav { flex-direction: column; align-items: flex-start }
+  .site-footer { padding-block: 40px }
+  .footer-legal { margin-top: 45px }
+  .footer-legal small { font-size: 11px }
+}

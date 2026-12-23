@@ -1,0 +1,44 @@
+# PayToCrawl.com
+
+> PayToCrawl helps publishers, brands and commerce teams measure AI crawler traffic, manage agent access and license content for AI retrieval.
+
+This site is a product demonstration. Traffic, prices, task results and network profiles are illustrative. No endorsement or customer relationship is implied.
+
+## Start here
+
+- [Platform overview](https://paytocrawl.com/)
+- [Product catalogue](https://paytocrawl.com/products)
+- [Choose an industry](https://paytocrawl.com/solutions)
+- [Platform documentation](https://paytocrawl.com/docs)
+- [Developer guides and working estimate API](https://paytocrawl.com/developers)
+- [Questions and answers](https://paytocrawl.com/faq)
+- [Full text of the core guide](https://paytocrawl.com/llms-full.txt)
+
+## Products
+
+- [AI crawler analytics](https://paytocrawl.com/products/analytics)
+- [Agent Site for publishers](https://paytocrawl.com/products/agent-site)
+- [Agent CMS for brands](https://paytocrawl.com/products/agent-cms)
+- [Pay-per-crawl bot paywall](https://paytocrawl.com/products/bot-paywall)
+- [Content and rights controls](https://paytocrawl.com/products/content-controls)
+- [RAG content licensing](https://paytocrawl.com/products/licensed-rag)
+- [Sample exposure review](https://paytocrawl.com/products/scraper-audit)
+
+## Reference and research
+
+- [Bot index](https://paytocrawl.com/bot-index)
+- [Scraper index](https://paytocrawl.com/scraper-index)
+- [State of the Bots example reports](https://paytocrawl.com/reports)
+- [Agent Site evaluation method](https://paytocrawl.com/white-paper)
+- [Interactive sample topics](https://paytocrawl.com/trends)
+- [Example network](https://paytocrawl.com/network)
+- [Publishing and engineering field notes](https://paytocrawl.com/blog)
+
+## Interactive examples on the homepage
+
+- [Agent experiences](https://paytocrawl.com/#agent-site)
+- [Analytics dashboard](https://paytocrawl.com/#analytics)
+- [Rights, exposure and pricing](https://paytocrawl.com/#compliance)
+- [Routing and setup](https://paytocrawl.com/#how-it-works)
+- [Industry solutions](https://paytocrawl.com/#solutions)
+- [Example monthly revenue](https://paytocrawl.com/#revenue-example)

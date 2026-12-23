@@ -1,0 +1,34 @@
+---
+import type { Chapter } from '../../data/products';
+interface Props { chapters: Chapter[] }
+const { chapters } = Astro.props;
+---
+<div class="chapters wrap">
+  {chapters.map(([heading,context,points,ending]) => (
+    <section data-reveal>
+      <h2>{heading}</h2>
+      <div>
+        <p>{context}</p>
+        <ul>{points.map(point => <li>{point}</li>)}</ul>
+        {ending && <p>{ending}</p>}
+      </div>
+    </section>
+  ))}
+</div>
+<style>
+  .chapters { padding-block: var(--section-gap) }
+  .chapters section { display: grid; grid-template-columns: 25% 1fr; gap: 30px }
+  .chapters section + section { margin-top: clamp(62px,7vw,118px) }
+  .chapters h2 { font-size: clamp(25px,2.1vw,36px); letter-spacing: -.042em; border-right: 1px solid var(--keyline); padding-right: 20px }
+  .chapters section > div { max-width: 760px; padding-left: 1.3vw }
+  .chapters p, .chapters li { font-size: clamp(15px,1.08vw,17px); line-height: 1.8; letter-spacing: -.015em }
+  .chapters ul { display: grid; gap: 9px; margin-top: 21px }
+  .chapters li { position: relative; padding-left: 25px }
+  .chapters li::before { content:''; position:absolute; left:3px; top:.75em; width:7px; height:7px; border-radius:50%; border:2px solid var(--blue) }
+  .chapters p + p, .chapters ul + p { margin-top: 22px }
+  @media(max-width:760px) {
+    .chapters section { grid-template-columns:1fr; gap:20px }
+    .chapters h2 { border-right: none }
+    .chapters section > div { padding:0 }
+  }
+</style>

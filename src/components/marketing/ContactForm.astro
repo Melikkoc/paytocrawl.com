@@ -1,0 +1,121 @@
+---
+import { contactConfig,issueTypes,productChoices,type Kind } from '../../data/contact';
+import Check from '@lucide/astro/icons/check';
+import Arrow from '@lucide/astro/icons/arrow-right';
+interface Props { kind:Kind; inline?:boolean }
+const { kind,inline=false }=Astro.props;
+const content=contactConfig[kind];
+---
+<div class:list={['request-panel',kind,{'inline-request':inline}]} data-animate>
+  {inline?<h2>See which topics bring AI to your site</h2>:<h1>{content.title}</h1>}
+  <p>{inline?'Request a walkthrough of AI traffic analytics for your own publication.':content.description}</p>
+  <form method="post" action="/request-receipt" data-inbox>
+    <input type="hidden" name="kind" value={kind}/>
+    <div hidden aria-hidden="true"><label>Website<input name="website" autocomplete="off" tabindex="-1"/></label></div>
+    {kind!=='feedback'&&<>
+      <label>First name<input name="firstName" class="form-input" placeholder="First name" autocomplete="given-name" required maxlength="60"/></label>
+      <label>Last name<input name="lastName" class="form-input" placeholder="Last name" autocomplete="family-name" required maxlength="70"/></label>
+    </>}
+    <label>Email<input name="email" type="email" placeholder="you@example.com" class="form-input" autocomplete="email" required maxlength="254"/></label>
+    {kind!=='feedback'&&<label>Company name<input name="company" placeholder="Company name" autocomplete="organization" class="form-input" required maxlength="100"/></label>}
+    {kind==='contact'&&<label>Message <span>(optional)</span><textarea rows="3" maxlength="1500" name="details" class="form-input" placeholder="How can we help?"></textarea></label>}
+    {kind==='feedback'&&<>
+      <label>Type<select class="form-input" name="topic" required>{issueTypes.map(t=><option>{t}</option>)}</select></label>
+      <label>Subject<input name="issue" placeholder="What would you like to share?" class="form-input" required maxlength="140"/></label>
+      <label>Details<textarea name="details" class="form-input" placeholder="What happened, or what would you change?" maxlength="1500" required rows="4"></textarea></label>
+      <label>Product<select class="form-input" name="product" required>
+        <option value="">Select a product</option>{productChoices.map(p=><option>{p}</option>)}
+      </select></label>
+    </>}
+    <p class="notice">Local demo inbox. Use sample information. This form saves a request on this server without sending email. <a class="link" href="/privacy-policy">Privacy</a></p>
+    <div class="failure" role="alert" hidden></div>
+    <button class="button button-blue" type="submit">{content.cta} <Arrow size={16}/></button>
+  </form>
+  <div class="saved" tabindex="-1" hidden>
+    <i><Check size={26}/></i>
+    <h2>Request saved</h2>
+    <p>{content.success}</p>
+    <small data-reference></small>
+    <a class="text-link" href="/">Back to home <Arrow size={16}/></a>
+  </div>
+</div>
+<script>
+  const form=document.querySelector<HTMLFormElement>('[data-inbox]')!;
+  const action=form.querySelector('button')!;
+  const failure=form.querySelector<HTMLElement>('.failure')!;
+  const result=form.parentElement!.querySelector<HTMLElement>('.saved')!;
+  const params=new URLSearchParams(location.search);
+  const preset=params.get('site');
+  const message=form.querySelector('textarea');
+  if(params.get('topic')==='press'&&message)message.value='I have a media inquiry about PayToCrawl. ';
+  if(preset&&message&&/^[a-z0-9-]{1,60}$/.test(preset)) message.value='I would like to discuss the sample collection at /network/'+preset+'.';
+  let key:string|undefined;
+  form.addEventListener('input',()=>{key=undefined;failure.hidden=true});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(action.disabled)return;
+    action.disabled=true;
+    failure.hidden=true;
+    form.setAttribute('aria-busy','true');
+    try {
+      key??=globalThis.crypto?.randomUUID?.();
+      const payload={...Object.fromEntries(new FormData(form)),key};
+      const response=await fetch('/api/requests.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(10000)});
+      const output=await response.json();
+      if(!response.ok||!output.saved) {
+        if(response.status===409) key=undefined;
+        failure.textContent=output.error||'Please check the fields and try again.';
+        failure.hidden=false;return;
+      }
+      result.querySelector('[data-reference]')!.textContent='Reference '+String(output.reference).toUpperCase();
+      form.reset();
+      form.hidden=true;
+      result.hidden=false;
+      result.focus();
+    } catch {
+      failure.textContent='Could not confirm your request. Check the connection and try again.';
+      failure.hidden=false;
+    }finally{
+      action.disabled=false;form.removeAttribute('aria-busy');
+    }
+  });
+</script>
+<style>
+  .request-panel { border:1px solid var(--keyline); background:white; padding:clamp(24px,2.1vw,38px); border-radius:17px; width:min(440px,100%); margin-inline:auto; box-shadow:0 10px 24px -8px #2b44650b }
+  .request-panel.inline-request { width:100%; padding:clamp(28px,4vw,70px); background:#101a31; color:white; box-shadow:none; border:none; border-radius:22px }
+  .inline-request > p, .inline-request .notice, .inline-request .saved p, .inline-request .saved small { color:#cad7f1 }
+  .inline-request .notice a { color:white }
+  .inline-request form label span { color:#cad7f1 }
+  .inline-request .form-input { color:var(--ink) }
+  .inline-request h2 { max-width:18em; font-size:clamp(29px,3vw,46px) }
+  .inline-request .failure { color:#ffbabe }
+  .inline-request form { grid-template-columns:repeat(2,minmax(0,1fr)); gap:23px }
+  .inline-request .failure { grid-column:1/-1 }
+  .inline-request .button { align-self:center; justify-self:end }
+  @media(max-width:670px) { .inline-request form { grid-template-columns:1fr } .inline-request .button { justify-self:stretch } }
+  .request-panel.entered { animation:formIn .76s var(--ease) both }
+  @keyframes formIn { from {opacity:.25; transform:translateY(16px)} }
+  .request-panel.demo:not(.inline-request) { background:#ffffffec; box-shadow:0 28px 68px -19px #2c436771,0 6px 12px -4px #2039640a; border-color:white; padding:clamp(25px,2.3vw,40px) }
+  .request-panel.feedback { box-shadow:none; width:min(545px,100%); border:none; background:none; padding:0 }
+  h1 { font-size:clamp(25px,1.8vw,30px); letter-spacing:-.043em }
+  .feedback h1 { font-size:clamp(37px,3.8vw,60px) }
+  .request-panel > p { margin:8px 0 30px; font-size:15px; line-height:1.55 }
+  form { display:grid; gap:18px }
+  form label { display:block; font-size:14px; font-weight:590; letter-spacing:-.02em }
+  form label span { font-size:12px; color:var(--body); font-weight:480 }
+  .form-input { padding:12px var(--select-end,14px) 12px 14px; margin-top:9px; font-size:14px; font-weight:460; border-radius:8px; background-color:#f7f9fd }
+  .demo .form-input { background-color:white }
+  .feedback .form-input { background-color:#ffffff8c }
+  textarea { resize:vertical; line-height:1.5 }
+  form .notice { font-size:12px; line-height:1.52 }
+  .feedback button { justify-self:start; background:var(--ink); border-radius:8px }
+  .failure { font-size:14px; color:var(--negative) }
+  .button:disabled { opacity:.63; cursor:progress }
+  .saved { display:grid; align-items:start; justify-items:start; gap:13px; padding-block:28px 20px }
+  .saved i { color:var(--positive); width:49px; height:49px; background:#ddf6ee; display:grid; place-items:center; border-radius:50% }
+  .saved h2 { font-size:27px }
+  .saved small { font:400 12px var(--mono); color:var(--body) }
+  .saved a { margin-top:24px }
+  [hidden] { display:none!important }
+  @media(max-width:680px) { .form-input { font-size:16px } }
+</style>

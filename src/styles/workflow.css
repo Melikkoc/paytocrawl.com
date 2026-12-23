@@ -1,0 +1,130 @@
+.routing-map {
+  position: relative; display: grid; align-items: center; grid-template-columns: 15% 11% 20% 9% 13% 9% 23%;
+  grid-template-rows: 1fr 1fr; gap: 20px 0; padding-block: 74px;
+}
+.routing-map::before {
+  background-size: 15px 15px;
+  mask-image: radial-gradient(ellipse at center, #000 18%, transparent 78%);
+}
+.origin, .network-node, .routing-logo {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; border-radius: 17px; background: var(--ice); border: 1px solid #e1e7f2;
+  box-shadow: 0 4px 10px -8px #2c51855e, inset 0 1px 2px #fff; padding: 14px;
+  text-align: center; align-self: stretch; position: relative; min-width: 0; z-index: 1;
+}
+.routing-map b { font-size: 15px; letter-spacing: -.025em }
+.origin span, .network-node span, .routing-logo span { color: var(--body); font-size: 13px }
+.origin svg, .network-node svg { margin-bottom: 5px }
+.origin-people { grid-area: 1/1 }
+.origin-ai { grid-area: 2/1 }
+.origin-ai svg { color: var(--blue) }
+.network-node { grid-area: 1/3/3/4; padding: 12px 0; background: #f0f5ff }
+.network-node svg { color: var(--blue) }
+.network-node b { font-size: 20px }
+.network-node .marquee {
+  width: 100%; position: absolute; bottom: 22px; color: #64758c;
+  font-size: 13px; font-weight: 720; --gap: 16px; --duration: 23s;
+}
+.network-node li { display: flex; align-items: center; gap: 17px }
+.network-node li::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: #b7c8e4 }
+.routing-logo {
+  grid-area: 2/5; align-self: center; background: linear-gradient(150deg,#4375ff 1%,#1544f1 75%);
+  border: 1px solid #3463fc; color: #fff; box-shadow: inset 0 1px 2px #b0c7ff9e, 0 7px #113ec0, 0 18px 26px -6px #1444eb46;
+  aspect-ratio: 1.4; padding: 14px 0;
+}
+.routing-logo img { filter: brightness(0) invert(1); margin-bottom: 3px }
+.routing-logo b { font-size: clamp(14px, 1.2vw, 18px); font-weight: 760; letter-spacing: -.046em }
+.routing-logo span { color: #edf2ff; font-weight: 530 }
+.first-people { grid-area: 1/2 }
+.first-ai { grid-area: 2/2 }
+.second-people { grid-area: 1/4/2/7 }
+.second-ai { grid-area: 2/4 }
+.third-ai { grid-area: 2/6 }
+.final-window {
+  position: relative; z-index: 1; align-self: stretch; display: flex; flex-direction: column; border-radius: 15px;
+  background: white; box-shadow: var(--shadow); overflow: hidden; border: 1px solid #cfddef;
+}
+.final-window .browser-bar { height: 29px; justify-content: flex-start }
+.final-window .browser-bar span { font-size: 10px; white-space: nowrap; min-width: 110px }
+.human-window { grid-area: 1/7 }
+.ai-window { grid-area: 2/7; background: #121b2c; border-color: #1b2940 }
+.ai-window .browser-bar { background: #334058 }
+.ai-window .browser-bar span { color: #edf4ff; background: #4a5870 }
+.store-preview { flex: 1; position: relative; display: flex; align-items: center; padding: 18px 16px; background: linear-gradient(135deg,#fcfdff,#d9e3f7) }
+.store-preview > div { z-index: 1 }
+.store-preview strong { display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 720; letter-spacing: -.055em }
+.store-preview img { position: absolute; width: 41%; max-width: 124px; height: auto; right: 5%; transform: rotate(12deg) }
+.store-preview b { display: block; font-size: 20px; margin: 8px 0 4px; letter-spacing: -.055em }
+.store-preview small { font-size: 11px; color: var(--body) }
+.store-preview span { display: block; font-size: 13px; margin-top: 9px; font-weight: 670 }
+.agent-markdown { padding: 15px 18px; font: clamp(11px,.94vw,13px)/1.6 var(--mono); color: #d3ddfb; overflow-wrap: anywhere }
+.agent-markdown b { font-size: 1em; color: #83b3ff }
+.agent-markdown span { display: block; margin-top: 8px; color: #8bdcc8 }
+.steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+.steps li { padding-inline: clamp(25px,4.1vw,65px); border-right: 1px solid var(--keyline) }
+.steps li:first-child { padding-left: 0 }
+.steps li:last-child { padding-right: 0; border-right: 0 }
+.steps li span { display: block; margin-bottom: 26px; font-weight: 720; font-size: 18px; letter-spacing: -.03em }
+.steps p, .use-case p { font-size: 14.5px; margin-top: 7px }
+.solutions { margin-top: var(--space) }
+.use-cases { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px }
+.use-case {
+  display: flex; flex-direction: column; padding: var(--card-pad); border-radius: 19px;
+  background: var(--tile); transition: background .4s, color .4s, box-shadow .4s;
+}
+.use-case > svg { color: var(--blue); margin-bottom: 27px; transition: transform .45s var(--ease), color .3s }
+.use-case p { margin-bottom: 52px; transition: color .3s }
+.use-case .text-link { margin-top: auto; line-height: 1.5; font-size: 13.5px }
+.use-case:is(:hover, :focus-visible) { color: white; background: var(--blue); box-shadow: 0 8px 24px -8px #0739dfa1 }
+.use-case:is(:hover, :focus-visible) p { color: #f4f8ff }
+.use-case:is(:hover, :focus-visible) > svg { color: white; transform: translateY(-4px) rotate(-5deg) }
+.use-case:is(:hover, :focus-visible) .text-link { color: white }
+.use-case:is(:hover, :focus-visible) .text-link svg { transform: translateX(5px) }
+@media (max-width: 1023px) {
+  .routing-map { grid-template-columns: 15% 8% 20% 7% 15% 7% 28% }
+  .origin span, .network-node span { font-size: 11px }
+  .routing-logo b { font-size: 13px }
+  .agent-markdown { padding: 13px 10px }
+  .store-preview { padding: 13px }
+  .store-preview small { display: none }
+  .steps li { padding-inline: 20px }
+}
+@media (max-width: 750px) {
+  .routing-map {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows: auto 62px auto 56px auto 56px 1fr;
+    column-gap: 10px; row-gap: 0; padding-block: 44px;
+  }
+  .origin-people { grid-area: 1/1 }
+  .origin-ai { grid-area: 1/2 }
+  .first-people { grid-area: 2/1 }
+  .first-ai { grid-area: 2/2 }
+  .network-node { grid-area: 3/1/4/3; padding-block: 14px 40px }
+  .network-node .marquee { bottom: 13px; font-size: 12px }
+  .network-node span { display: none }
+  .network-node svg { width: 28px; height: 28px; margin: 0 }
+  .network-node b { font-size: 16px }
+  .routing-logo { grid-area: 5/2; aspect-ratio: auto }
+  .routing-logo img { width: 24px; height: 24px }
+  .routing-logo b { font-size: 15px }
+  .second-people { grid-area: 4/1/7/2 }
+  .second-ai { grid-area: 4/2 }
+  .third-ai { grid-area: 6/2 }
+  .human-window { grid-area: 7/1 }
+  .ai-window { grid-area: 7/2 }
+  .final-window .browser-bar { padding: 0 6px; gap: 3px; height: 23px }
+  .final-window .browser-bar i { width: 4px; height: 4px }
+  .final-window .browser-bar span { min-width: auto; width: 80%; font-size: 9px }
+  .agent-markdown { font-size: 11px; padding: 12px }
+  .agent-markdown span { overflow-wrap: anywhere }
+  .store-preview { align-items: start; padding: 12px }
+  .store-preview img { width: 72px; height: auto; right: 5px; bottom: 7px }
+  .store-preview b { font-size: 17px }
+  .steps, .use-cases { grid-template-columns: 1fr }
+  .steps li { display: grid; grid-template-columns: 48px auto; border-right: 0; padding: 24px 0; border-bottom: 1px solid var(--keyline) }
+  .steps li:first-child { padding-top: 0 }
+  .steps li:last-child { border-bottom: none; padding-bottom: 0 }
+  .steps li span { grid-row: span 2; color: var(--blue) }
+  .use-case p { margin-bottom: 31px }
+  .use-case > svg { margin-bottom: 18px }
+}

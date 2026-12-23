@@ -1,0 +1,17 @@
+---
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<div class="gallery" data-gallery role="region" aria-label={label}>
+  <div class="gallery-stage">
+    <slot name="heading" />
+    <div class="gallery-window" tabindex="0" role="group" aria-label={label + '. Use the left and right arrow keys.'}>
+      <div class="gallery-track"><slot /></div>
+    </div>
+    <div aria-hidden="true" class="gallery-progress wrap"><i></i></div>
+  </div>
+</div>
+<script>
+  import { setupGallery } from '../scripts/gallery';
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(setupGallery);
+</script>

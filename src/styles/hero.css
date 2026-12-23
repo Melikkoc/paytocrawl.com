@@ -1,0 +1,31 @@
+.hero { position: relative; isolation: isolate; overflow: clip; background: var(--ice) }
+.hero-stage {
+  position: relative; text-align: center;
+  padding: clamp(162px, 12.65vw, 212px) 0 clamp(94px, 7.7vw, 126px);
+}
+.data-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1 }
+.hero-copy { display: flex; flex-direction: column; align-items: center }
+.hero-copy h1 {
+  font-size: clamp(52px, 4.77vw, 78px); font-weight: 690; line-height: 1.095; letter-spacing: -.054em; word-spacing: .018em;
+  animation: rise .75s var(--ease) both;
+}
+.hero-copy h1 span { color: var(--blue); white-space: nowrap }
+.hero-copy p { margin: 22px 0 36px; font-size: clamp(17px, 1.28vw, 20px); line-height: 1.62; letter-spacing: -.018em; max-width: 39em; text-wrap: balance; animation: rise .85s .08s var(--ease) both }
+.hero-copy .cta-pair { animation: rise .82s .16s var(--ease) both }
+.hero-directory { padding-bottom: 24px; animation: rise .9s .21s var(--ease) both }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(17px) }
+  to { opacity: 1; transform: none }
+}
+.small-break { display: none }
+@media (max-width: 1023px) {
+  .hero-stage { padding: 138px 0 85px }
+  .hero-copy p { max-width: min(590px,80vw) }
+}
+@media (max-width: 767px) {
+  .hero-stage { padding: 133px 0 83px }
+  .desktop-break { display: none }
+  .small-break { display: inline }
+  .hero-copy h1 { font-size: clamp(36px,10.5vw,52px); max-width: 11em; line-height: 1.145; letter-spacing: -.052em }
+  .hero-copy p { max-width: min(94vw, 29em); margin: 20px 0 31px; font-size: clamp(16px,4.35vw,18px); line-height: 1.62; text-wrap: pretty }
+}

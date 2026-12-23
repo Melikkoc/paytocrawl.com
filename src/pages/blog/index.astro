@@ -1,0 +1,49 @@
+---
+import Page from '../../layouts/Page.astro';
+import '../../styles/reading.css';
+import NoteCard from '../../components/marketing/NoteCard.astro';
+import { journal,topics } from '../../data/journal';
+---
+<Page heading="The PayToCrawl Blog" type="CollectionPage" summary="Read field notes on AI search, crawler traffic, agent-ready commerce, publisher economics and licensing content for assistants.">
+  <section class="intro">
+    <h1>The PayToCrawl Blog</h1>
+    <div role="group" aria-label="Filter articles" class="topics">
+      {['All',...topics].map((name,i)=><button type="button" aria-pressed={i===0?'true':'false'}>{name}</button>)}
+    </div>
+  </section>
+  <span class="sr-only" role="status" data-article-count>{journal.length} articles</span>
+  <div class="reading-list wrap">
+    {journal.map((note,i)=><NoteCard note={note} featured={i<2}/>)}
+  </div>
+</Page>
+<script>
+  const topics=Array.from(document.querySelectorAll<HTMLButtonElement>('.topics button'));
+  const articles=Array.from(document.querySelectorAll<HTMLElement>('[data-category-note]'));
+  function choose(current:HTMLButtonElement) {
+    topics.forEach(button=>button.setAttribute('aria-pressed',String(button===current)));
+    const term=current.textContent;
+    let count=0;
+    for(const article of articles) {
+      article.hidden=term!=='All'&&term!==article.dataset.categoryNote;
+      if(!article.hidden)count++;
+    }
+    document.querySelector('[data-article-count]')!.textContent=count+' articles';
+    const url=new URL(location.href);
+    if(term==='All')url.searchParams.delete('topic');
+    else url.searchParams.set('topic',term!);
+    history.replaceState(null,'',url);
+  }
+  topics.forEach(button=>button.addEventListener('click',()=>choose(button)));
+  const selected=topics.find(button=>button.textContent===new URLSearchParams(location.search).get('topic'));
+  if(selected)choose(selected);
+</script>
+<style>
+  .topics { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:42px }
+  .topics button { background:white; border:1px solid var(--keyline); padding:11px 17px; font-size:13px; font-weight:570; border-radius:30px; transition:background .3s,color .3s,border-color .3s }
+  .topics button:hover { border-color:#a1b6e5 }
+  .topics button[aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
+  .reading-list { margin-top:45px }
+  .reading-list :global([hidden]) { display:none!important }
+  @media(max-width:600px) { .topics { margin-top:28px; gap:5px } .topics button { padding:9px 13px; font-size:12px } .reading-list { margin-top:32px } }
+  @media(scripting:none) { .topics { display:none } }
+</style>

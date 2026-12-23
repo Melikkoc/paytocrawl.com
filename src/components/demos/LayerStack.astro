@@ -1,0 +1,181 @@
+---
+import Arrow from '@lucide/astro/icons/arrow-right';
+import Chart from '@lucide/astro/icons/chart-column';
+import Shield from '@lucide/astro/icons/shield-check';
+import Tags from '@lucide/astro/icons/tags';
+import Newspaper from '@lucide/astro/icons/newspaper';
+import File from '@lucide/astro/icons/file-text';
+import Pen from '@lucide/astro/icons/pen-line';
+import Cart from '@lucide/astro/icons/shopping-cart';
+import Route from '@lucide/astro/icons/route';
+import Code from '@lucide/astro/icons/code-xml';
+import Search from '@lucide/astro/icons/search-check';
+import type { Layer } from '../../data/solutions';
+interface Props { layers:Layer[] }
+const { layers }=Astro.props;
+const icons = {traffic:Chart,access:Shield,price:Tags,license:Newspaper,readability:File,editor:Pen,actions:Cart,sessions:Route,benchmark:Search,protocol:Code};
+---
+<div class="machine" data-animate>
+  <div class="legend"><span>Your agent web stack</span><span><b data-current-step>01</b> / 04</span></div>
+  <div class="machine-art" aria-hidden="true">
+    <svg viewBox="0 0 620 539" fill="none" xmlns="http://www.w3.org/2000/svg" class="isometric">
+      <defs>
+        <linearGradient id="plate" x1="0" x2="1" y1="0" y2="1">
+          <stop stop-color="#fff"/><stop offset="1" stop-color="#e0e8f5"/>
+        </linearGradient>
+        <linearGradient id="powered" x1="0" x2="1" y1="0" y2=".6">
+          <stop stop-color="#6497ff"/><stop offset=".63" stop-color="#2356fa"/><stop offset="1" stop-color="#2145e7"/>
+        </linearGradient>
+        <linearGradient id="box-side">
+          <stop stop-color="#141d31"/><stop offset="1" stop-color="#37425a"/>
+        </linearGradient>
+        <linearGradient id="box-top" x1="0" x2=".92" y1=".9" y2="0">
+          <stop stop-color="#455775"/><stop offset="1" stop-color="#101725"/>
+        </linearGradient>
+        <pattern id="dots-grid" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="currentColor"/></pattern>
+      </defs>
+      <g transform="translate(270 411)">
+        <path d="M-166 26 0 112 166 26 0 -59Z" fill="#435780" opacity=".18"/>
+        {[2,1,0].map((n)=><g transform={'translate(0 '+(n*26-28)+')'} opacity={[1,.79,.38][n]}>
+          <path d="M-157 0v22L0 101V79Z" fill="url(#box-side)"/>
+          <path d="M157 0v22L0 101V79Z" fill="#131e34"/>
+          <path d="M-157 0 0 79 157 0 0 -79Z" fill="url(#box-top)" stroke="#4e607b" stroke-width=".8"/>
+          <path d="M-142 0 0 71 142 0 0 -71Z" stroke="#8595b36e"/>
+          {Array.from({length:10},(_,i)=><path d={'M'+(-137+i*6)+' '+(17+i*3)+'v7'} stroke="#8a9ab06e" stroke-width="2"/>)}
+          {[0,1,2].map(i=><circle cx={-34+i*7} cy={73+i*3.5} r="1.7" fill="#ace0ff"/>)}
+          <path d="M29 73 134 20" stroke="#4c5c7a" stroke-width="2"/>
+        </g>)}
+      </g>
+      <path d="M118 323H84V78H220" stroke="#88a8ec" stroke-dasharray="3 4"/>
+      <path d="M118 323H84V78H220" stroke="#1b53f5" stroke-dasharray="20 340" class="loop charge"/>
+      <text x="84" y="46" text-anchor="middle" class="tiny">AI VISITOR</text>
+      <g class="cube loop" transform="translate(84 78)">
+        <path d="M-18 0v20L0 30V10Z" fill="#1641d5"/>
+        <path d="M18 0v20L0 30V10Z" fill="#396ef9"/>
+        <path d="M-18 0 0 10 18 0 0 -10Z" fill="#80acff"/>
+        <path d="M-15 0 0 8 15 0" stroke="#d7e5ff"/>
+      </g>
+      {layers.map(({id,verb,label},i)=>{
+        const Icon=icons[id as keyof typeof icons] || Chart;
+        return <g transform={'translate(270 '+(328-i*84)+')'} data-layer={i} class:list={['level',{active:i===0}]}>
+          <g class="plate">
+            <path d="M-128 24 0 93 128 24 0 -45Z" fill="#526ea9" opacity=".17" class="shade"/>
+            <path class="left-side" d="M-125 0v16L0 81V65Z"/>
+            <path class="right-side" d="M125 0v16L0 81V65Z"/>
+            <path class="surface" d="M-125 0 0 65 125 0 0 -65Z"/>
+            <path d="M-115 0 0 59 115 0 0 -59Z M-102 0 0 53 102 0" stroke="currentColor" opacity=".32" stroke-width=".85"/>
+            <path d="M-88 1 0 46 88 1 0 -44Z" fill="url(#dots-grid)" opacity=".31"/>
+            <path d="M-117 4 0 64 117 4" stroke="#fff" opacity=".78" stroke-width="1.4"/>
+            {Array.from({length:11},(_,n)=><circle cx={-111+n*6} cy={15+n*3.08} r="1.1" fill="currentColor"/>)}
+            <g transform="matrix(.9 .46 -.9 .46 0 -16)">
+              <Icon size={54} stroke-width={1.2}/>
+            </g>
+          </g>
+          <path d="M139 4H296" stroke="currentColor" stroke-opacity=".42" stroke-width=".9"/>
+          <circle cx="139" cy="4" r="2.6" fill="currentColor"/>
+          <text x="149" y="-25" class="verb">{verb}</text>
+          <text x="149" y="-7" class="name">{label}</text>
+        </g>
+      })}
+    </svg>
+  </div>
+  <nav aria-label="Solution steps">
+    {layers.map(({id,label},i)=><a href={'#'+id} data-step={i} aria-current={i===0?'step':undefined}>
+      <span>0{i+1}</span> {label} <Arrow size={14}/>
+    </a>)}
+  </nav>
+</div>
+<script>
+  import { motionAllowed } from '../../scripts/motion';
+  const machine = document.querySelector<HTMLElement>('.machine[data-animate]')!;
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-layer]'));
+  const steps = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-step]'));
+  const stories=steps.map(a=>document.getElementById(a.hash.slice(1))!);
+  const number=machine.querySelector('[data-current-step]')!;
+  let selected=0, frame=0;
+  function show(index:number) {
+    if(selected===index) return;
+    selected=index;
+    number.textContent='0'+String(index+1);
+    steps.forEach((step,i)=>{
+      if(i===index) step.setAttribute('aria-current','step');
+      else step.removeAttribute('aria-current');
+      cards[i].classList.toggle('active',i===index);
+    });
+  }
+  function update() {
+    frame=0;
+    let here=0;
+    for(const [index,story] of stories.entries()) {
+      if(story.getBoundingClientRect().top<=innerHeight*.44) here=index;
+    }
+    show(here);
+  }
+  function queue() { frame ||= requestAnimationFrame(update) }
+  steps.forEach((step,i)=>step.addEventListener('click',()=>show(i)));
+  new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting) {
+      addEventListener('scroll',queue,{passive:true});
+      update();
+    } else removeEventListener('scroll',queue);
+  }).observe(machine);
+  addEventListener('resize',queue,{passive:true});
+  const art=machine.querySelector<HTMLElement>('.machine-art')!;
+  art.addEventListener('pointermove',ev=>{
+    if(!motionAllowed() || ev.pointerType!=='mouse') return;
+    const rect=art.getBoundingClientRect();
+    art.style.setProperty('--tilt',((ev.clientX-rect.left)/rect.width*8-4).toFixed(2)+'deg');
+  });
+  art.addEventListener('pointerleave',()=>art.style.removeProperty('--tilt'));
+</script>
+<style>
+  .machine { position:sticky; top:max(104px,calc((100svh - 44vw)/2)); padding:0 12px; align-self:start; min-width:0 }
+  .legend { display:flex; justify-content:space-between; color:var(--body); font-size:12px; font-weight:550; letter-spacing:-.02em }
+  .legend span + span { font:400 12px var(--mono) }
+  .legend b { color:var(--ink); font-weight:540 }
+  .machine-art { position:relative; isolation:isolate; display:grid; place-items:center; margin:clamp(12px,1.3vw,26px) -6px 12px }
+  .machine-art::before { content:''; position:absolute; inset:0; z-index:-1; background:radial-gradient(ellipse at 42% 50%, #b3cbff9c,transparent 58%) }
+  .isometric { display:block; width:100%; max-height:calc(100svh - 305px); min-height:340px; overflow:visible; transform:perspective(1000px) rotateY(var(--tilt,0deg)); transition:transform .6s var(--ease) }
+  .level { color:#71839e; transition:color .56s }
+  .plate { transition:transform .73s var(--ease); transform:translateY(0) }
+  .level .surface { fill:url(#plate); stroke:#ced9e9; stroke-width:1 }
+  .level .left-side { fill:#c6d3e6 }
+  .level .right-side { fill:#b0bfd5 }
+  .level.active { color:var(--blue) }
+  .level.active .plate { color:white; transform:translateY(-7px) }
+  .level.active .surface { fill:url(#powered); stroke:#86b0ff }
+  .level.active .left-side { fill:#2353eb }
+  .level.active .right-side { fill:#153abd }
+  .level .name, .level .verb, .tiny { fill:#17223c; font-size:15px; font-weight:660; letter-spacing:-.028em }
+  .level .verb,.tiny { font-size:12px; font-weight:480; fill:#4e5e75 }
+  .tiny { font:500 10px var(--mono); letter-spacing:.04em }
+  .level.active .name { fill:var(--blue-deep) }
+  .shade { filter:blur(8px) }
+  .charge { animation:traceBack 3.2s linear infinite }
+  .cube { filter:drop-shadow(0 10px 6px #0749da40); animation:hoverCube 3.1s ease-in-out infinite }
+  @keyframes traceBack { to { stroke-dashoffset:360 } }
+  @keyframes hoverCube { 50% { translate:0 14px } }
+  .entered .level { animation:assemble .9s var(--ease) both }
+  .entered .level:nth-last-child(3) { animation-delay:.08s }
+  .entered .level:nth-last-child(2) { animation-delay:.16s }
+  .entered .level:last-child { animation-delay:.24s }
+  @keyframes assemble { from { opacity:0; translate:0 55px } }
+  nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+  nav a { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:640; letter-spacing:-.025em; padding:12px 14px; background:#fff; border:1px solid var(--keyline); border-radius:9px; transition:color .28s, background .28s, border-color .28s }
+  nav a span { color:var(--body); font:400 11px var(--mono) }
+  nav a svg { margin-left:auto }
+  nav a:hover, nav a[aria-current] { color:var(--blue-deep); background:#e2ebff; border-color:#9bbaff }
+  nav a[aria-current] span { color:var(--blue) }
+  @media(max-width:1110px) { .machine { padding:0 } nav a { padding:11px 9px; font-size:12px; gap:6px } }
+  @media(max-height:680px) and (min-width:881px) { .machine { top:90px } .isometric { min-height:285px } .machine-art { margin-block:7px } }
+  @media(max-width:880px) {
+    .machine { width:min(610px,100%); margin:auto; position:static }
+    .isometric { max-height:550px; min-height:0 }
+    .legend { font-size:12px }
+    .machine-art { margin-inline:0 }
+    .level .name { font-size:17px }
+    .level .verb { font-size:14px }
+    nav a { min-height:44px }
+  }
+  @media(max-width:430px) { nav a { font-size:11.5px } nav a span { font-size:10px } nav a svg { width:12px } }
+</style>

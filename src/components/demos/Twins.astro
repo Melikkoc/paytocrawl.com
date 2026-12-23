@@ -1,0 +1,220 @@
+---
+import Bot from '@lucide/astro/icons/bot';
+import UserRound from '@lucide/astro/icons/user-round';
+import ShoppingBag from '@lucide/astro/icons/shopping-bag';
+import AudioLines from '@lucide/astro/icons/audio-lines';
+import Newspaper from '@lucide/astro/icons/newspaper';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+const { shop = false } = Astro.props;
+const host = shop ? 'forma.example' : 'trackside.example';
+const teams = [
+  ['01','12','L. Marino','Vertex GP','1:31.548'],
+  ['02','23','A. Fischer','Apex Racing','+0.138'],
+  ['03','04','D. Walker','Meridian','+0.264'],
+  ['04','61','K. Suzuki','Vertex GP','+0.512'],
+  ['05','08','N. Russo','Northstar','+0.637'],
+];
+---
+<div class:list={['twins',{shop}]} data-animate>
+  <div class="stream" aria-hidden="true">
+    {[UserRound,Bot].map((Icon,i) => <div class:list={['lane',{bots:i===1}]}>
+      {[0,1,2,3,4,5,6,7].map(() => <i class="loop"><Icon size="68%" stroke-width={2.2}/></i>)}
+    </div>)}
+  </div>
+  <div class="windows">
+    <div class="twin human">
+      <div class="chrome"><i></i><i></i><i></i><span>{host}</span></div>
+      {shop ? <div class="store">
+        <div class="mast"><AudioLines size="1.5em"/><b>Forma</b><span>Sound</span><span>Compare</span><ShoppingBag size="1.2em"/></div>
+        <div class="item">
+          <img alt="Arc One over-ear headphones" src="/arc-one.svg" width="285" height="309" fetchpriority="high"/>
+          <div>
+            <b>Arc One</b>
+            <p>Wireless headphones</p>
+            <label>Finish
+              <select data-finish>
+                <option>Graphite</option><option>Silver</option><option>Cobalt</option>
+              </select>
+            </label>
+            <label>Bundle
+              <select data-bundle><option>Standard</option><option>Travel case</option></select>
+            </label>
+            <strong data-price>$249</strong>
+          </div>
+        </div>
+      </div> : <div class="edition">
+        <div class="mast"><Newspaper size="1.5em"/><b>trackside</b><span>Racing</span><span>Calendar</span><span>Results</span></div>
+        <div class="times">
+          <strong>East Bay Grand Prix</strong>
+          <p>Round 4 &nbsp; / &nbsp; Qualifying results</p>
+          <div><span>Practice 1</span><span>Practice 2</span><b>Qualifying</b><span>Race</span></div>
+          <table>
+            <thead><tr><th>POS</th><th>DRIVER</th><th>TEAM</th><th>TIME</th></tr></thead>
+            <tbody>{teams.map(([position,number,name,team,time])=><tr>
+              <td>{position}</td><td><i>{number}</i>{name}</td><td><span></span>{team}</td><td>{time}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </div>}
+    </div>
+    <div class="twin machine">
+      <div class="chrome"><i></i><i></i><i></i><span>ai.{host}</span></div>
+      <div class="machine-data">
+        <div class="response"><Bot size="1.3em"/> Agent response <span>200 OK</span></div>
+        {shop ? <>
+          <b># Forma / Arc One</b>
+          <div>Wireless over-ear headphones<br/>Active noise cancellation</div>
+          <b>## Selection</b>
+          <div class="code-choice" aria-live="polite">
+            <div>finish &nbsp; <em data-selected>Graphite</em></div>
+            <div>bundle &nbsp; <em data-pack>Standard</em></div>
+            <div>price &nbsp;&nbsp; <em data-usd>249.00 USD</em></div>
+          </div>
+          <b>## Actions</b>
+          <div class="command">[check_stock] [add_to_cart]<i class="loop"></i></div>
+        </> : <>
+          <b># East Bay Grand Prix</b>
+          <div>Round 4 · Qualifying results<br/>Source &nbsp; trackside.example</div>
+          <b>## Classification</b>
+          <div class="leaderboard">
+            {teams.map(([pos,num,name,,time])=><div><span>{pos}</span><em>{num}</em><span>{name}</span><span>{time}</span></div>)}
+          </div>
+          <div class="command">[Cite results](/races/east-bay)<i class="loop"></i></div>
+        </>}
+      </div>
+    </div>
+  </div>
+  {shop && <div class="under">Change a selection to update the agent response <ArrowUpRight size={14}/></div>}
+</div>
+<script>
+  const finish = document.querySelector<HTMLSelectElement>('[data-finish]');
+  if (finish) {
+    const bundle = document.querySelector<HTMLSelectElement>('[data-bundle]')!;
+    const sync = () => {
+      const price = (finish.selectedIndex === 2 ? 269 : 249) + bundle.selectedIndex*25;
+      const zone = finish.closest<HTMLElement>('.twins')!;
+      zone.dataset.color = finish.value;
+      zone.querySelector('[data-price]')!.textContent = '$' + price;
+      zone.querySelector('[data-selected]')!.textContent = finish.value;
+      zone.querySelector('[data-pack]')!.textContent = bundle.value;
+      zone.querySelector('[data-usd]')!.textContent = price+'.00 USD';
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        zone.querySelector('.code-choice')?.animate([{backgroundColor:'#346cff55'},{backgroundColor:'transparent'}],{duration:680});
+      }
+    };
+    [finish,bundle].forEach(field=>field.addEventListener('change',sync));
+  }
+</script>
+<style>
+  .twins { overflow:clip; padding-top:6px; container-type: inline-size }
+  .stream { display:grid; grid-template-columns:1fr 1fr; position:relative; margin:0 auto -2%; width: min(52%,770px); height:clamp(124px,15cqw,238px) }
+  .lane { position:relative; mask-image:linear-gradient(180deg,transparent 0,black 10%,black 87%,transparent) }
+  .lane i { display:grid; place-items:center; background:white; width:clamp(20px,2.1cqw,32px); aspect-ratio:1; border-radius:50%; color:var(--ink); box-shadow:0 6px 6px -2px #3149703d, inset 0 0 0 1px #98a8c94d; position:absolute; animation:flowDown 4.7s cubic-bezier(.36,.1,.63,.94) infinite; top:-17%; left:80% }
+  .bots { transform:scaleX(-1) }
+  .bots i { color:white; background:var(--blue); animation-duration:4.54s }
+  .lane i:nth-child(2) { animation-delay:-.57s; margin-left:3% }
+  .lane i:nth-child(3) { animation-delay:-1.18s; margin-top:-1% }
+  .lane i:nth-child(4) { animation-delay:-1.76s; margin-left:-4% }
+  .lane i:nth-child(5) { animation-delay:-2.27s; margin-left:3% }
+  .lane i:nth-child(6) { animation-delay:-2.74s; margin-left:-2% }
+  .lane i:nth-child(7) { animation-delay:-3.24s; margin-top:1% }
+  .lane i:nth-child(8) { animation-delay:-3.83s; margin-left:2% }
+  @keyframes flowDown {
+    0% { top:-16%; left:80%; transform:scale(.62) rotate(21deg) }
+    30% { top:35%; left:63%; transform:scale(.78) rotate(-23deg) }
+    68% { top:63%; left:24%; transform:rotate(8deg) }
+    100% { top:103%; left:7%; transform:rotate(-30deg) }
+  }
+  .windows {
+    display:flex; align-items:flex-start; position:relative; width:min(73%,1100px); margin:auto; font-size:min(1.04cqw,16px);
+    isolation:isolate; letter-spacing:-.018em;
+  }
+  .windows::before { content:''; position:absolute; inset:-6% -14%; z-index:-1; background:radial-gradient(ellipse at 68% 50%, #526dac44, transparent 68%); pointer-events:none }
+  .twin { width:61%; border-radius:1em 1em 0 0; overflow:hidden; background:white; box-shadow:0 1.2em 3.9em #27355622,0 0 0 1px #dce5f255; min-height:32em; isolation:isolate }
+  .human { margin-top:5.7em }
+  .machine { width:44%; margin-left:-5%; color:white; background:#101623; font-family:var(--mono); min-height:40em; margin-bottom:-3.4em }
+  .shop .twin { width:49.5%; margin:0; min-height:28.2em }
+  .shop .windows { gap:1%; padding-bottom:1.55em }
+  .shop .twin { border-radius:1em; box-shadow:var(--shadow),0 0 0 1px #dbe5f366 }
+  .shop .machine { box-shadow:0 1.8em 3em -1em #23345657 }
+  .twins.entered .twin { animation:windowUp 1.04s var(--ease) both }
+  .twins.entered .machine { animation-delay:.16s }
+  @keyframes windowUp { from { opacity:.15; transform:translateY(12%) rotateX(10deg) } }
+  .chrome { display:flex; align-items:center; gap:.3em; background:#ccd7e8; padding:.4em .8em; font-family:'Plus Jakarta Sans',sans-serif }
+  .chrome i { width:.54em; height:.54em; border-radius:50%; background:#f6faff }
+  .chrome span { background:#e9eef8; font-size:.72em; line-height:1.72; color:#4d5972; width:52%; margin:0 auto; border-radius:3em; text-align:center }
+  .machine .chrome { background:#47526b }
+  .machine .chrome span { background:#616d84; color:white }
+  .mast { display:flex; align-items:center; gap:1.5em; padding:1.1em 1.6em; border-bottom:1px solid var(--keyline) }
+  .mast b { font-size:1.5em; margin-right:auto; margin-left:-.8em; letter-spacing:-.07em }
+  .mast span { font-size:.8em; font-weight:580 }
+  .edition .mast { color:white; background:var(--ink); padding-right:14% }
+  .edition .mast :is(b,svg) { font-style:italic; color:#b3ceff }
+  .times { padding:2.7em 13% 2.2em 5% }
+  .times strong { font-size:1.6em; letter-spacing:-.048em }
+  .times p, .item p { font-size:.88em; margin-top:.4em }
+  .times > div { margin-block:1.85em 1.5em; display:flex; align-items:center; gap:2em; font-size:.78em; font-weight:650 }
+  .times > div b { padding:.41em 1em; background:#d5e5ff; border-radius:1em }
+  .times table { width:100%; text-align:left; font-size:.87em; border-collapse:collapse; font-weight:600 }
+  .times th { color:var(--body); background:var(--ice); font-size:.88em }
+  .times :is(th,td) { border-bottom:1px solid var(--keyline); padding:.9em .7em }
+  .times td i { display:inline-block; background:var(--blue); border-radius:.3em; padding:.29em; color:white; margin-right:.8em; font:500 .84em var(--mono) }
+  .times td span { display:inline-block; margin-right:.55em; width:.32em; height:.86em; background:var(--blue) }
+  .times tr:nth-child(even) :is(span,i) { background:#16795e }
+  .times tr:nth-child(3n) :is(span,i) { background:#c24c42 }
+  .item { display:grid; grid-template-columns: 1fr 1fr; align-items:center; gap:1em; padding:2em 2em 1em }
+  .item img { width:100%; height:auto; transition:filter .55s }
+  [data-color=Silver] .item img { filter:grayscale(1) brightness(1.7) }
+  [data-color=Cobalt] .item img { filter:sepia(1) saturate(4) hue-rotate(184deg) }
+  .item b { font-size:1.65em; letter-spacing:-.05em }
+  .item label { display:block; font-size:.83em; margin:1em 0 0; font-weight:550 }
+  .item select { --select-inset:.72em; --select-size:1.15em; width:100%; border:1px solid #c6d3e6; border-radius:.53em; background-color:#f8faff; padding:.66em var(--select-end) .66em .8em; margin-top:.45em }
+  .item strong { display:block; font-size:1.35em; margin-top:.8em }
+  .machine-data { display:grid; gap:1.45em; padding:2.4em; font-size:.91em; line-height:1.6; color:#cfdaee }
+  .shop .machine-data { gap:.96em; padding:1.6em 2em }
+  .machine-data b { color:#fff; font-weight:550 }
+  .machine-data em { color:#a0bcff; font-style:normal }
+  .response { display:flex; align-items:center; gap:.6em; font-size:.87em; margin-bottom:.86em }
+  .response span { margin-left:auto; background:#1b3d3f; color:#8febcd; border-radius:.35em; padding:.32em .74em }
+  .leaderboard { display:grid; gap:.65em }
+  .leaderboard div { display:grid; grid-template-columns:1fr 1fr 4fr 2fr }
+  .command { color:#9dbfff }
+  .command i { display:inline-block; width:.6em; height:1em; vertical-align:middle; background:#86a9ff; margin-left:.5em; animation:blinkCursor 1.05s steps(2) infinite }
+  @keyframes blinkCursor { 50% {opacity:0} }
+  .under { display:flex; align-items:center; justify-content:center; gap:6px; margin:9px auto 28px; font-size:13px; font-weight:540; color:var(--body) }
+  @media(max-width:1050px) {
+    .windows { width:90%; font-size:1.3cqw }
+    .stream { margin-bottom:-1% }
+  }
+  @media(min-width:731px) {
+    .shop .windows {
+      width:min(1100px, max(73%,900px), 100% - 2 * var(--gutter));
+      font-size:clamp(12.5px,1.04cqw,16px); align-items:stretch;
+    }
+    .shop .item label { font-size:max(.83em,12px) }
+    .shop .item select { min-height:36px }
+  }
+  @media(max-width:730px) {
+    .windows { width:calc(100% - var(--gutter)*2); font-size:1.47cqw }
+    .shop .windows { display:grid; grid-template-columns:1fr; gap:12px; font-size:clamp(12.5px,3cqw,15px); width:min(100% - var(--gutter)*2,460px) }
+    .shop .twin { width:100%; min-height:0 }
+    .shop .item { padding:1em 1.5em 1.6em }
+    .shop .item select { min-height:36px; font-size:1.13em }
+    .shop .machine-data { gap:.76em; font-size:.95em; padding:1.7em }
+    .shop .response { margin:0 }
+    .under { width:86%; font-size:12px; text-align:center }
+    .stream { width:70%; height:104px }
+    .machine-data { padding:1.7em }
+  }
+  @media(max-width:540px) {
+    .twins:not(.shop) .windows { display:block; font-size:2.52cqw }
+    .twins:not(.shop) .twin { width:92%; margin:0; min-height:0 }
+    .twins:not(.shop) .machine { position:relative; margin-left:16%; width:84%; margin-top:-2.7em }
+    .times { padding:1.8em 1.7em 3.5em }
+    .mast { padding:1.2em 1.5em }
+    .machine-data { gap:1em; padding:1.7em 2em; font-size:1.05em }
+    .response { margin-bottom:0 }
+    .shop .item img { max-height:172px }
+  }
+  @media(prefers-reduced-motion:reduce),(scripting:none) { .stream { height:60px } .stream i { display:none } }
+</style>

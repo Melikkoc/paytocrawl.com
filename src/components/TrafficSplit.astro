@@ -1,0 +1,26 @@
+---
+import Bot from '@lucide/astro/icons/bot';
+import UserRound from '@lucide/astro/icons/user-round';
+import Globe from '@lucide/astro/icons/globe';
+import Text from '@lucide/astro/icons/text-align-start';
+---
+<div class="traffic-split blueprint" aria-hidden="true">
+  <svg class="split-path" width="320" height="235" viewBox="0 0 320 235" preserveAspectRatio="none" fill="none">
+    <g stroke-width="1.6" stroke-dasharray="4 5">
+      <path d="M160 2V80C160 135 70 111 70 225" stroke="#8392aa" />
+      <path d="M160 2V80C160 135 250 111 250 225" stroke="#255aff" />
+    </g>
+  </svg>
+  {[0,1,2,3,4,5].map(i => {
+    const Symbol = i%2 ? UserRound : Bot;
+    return <span class:list={['visitor loop', { human: i%2 }]}><Symbol size={20} /></span>;
+  })}
+  <div class="split-router">
+    <img src="/favicon.svg" width="25" height="25" alt="" />
+    PayToCrawl
+  </div>
+  <div class="split-results">
+    <div><Globe size={19}/> Main website</div>
+    <div><Text size={19}/> Agent Site</div>
+  </div>
+</div>

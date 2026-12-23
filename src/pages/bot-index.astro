@@ -1,0 +1,56 @@
+---
+import Page from '../layouts/Page.astro';
+import Explore from '../components/marketing/Explore.astro';
+import Lookup from '../components/resources/Lookup.astro';
+import Bot from '@lucide/astro/icons/bot';
+import Shield from '@lucide/astro/icons/shield-check';
+import External from '@lucide/astro/icons/arrow-up-right';
+import { bots,categories } from '../data/bots';
+---
+<Page heading="AI Bot Index & Web Crawler Directory" type="CollectionPage" summary="Search AI bots and web crawler identifiers by name, operator and purpose. Distinguish search, model training, user-directed access and policy tokens." closing={{title:'See which agents visit your site',copy:'Turn a list of requests into a view of AI traffic by publication, page and platform.'}}>
+  <section class="wrap index-list">
+    <div class="sub-lead">
+      <h1>Bot index</h1>
+      <p>Look up a crawler, assistant or policy token by name and purpose. Each entry links to an operator or directory for further reading.</p>
+    </div>
+    <Lookup label="Categories" categories={categories} total={bots.length} placeholder="Search bots"/>
+    <div class="bot-cards">
+      {bots.map(({name,operator,category,note,link,source})=>
+        <article data-entry={[name,operator,category,note].join(' ')} data-group={category}>
+          <div class="identity">
+            <i>{category==='Policy token'?<Shield size={17}/>:<Bot size={17}/>}</i>
+            <div><h2>{name}</h2><span>{operator}</span></div>
+            <span class="tag neutral">{category}</span>
+          </div>
+          <p>{note}</p>
+          <a href={link} target="_blank" rel="noopener noreferrer" aria-label={source+' for '+name+' (opens a new tab)'}>{source}<External size={14}/></a>
+        </article>)}
+    </div>
+    <button class="button button-outline" data-show-rows type="button">Load more</button>
+    <aside><b>About these entries</b><p>This reference mixes operator documentation with community reports. Names and uses can change. A user-agent string alone cannot confirm who made a request, and a policy token may never appear in a server log.</p></aside>
+  </section>
+  <div class="paper-section"><Explore/></div>
+</Page>
+<style>
+  .index-list { padding-bottom:var(--section-gap) }
+  .sub-lead { margin-bottom:44px }
+  .sub-lead p { max-width:59ch }
+  .bot-cards { display:grid; gap:14px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+  article { display:flex; flex-direction:column; padding:24px; min-height:244px; border-radius:17px; background:white; border:1px solid #e3eaf5; transition:box-shadow .3s,transform .4s var(--ease) }
+  article:has(a:hover) { box-shadow:var(--shadow); transform:translateY(-3px) }
+  .identity { display:flex; gap:11px; align-items:start }
+  .identity i { flex:none; width:36px; height:36px; background:var(--ink); display:grid; place-items:center; border-radius:50%; color:white }
+  .identity div { min-width:0; overflow-wrap:anywhere; margin-right:auto }
+  .identity h2 { font-size:16px; font-weight:690; letter-spacing:-.03em; text-wrap:pretty; line-height:1.35 }
+  .identity div span { font-size:13px; color:var(--body); display:block; margin-top:4px }
+  article p { font-size:14px; line-height:1.7; margin:34px 0 15px }
+  article a { display:flex; gap:8px; justify-content:space-between; color:var(--body); font-size:13px; margin-top:auto; padding-top:14px; border-top:1px solid var(--keyline) }
+  article a:hover { color:var(--blue) }
+  .button { margin:42px auto 0; display:flex; width:fit-content }
+  aside { margin-top:54px; max-width:705px }
+  aside p { font-size:14px; margin-top:7px }
+  [hidden] { display:none!important }
+  @media(max-width:1160px) { .bot-cards { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+  @media(max-width:740px) { .bot-cards { grid-template-columns:1fr } article { padding:18px; min-height:201px } article p { margin-top:24px } .identity h2 { font-size:15px } }
+  @media(scripting:none) { .button { display:none } }
+</style>

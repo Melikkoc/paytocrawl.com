@@ -1,0 +1,117 @@
+---
+import Search from '@lucide/astro/icons/search';
+import X from '@lucide/astro/icons/x';
+import Arrow from '@lucide/astro/icons/arrow-up-right';
+const { docked = false }=Astro.props;
+---
+<div class:list={['docs-search',{docked}]} data-search>
+  <label>
+    <Search size={17}/>
+    <input type="search" aria-label="Search this guide" placeholder="Search this guide" maxlength="90" autocomplete="off" aria-controls="search-results"/>
+    <kbd>⌘ K</kbd>
+  </label>
+  <div class="answers" hidden>
+    <div><span role="status">Search this page</span><button aria-label="Close search results" type="button"><X size={15}/></button></div>
+    <ul id="search-results"></ul>
+  </div>
+  {docked && <div class="prompts">
+    {['Getting started','Pricing','Licenses','For AI companies'].map(term=><button type="button" data-suggest>{term}<Arrow size={11}/></button>)}
+  </div>}
+</div>
+<script>
+  const search=document.querySelector<HTMLElement>('[data-search]')!;
+  const field=search.querySelector('input')!;
+  const answers=search.querySelector<HTMLElement>('.answers')!;
+  const list=answers.querySelector('ul')!;
+  const topics=Array.from(document.querySelectorAll<HTMLElement>('[data-topic]')).map(section=>({
+    href:'#'+section.id,title:section.querySelector('h2,h3')!.textContent||'',
+    body:Array.from(section.querySelectorAll('p')).map(p=>p.textContent).join(' '),
+  }));
+  function render() {
+    const words=field.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const matches=topics.map(t=>({...t,score:words.reduce((n,w)=>n+(t.title.toLowerCase().includes(w)?5:t.body.toLowerCase().includes(w)?1:0),0)}))
+      .filter(t=>t.score).sort((a,b)=>b.score-a.score).slice(0,5);
+    answers.hidden=!words.length;
+    answers.querySelector('span')!.textContent=matches.length?'Suggested sections':'No results. Try a different topic.';
+    list.replaceChildren(...matches.map(t=>{
+      const li=document.createElement('li');
+      const link=document.createElement('a');
+      link.href=t.href;
+      const title=document.createElement('b');title.textContent=t.title;
+      const body=document.createElement('small');body.textContent=t.body.slice(0,112)+(t.body.length>112?'…':'');
+      link.append(title,body);
+      li.append(link);
+      return li;
+    }));
+  }
+  field.addEventListener('input',render);
+  field.addEventListener('focus',render);
+  field.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key==='ArrowDown'){
+      const first=list.querySelector('a');
+      if(first&&!answers.hidden) {
+        e.preventDefault();
+        if(e.key==='Enter') first.click(); else first.focus();
+      }
+    }
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey)){e.preventDefault();field.focus();field.select()}
+    if(e.key==='Escape'&&!answers.hidden){field.focus();answers.hidden=true}
+  });
+  answers.querySelector('button')!.addEventListener('click',()=>{field.focus();answers.hidden=true});
+  answers.addEventListener('click',e=>{
+    if((e.target as Element).closest('a')){ answers.hidden=true;field.value='' }
+  });
+  document.addEventListener('click',e=>{if(!search.contains(e.target as Node))answers.hidden=true});
+  document.addEventListener('focusin',e=>{if(!search.contains(e.target as Node))answers.hidden=true});
+  search.querySelectorAll('[data-suggest]').forEach(button=>button.addEventListener('click',()=>{
+    field.value=button.textContent?.trim()||'';field.focus();render();
+  }));
+  if(search.classList.contains('docked')){
+    const footer=document.querySelector('.site-footer');
+    if(footer)new IntersectionObserver(([entry])=>search.classList.toggle('at-end',entry.isIntersecting)).observe(footer);
+  }
+  const shortcuts=Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-shortcut]'));
+  const sections=shortcuts.map(a=>document.getElementById(a.hash.slice(1))!);
+  if(sections.length) {
+    let frame=0;
+    const sync=()=>{
+      frame=0;
+      let current=0;
+      sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<innerHeight*.37)current=i});
+      shortcuts.forEach((link,i)=>{if(i===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
+      const rail=document.querySelector<HTMLElement>('[data-rail]');
+      if(rail)rail.dataset.rail=current<4?'owners':'buyers';
+    };
+    addEventListener('scroll',()=>{frame ||= requestAnimationFrame(sync)},{passive:true});
+    sync();
+  }
+</script>
+<style>
+  .docs-search { position:relative; z-index:12; width:min(420px,100%); background:white; border:1px solid var(--keyline); border-radius:12px }
+  .docs-search.docked { position:fixed; bottom:25px; left:57.5%; transform:translateX(-50%); width:min(650px,100% - var(--gutter)*2); border-radius:20px; padding:8px 13px 15px; background:#ffffffed; backdrop-filter:blur(16px); box-shadow:0 12px 45px #18284817,0 2px 6px #1828480c }
+  .docs-search label { display:flex; gap:10px; align-items:center; color:var(--body); padding-inline:12px }
+  .docs-search input { font-size:14px; flex:1; cursor:text; color:var(--ink); min-width:0; height:41px; background:none; border:none; outline:none }
+  .docked input { height:47px }
+  .docs-search:focus-within { border-color:#879ffc }
+  .docs-search kbd { font:400 11px var(--mono); white-space:nowrap; padding:4px 6px; background:var(--ice); border-radius:4px }
+  .answers { position:absolute; top:calc(100% + 8px); left:0; right:0; background:#fff; overflow:auto; max-height:min(480px,54svh); border-radius:15px; border:1px solid var(--keyline); box-shadow:var(--shadow); padding:14px }
+  .docked .answers { top:auto; bottom:calc(100% + 8px) }
+  .answers > div { display:flex; justify-content:space-between; align-items:center; padding:0 8px 8px; font-size:13px; color:var(--body) }
+  .answers button { padding:7px }
+  .answers :global(a) { display:grid; gap:3px; padding:12px 9px; font-size:14px; border-radius:9px }
+  .answers :global(a:hover) { background:var(--ice) }
+  .answers :global(small) { font-size:12px; color:var(--body); line-height:1.5 }
+  .prompts { display:flex; flex-wrap:wrap; gap:6px; margin-left:6px }
+  .prompts button { display:flex; gap:6px; align-items:center; padding:8px 13px; border-radius:40px; background:var(--ice); border:1px solid var(--keyline); font-size:12px; font-weight:550 }
+  .prompts button:hover { background:#e2ebff }
+  .docs-search.at-end { display:none }
+  @media(max-width:920px) { .docs-search.docked { left:50% } }
+  @media(max-width:650px) {
+    .docs-search.docked { bottom:14px; padding:4px 6px; border-radius:13px }
+    .prompts { display:none }
+    .docs-search input { font-size:16px }
+  }
+  @media(scripting:none) { .docs-search { display:none } }
+</style>

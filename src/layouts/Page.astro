@@ -1,0 +1,40 @@
+---
+import type { ComponentProps } from 'astro/types';
+import '../styles/subpages.css';
+import Metadata from '../components/Metadata.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Closing from '../components/Closing.astro';
+import Wordmark from '../components/Wordmark.astro';
+
+type Props = ComponentProps<typeof Metadata> & {
+  heading: string;
+  summary: string;
+  closing?: { title: string; copy: string };
+  minimal?: boolean;
+  surface?: 'ice' | 'paper';
+};
+const { closing, minimal, surface = 'ice', ...metadata } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <Metadata {...metadata} />
+  </head>
+  <body class:list={['subpage',surface]}>
+    {minimal ? <header class="plain-head wrap"><Wordmark /><a class="text-link" href="/">Back to home</a></header> : <Header />}
+    <main id="main">
+      <slot />
+      {closing && <Closing {...closing} />}
+    </main>
+    {!minimal && <Footer motion />}
+    <script>
+      import { setupNavigation } from '../scripts/navigation';
+      import { setupMotion } from '../scripts/motion';
+      import { setupPage } from '../scripts/page';
+      if (document.querySelector('[data-header]')) setupNavigation();
+      setupMotion();
+      setupPage();
+    </script>
+  </body>
+</html>

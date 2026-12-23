@@ -1,0 +1,186 @@
+---
+import Check from '@lucide/astro/icons/check';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Headphones from '@lucide/astro/icons/headphones';
+import MapPin from '@lucide/astro/icons/map-pin';
+import PackageCheck from '@lucide/astro/icons/package-check';
+import CircleAlert from '@lucide/astro/icons/circle-exclamation-point';
+import openai from '@lobehub/icons-static-svg/icons/openai.svg?url&no-inline';
+import claude from '@lobehub/icons-static-svg/icons/claude-color.svg?url&no-inline';
+import perplexity from '@lobehub/icons-static-svg/icons/perplexity-color.svg?url&no-inline';
+import Sparkline from './Sparkline.astro';
+import Ask from './Ask.astro';
+import { agents, compact, plot, rankings, sessions, sites, totals } from '../data/analytics';
+const sources = [openai, claude, perplexity];
+const journey = [
+  [Headphones, 'Found Arc One', 'Product page', '2.1s'],
+  [MapPin, 'Selected store', 'Portland, OR', '1.8s'],
+  [PackageCheck, 'Checked stock', '8 available', '0.9s'],
+] as const;
+const sample = totals(0);
+const { detail = false } = Astro.props;
+---
+<section class="analytics white-area" id="analytics" aria-labelledby="analytics-title">
+  <div class="wrap">
+    <div class="section-heading" data-reveal>
+      <div class="section-copy">
+        <span class="eyebrow">Analytics</span>
+        <h2 id="analytics-title">See the AI traffic your analytics miss</h2>
+        <p>Many crawlers skip browser tracking scripts. PayToCrawl Analytics reads your server and CDN logs to show which bots visit, what they request and how often AI answers send people back.</p>
+      </div>
+      {!detail && <a class="button button-outline button-small" href="/products/analytics">Explore PayToCrawl Analytics</a>}
+    </div>
+
+    <div class="feature-grid" data-analytics>
+      <article class="feature-card wide agent-table-card" data-animate>
+        <div class="panel stack analytics-table">
+          <div class="panel-top">
+            <b>AI traffic <span class="tag neutral">Demo</span></b>
+            <div class="periods" role="group" aria-label="Sample traffic period">
+              <button type="button" aria-pressed="true">7 days</button>
+              <button type="button" aria-pressed="false">30 days</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>AI platform</th><th>AI reads</th><th class="trend">Trend</th><th>Referrals</th></tr>
+            </thead>
+            <tbody>
+              {agents.map((agent,i) => (
+                <tr data-agent-row>
+                  <th scope="row">
+                    <div class="bot-name">
+                      <span class="avatar"><img src={sources[i]} width="21" height="21" loading="lazy" alt="" /></span>
+                      <span>{agent.title}<small>{agent.bot}</small></span>
+                    </div>
+                  </th>
+                  <td data-reads>{compact.format(agent.reads[0])}</td>
+                  <td class="trend">
+                    <div class="trend-plot">
+                      <Sparkline id={'chart-' + i} variant={i} path={plot(agent.samples[0]).d} />
+                      <input type="range" min="0" max="6" value="3" aria-label={agent.title + ' reads by day'} />
+                      <span class="trend-point" aria-hidden="true"><span></span></span>
+                    </div>
+                  </td>
+                  <td data-refs>{agent.referrals[0]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="card-copy">
+          <h3>Identify your most active crawlers</h3>
+          <p>Compare AI reads and human referrals by platform. Switch the date range to see how traffic changes over time.</p>
+        </div>
+      </article>
+      <article class="feature-card rank-card" data-animate>
+        <div class="card-copy">
+          <h3>Find out which pages get read</h3>
+          <p>See which articles, comparisons and product pages agents request most. Give your editors a clear place to update stale information.</p>
+        </div>
+        <div class="panel stack ranking">
+          <div class="rank-head"><b>Top pages</b><b>AI reads</b></div>
+          {rankings.map(page => (
+            <div class="rank-row">
+              <div><b>{page.name}</b><small>{page.path}</small></div>
+              <div class="meter"><i></i></div>
+              <span>{compact.format(page.reads[0])}</span>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <article class="feature-card ratio-card" data-animate>
+        <div class="panel stack ratio-panel">
+          <div>
+            <b class="ratio-value">{sample.ratio}:1</b>
+            <small>AI reads per visitor referred</small>
+          </div>
+          <div><b data-total-reads>{compact.format(sample.reads)}</b><small>Reads</small></div>
+          <div><b data-total-refs>{compact.format(sample.referrals)}</b><small>Referrals</small></div>
+          <div class="ratio-chart" aria-hidden="true"><i class="loop"></i></div>
+        </div>
+        <div class="card-copy">
+          <h3>Measure the traffic you get back</h3>
+          <p>Compare how often an AI platform reads your pages with how often someone follows a link from its answers.</p>
+        </div>
+      </article>
+      <article class="feature-card wide requests-card" data-animate>
+        <div class="card-copy">
+          <h3>Catch failed requests</h3>
+          <p>Find a missing product page or a blocked assistant. Inspect the response code, destination and requested path in one view.</p>
+        </div>
+        <div class="panel stack requests" data-requests>
+          <div class="request-head">
+            <b data-status>{sessions[1][0]}</b>
+            <div><b data-status-text>{sessions[1][1]}</b><small>Sample request log</small></div>
+            <span class="tag negative"><CircleAlert size={14} /> Failed</span>
+            <span class="tag positive"><Check size={14} /> Success</span>
+          </div>
+          <div class="log-details">
+            <div class="bot-name">
+              <span class="avatar"><img alt="" width="20" height="20" loading="lazy" src={perplexity}/></span>
+              <div><small>Platform</small><b>Perplexity</b></div>
+            </div>
+            <div><small>Destination</small><b data-target>{sessions[1][2]}</b></div>
+            <div><small>Request</small><code>GET <span data-page>{sessions[1][3]}</span></code></div>
+          </div>
+          <div class="log-footer">
+            <div class="log-index">{sessions.map((_,i) => <i class:list={{ current:i===1 }}></i>)}</div>
+            <button type="button" class="text-link">Next request <ArrowRight size={15}/></button>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature-card wide benchmark-card" data-animate>
+        <div class="card-copy">
+          <h3>Replay a customer journey</h3>
+          <p>Test the steps that matter to your business. Follow an assistant through a stock check and find the slowest part of the task.</p>
+        </div>
+        <div class="panel stack benchmark" data-replay>
+          <div class="panel-top">
+            <div><b>Check local inventory</b><small>Find Arc One in Portland</small></div>
+            <button type="button"><RotateCcw size={14} /> Replay</button>
+          </div>
+          <ol>
+            {journey.map(([Icon, name, detail,time]) => (
+              <li>
+                <span><Icon size={18} /><small>{time}</small></span>
+                <b>{name}</b>
+                <small>{detail}</small>
+              </li>
+            ))}
+          </ol>
+          <span class="sr-only" aria-live="polite" data-replay-state></span>
+        </div>
+      </article>
+      <article class="feature-card portfolio-card" data-animate>
+        <div class="portfolio marquee">
+          <div class="marquee-track">
+            {[0,1].map(copy => (
+              <ul aria-hidden={copy === 1 ? 'true' : undefined}>
+                {sites.map(({code,name,reads,referrals}, i) => (
+                  <li class="panel" data-market={i}>
+                    <div class="market"><span>{code}</span><div><b>Forma {code}</b><small>{name}</small></div></div>
+                    <Sparkline id={'market-' + copy + '-' + i} variant={i+3}/>
+                    <div class="market-stats">
+                      <div><b data-market-reads>{compact.format(reads[0])}</b><small>AI reads</small></div>
+                      <div><b data-market-refs>{referrals[0]}</b><small>Referrals</small></div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+        <div class="card-copy">
+          <h3>Compare sites across your portfolio</h3>
+          <p>Group domains and regions in a single dashboard. See where AI demand is growing and which markets earn the most referrals.</p>
+        </div>
+      </article>
+    </div>
+
+    <Ask />
+  </div>
+</section>

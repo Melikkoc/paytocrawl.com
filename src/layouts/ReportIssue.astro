@@ -1,0 +1,73 @@
+---
+import Page from './Page.astro';
+import '../styles/research.css';
+import ResearchNav from '../components/resources/ResearchNav.astro';
+import LineChart from '../components/demos/LineChart.astro';
+import Download from '@lucide/astro/icons/download';
+import Arrow from '@lucide/astro/icons/arrow-right';
+import Back from '@lucide/astro/icons/arrow-left';
+import { issues,methodology,tableFor,format,type Issue } from '../data/research';
+interface Props { issue:Issue }
+const { issue }=Astro.props;
+const items:[string,string][]=[
+  ['overview','Overview'],['numbers','Sample results'],
+  ...issue.topics.map(([name],i):[string,string]=>['section-'+(i+1),String(i+1)+'. '+name]),
+  ['method','Method and limitations'],
+];
+const position=issues.findIndex(row=>row.slug===issue.slug);
+const newer=issues[position-1],older=issues[position+1];
+---
+<Page heading={'State of the Bots · '+issue.period+' · '+issue.name} summary={issue.abstract}
+  type="Report" parent={['Reports','/reports']} published={issue.date}>
+  <div class="research wrap">
+    <ResearchNav items={items} issue={issue.slug}/>
+    <article>
+      <h1>State of the Bots <span>{issue.period} · {issue.name}</span></h1>
+      <div class="paper-meta"><b>Illustrative report</b> · Fictional data for a 30-day window</div>
+      <div class="research-actions after">
+        <a class="button button-outline button-small" href={issue.pdf} download><Download size={15}/> Download PDF</a>
+        <a class="text-link" href={issue.csv} download><Download size={15}/> Data · CSV</a>
+      </div>
+      <div class="prose">
+        <section id="overview">
+          <h2>{issue.title}</h2><p>{issue.abstract}</p>
+          <p><b>{issue.question}</b></p>
+        </section>
+        <section id="numbers">
+          <h2>Sample results</h2>
+          <figure class="figure" data-animate>
+            <div class="figure-title"><b>AI reads per five days</b><span class="tag">{format(issue.reads)} total</span></div>
+            <LineChart series={[issue.buckets]} max={Math.max(...issue.buckets)*1.12} labels={['1–5','6–10','11–15','16–20','21–25','26–30']}/>
+            <figcaption>Each point represents five days of successful AI requests. The highest interval has {format(Math.max(...issue.buckets))} reads.</figcaption>
+            <details><summary>View chart data</summary>
+              <table><tbody>{issue.buckets.map((n,i)=><tr><th scope="row">Days {i*5+1}–{i*5+5}</th><td>{format(n)}</td></tr>)}</tbody></table>
+            </details>
+          </figure>
+          <table class="numbers">
+            <caption>Illustrative 30-day totals, before fees or adjustments.</caption>
+            <tbody>{tableFor(issue).map(([field,value])=><tr><th scope="row">{field}</th><td>{value}</td></tr>)}</tbody>
+          </table>
+        </section>
+        {issue.topics.map(([heading,first,second],i)=><section id={'section-'+(i+1)}>
+          <h2 class="subhead"><span>0{i+1}</span>{heading}</h2><p>{first}</p><p>{second}</p>
+        </section>)}
+        <div class="conclusion"><b>Try this with your own data</b><p>{issue.action}</p><a class="text-link" href="/products/analytics">Explore Analytics <Arrow size={16}/></a></div>
+        <section id="method"><h2>Method and limitations</h2><p>{methodology}</p>
+          <p>Divide reads by referral visits to calculate the ratio. Multiply licensed reads by the rate per thousand and divide by 1,000 for the illustrative gross amount.</p>
+        </section>
+      </div>
+      <div class="page-links">
+        {older&&<a class="text-link" href={older.path}><Back size={16}/> {older.period}</a>}
+        {newer?<a class="text-link" href={newer.path}>{newer.period} <Arrow size={16}/></a>:<a class="text-link" href="/trends">Explore demo trends <Arrow size={16}/></a>}
+      </div>
+    </article>
+  </div>
+</Page>
+<style>
+  .numbers { margin-top:22px }
+  .numbers tr:last-child td { color:var(--blue-deep); font-weight:680 }
+  .research-actions .text-link { padding-inline:11px }
+  details { margin-top:19px; font-size:13px; color:var(--blue-deep); font-weight:590 }
+  summary::before { content:'+ '; font-size:15px }
+  details[open] summary::before { content:'– ' }
+</style>

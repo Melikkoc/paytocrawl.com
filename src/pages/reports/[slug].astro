@@ -1,0 +1,6 @@
+---
+import ReportIssue from '../../layouts/ReportIssue.astro';
+import { issues } from '../../data/research';
+export const getStaticPaths=()=>issues.map(issue=>({params:{slug:issue.slug},props:{issue}}));
+---
+<ReportIssue issue={Astro.props.issue}/>

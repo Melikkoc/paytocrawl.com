@@ -1,0 +1,67 @@
+---
+import type { ProductGroup } from '../data/navigation';
+
+interface Props { shape: ProductGroup['artwork'] }
+const { shape } = Astro.props;
+---
+<svg class="artwork" viewBox="0 0 76 76" width="70" height="70" fill="none" aria-hidden="true">
+  <ellipse cx="38" cy="65" rx="22" ry="5" fill="url(#ground)"/>
+  {shape === 'pages' && (
+    <g stroke-linejoin="round">
+      <path d="M12 18 42 13Q46 12 47 16L54 53Q55 57 51 58L21 63Q17 64 16 60L9 23Q8 19 12 18Z" fill="url(#edge)" stroke="#1748ff"/>
+      <rect x="17" y="12" width="36" height="48" rx="4" fill="url(#shade)" stroke="#3677fb" stroke-width="1.1"/>
+      <g class="levitate">
+        <path d="M27 13 61 19Q66 20 65 25L59 60Q58 65 53 64L20 58Q16 57 17 53L23 17Q24 13 27 13Z" fill="url(#edge)"/>
+        <g transform="rotate(10 42 36)">
+          <rect x="23" y="14" width="42" height="45" rx="4" fill="url(#glass)" stroke="#6099ff" />
+          <rect x="24" y="15" width="40" height="43" rx="3" stroke="#fff" stroke-opacity=".7" />
+          <path d="M30 22h28" stroke="#234ff7" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M30 29h12v10H30z" fill="url(#sapphire)" />
+          <path d="M47 29h11M47 34h11M47 39h11M30 45h28M30 50h20" stroke="#3063fc" stroke-width="2.1" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+  )}
+  {shape === 'shield' && (
+    <g stroke-linejoin="round">
+      <path d="M33 8Q23 15 11 17L11 33Q11 54 34 65L41 63Q62 53 62 32L61 17 39 8Z" fill="url(#edge)" stroke="#2462ff"/>
+      <path d="M35 10Q25 16 13 18L13 34Q13 53 35 64" stroke="#97d3ff" stroke-width="1.2" />
+      <g class="levitate">
+        <path d="M40 8Q52 16 64 17L64 32Q64 53 40 64Q16 53 16 32L16 17Q28 16 40 8Z" fill="url(#glass)" stroke="#568dff"/>
+        <path d="M40 10Q54 18 62 19L62 32Q62 51 40 62Q18 51 18 32L18 19Q26 18 40 10Z" stroke="#fff" stroke-opacity=".8" />
+        <path d="M40 15Q52 21 58 22L58 32Q58 49 40 57Q22 49 22 32L22 22Q28 21 40 15Z" fill="url(#sapphire)" />
+        <path d="M40 15Q52 21 58 22V32Q58 49 40 57Z" fill="white" fill-opacity=".12"/>
+        <path d="m31 35 6 6 12-13" stroke="white" stroke-width="4" stroke-linecap="round" />
+      </g>
+    </g>
+  )}
+  {shape === 'cube' && (
+    <g stroke-linejoin="round">
+      <path d="M11 22 38 8 65 22V50L38 65 11 50Z" fill="url(#glass)" stroke="#4b8aff"/>
+      <path d="M11 22 38 37V65L11 50Z" fill="url(#shade)" opacity=".7"/>
+      <path d="M65 22 38 37V65L65 50Z" fill="url(#edge)" opacity=".65"/>
+      <g class="levitate">
+        <path d="M22 28 38 19 54 28V46L38 55 22 46Z" fill="url(#sapphire)"/>
+        <path d="M22 28 38 19 54 28 38 37Z" fill="#86c8ff"/>
+        <path d="M22 28 38 37V55L22 46Z" fill="#3468ff"/>
+        <path d="M22 28 38 37 54 28M38 37V55" stroke="#effcff" stroke-opacity=".76" stroke-width="1"/>
+      </g>
+      <path d="M11 22 38 37 65 22 38 8Z" fill="#d2eaff" fill-opacity=".3" stroke="#66a5ff"/>
+      <path d="M12 23 38 37 64 23M38 37V64" stroke="#fff" stroke-width="1.2" stroke-opacity=".95"/>
+    </g>
+  )}
+  {shape === 'layers' && (
+    <g stroke-linejoin="round">
+      {[29,15,1].map((dy,index) => (
+        <g transform={'translate(0 '+dy+')'}>
+          <g class={index === 2 ? 'levitate' : ''}>
+            <path d="M10 19 38 7 66 19V24Q66 26 63 28L41 40Q38 41 35 40L13 28Q10 26 10 24Z" fill="url(#edge)" stroke="#3169ff"/>
+            <path d="M12 18 35 6Q38 4.5 41 6L64 18Q68 20 64 22L41 35Q38 36.5 35 35L12 22Q8 20 12 18Z" fill={index === 0 ? 'url(#sapphire)' : index === 1 ? 'url(#shade)' : 'url(#glass)'} stroke={index === 0 ? '#446aff' : '#7fb0ff'} />
+            <path d="m11 21 24 13Q38 36 41 34L65 21" stroke="#fff" stroke-opacity=".85" stroke-width="1.2"/>
+            {index === 2 && <path d="M26 20 38 14 50 20 38 26Z" fill="url(#sapphire)" stroke="white" stroke-opacity=".85"/>}
+          </g>
+        </g>
+      ))}
+    </g>
+  )}
+</svg>
