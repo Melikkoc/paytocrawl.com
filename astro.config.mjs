@@ -10,7 +10,7 @@ export default defineConfig({
   markdown: { syntaxHighlight: false },
   vite: {
     plugins: [{
-      name: 'paytocrawl-marketing-redirects',
+      name: 'paytocrawl-host-routing',
       configureServer(server) { server.middlewares.use(marketingRedirect); },
       configurePreviewServer(server) { server.middlewares.use(marketingRedirect); },
     }],

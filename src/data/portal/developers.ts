@@ -1,0 +1,119 @@
+import { guide, section, steps, mainSite, reference, topics, product, dev, type Section } from './shared';
+import { estimate, rate, usage } from '../estimate';
+
+const request = 'curl -i "$BASE/api/estimate.json?reads='+usage.value+'&rateCents='+rate.value+'"';
+const response = JSON.stringify(estimate(usage.value,rate.value),null,2);
+function developer(slug:string,title:string,summary:string,sections:Section[]) {
+  return guide(slug,title,summary,sections,undefined,dev);
+}
+
+export const developers = [
+  developer('introduction','Introduction','Learn which example you can run and how to review content, attribution and access decisions using sample records.',[
+    section('Choose a starting point','If you need to call an endpoint, start with GET /api/estimate.json. It accepts a read count and a price in cents. The other technical guides use fictional catalogs, licensed search results and events to explore decisions a client would face. There are no production access tokens, content endpoints or webhook subscriptions in this preview.'),
+    section('Follow a read','Imagine an assistant asked about battery life. It needs to identify the right headphones, confirm which product facts it may show, read the correct listening mode and link back to the product. A search result can help select a source without including the answer. Preserve the reason each source was chosen or rejected.','Question   How long does Arc One last with ANC enabled?\nItem       forma-arc-one\nEvidence   Up to 36 hours with noise cancellation\nSource     https://forma.example/headphones/arc-one'),
+    section('Separate the records','The product ID identifies the item. A source revision tells you which version contained the evidence. A delivery record describes a retrieval, including the use and observed outcome. An estimate contains only aggregate volume and price. You cannot recover a list of articles or buyers from the estimate result.'),
+    section('Use the documentation tools','Press Command or Control plus K to search titles and article text. Choose a result with the arrow keys and Enter. Copy Page copies the current chapter as Markdown. Open the adjacent menu to copy its URL or view the Markdown file. The API console has separate copy controls for the request and response.'),
+    steps('Work through an example','Choose a path based on the question you need to answer.',[
+      ['Make a calculation','/docs/quickstart','Reproduce a successful call and a validation error.'],
+      ['Inspect an item','/docs/response-formatting','Compare the same facts in JSON and Markdown.'],
+      ['Review a retrieval','/docs/search-to-content','Trace a claim from the question to the citation.'],
+      ['Review a correction','/docs/webhooks','Practice handling a repeated or late update on paper.'],
+    ]),
+  ]),
+  developer('quickstart','Quickstart','Run a read-only estimate, verify its units and reproduce a validation error. No account or API key is required.',[
+    steps('Start in the browser','Use the console on this installation. The page generates the request for the host you are currently viewing.',[
+      ['Open the API console',reference,'Choose Shell, enter 180000 for reads and 500 for rateCents, then choose Try It! Expect 200 and a JSON object.'],
+      ['Check the input rules','/reference/errors','If the browser highlights an input, first remove punctuation or currency symbols.'],
+    ]),
+    section('Choose a base URL','For a terminal session with curl, set BASE to the scheme, hostname and port shown in your address bar. Leave off the chapter path and any trailing slash. This example uses a local production preview on port 4381. For a development server on port 4321, use that port instead.','BASE="http://127.0.0.1:4381"'),
+    section('Get an estimate','Run this command in the same shell. Keep the double quotes around the URL so the shell sends the ampersand and both parameters. The -i flag includes the status line and headers. A successful response has a JSON body.',request),
+    section('Read the response','The input price is 500 cents for each group of 1,000 reads. Divide 180,000 by the returned unit to get 180 groups. Multiplying by 500 gives 90,000 cents. Divide by 100 for display in US dollars. The result is $900.',response),
+    section('Change the inputs','Replace 180000 with 100000 while keeping the rate fixed. The gross amount should fall to 50000 cents. Switch the console to JavaScript or Python to inspect the equivalent request for the same values. Changing the language changes the example text. Try It! still sends the request from the browser.'),
+    section('Check an invalid request','This example sends 525 cents. The supported increment is 50 cents, so expect status 400 and a JSON error. Restore the original 500 value to reproduce the successful call. A connection error instead of an HTTP response usually means the host or port needs checking.','curl -i "$BASE/api/estimate.json?reads=100000&rateCents=525"'),
+    steps('Next steps','The calculation creates no purchase or usage record.',[
+      ['Review the response fields',reference],['Compare two rates','/docs/rates'],
+    ]),
+  ]),
+  developer('response-formatting','Response Formatting','Represent the same product in structured data and prose while preserving qualifiers, units and a link a shopper can follow.',[
+    section('Define the claim first','Take the question “Can I use Arc One for 48 hours with noise cancellation on?” The relevant values are two maxima measured under different conditions. A single playbackHours field can lose that distinction. Keep both conditions with their numbers, even when the answer will be short. The examples below are sample records for review.'),
+    section('JSON','The stable ID identifies the model. The canonical URL points to the public product page. Language identifies the wording. The field names identify hours and US dollars. The actions list describes possible tasks. It contains no runnable API URLs. In this example a price of 249 means dollars, while the estimate API uses cents for licensing.',product),
+    section('Markdown','Give the item a heading and put each condition on its own line. Keep the reference beside the facts so a reader can check the original. Include the price only when the market is known. A consumer that reads just this passage should understand both the duration and its limit.','# Arc One\n\n- Noise cancellation off: up to 48 hours\n- Noise cancellation on: up to 36 hours\n- US price: $249\n\n[View Arc One](https://forma.example/headphones/arc-one)'),
+    section('Test the conversion','Read the Markdown back without the JSON. Can you identify the model, distinguish enabled from disabled noise cancellation and recover the units? Check the link destination. If converting a comparison table, carry the column names into the prose so values from adjacent models cannot be confused.'),
+    section('Handle a missing field','Remove the enabled-mode figure from the sample. The answer can still describe the maximum with noise cancellation off. For a question about enabled mode, report that the available record does not establish a duration. An absent value, a zero measurement and an unavailable product mean different things.'),
+    steps('Compare the wording','Use the visible editor to test an alternative answer within its character limit.',[
+      ['Agent CMS',mainSite+'/products/agent-cms#editor'],['Trace the answer','/docs/search-to-content'],
+    ]),
+  ]),
+  developer('licensed-search','Licensed Search','Review candidate sources for relevance, permitted use and freshness before requesting full content.',[
+    section('Start with a precise question','For “How long can I listen with noise cancellation on?”, write down the product, generation, market if relevant and the intended use of the answer. A candidate about another generation can contain convincing numbers and still be the wrong source. This exercise uses a saved list. The documentation search box searches this handbook only.'),
+    section('Filter the candidates','Read the list as if it were the first page of results. Keep item identifiers and source links with your notes. Candidate A is an exact model match with a short-answer scope. B mentions a different model. C is a citation-only listing. Its title can help discovery without establishing a battery figure.','ID  Item            Material         Sample scope\nA   Arc One         Product facts    Short answer + link\nB   Arc One Mini    Review           Full display\nC   Arc One         Buying guide     Citation only\nD   Arc One         Old catalog      Expired'),
+    section('Review the rights','Choose the intended action before comparing prices. For a short answer, confirm whether the sample grant covers the selected fields, client and time. A full-display grant for the wrong model does not resolve a relevance problem. An expired catalog should stay outside the active set even if it is the cheapest option.'),
+    section('Remove duplicates carefully','Two candidates can describe the same item through a redirected link and its canonical URL. Group them only after checking that the market, generation, revision and intended use match. Keep a correction distinct from the version it replaces. Preserve the public URL of the chosen version for attribution.'),
+    section('Handle an empty result','If A is unavailable, the remaining candidates cannot substantiate the requested number under the sample rules. Return a permitted link if useful and state which fact remains unknown. Log the reason each candidate was excluded so a reviewer can distinguish a relevance gap from a permission or availability issue.'),
+    steps('Continue to retrieval','Keep the sample item and its permitted use together.',[
+      ['Search to content workflow','/docs/search-to-content'],['Compare license scopes','/docs/access-methods'],['Explore example collections',mainSite+'/network'],
+    ]),
+  ]),
+  developer('search-to-content','Search to Content Workflow','Work through one answer from the initial question to the cited evidence, including what happens if a check fails.',[
+    section('1. Resolve the item','A shopper asks whether Arc One can play for 40 hours with noise cancellation enabled. Select the exact model and preserve its item ID. Exclude Arc One Mini and older entries that lack the relevant specification. Keep the canonical product link. The following trace is a paper exercise using example data.'),
+    section('2. Check the grant','Assume the approved client may display a short factual answer with a citation. Check the property, client, purpose, validity interval and fields. If only a title and link are allowed, stop at the citation. If a cost applies, check the rate unit and any budget before deciding whether to retrieve the item.'),
+    section('3. Select the evidence','Compare the source revision with the selected search result. If the item changed after discovery, review the new version and its permissions before relying on the old facts. Keep the two battery conditions apart. The maximum in enabled mode is four hours short of the shopper’s target.','Item                  forma-arc-one\nRequested mode        Noise cancellation on\nRequested duration    40 h\nApplicable maximum    36 h\nOther mode maximum    48 h\nDifference            40 − 36 = 4 h'),
+    section('4. Cite the evidence','State the limit before mentioning the alternative. Send readers to the public product page. Keep “up to” with the duration so a maximum is never presented as a guarantee.','Arc One is rated for up to 36 hours with noise cancellation on.\nWith it off, the stated maximum is 48 hours.\nSource: https://forma.example/headphones/arc-one'),
+    section('5. Record the outcome','Keep the selected item, revision, use and decision together. If the source timed out, record an unsuccessful attempt. If the answer used only a listing, record that fact separately from a full retrieval. A sample estimate cannot prove that a particular retrieval occurred.'),
+    section('Test three failure paths','Remove the mode-specific value and check that the answer no longer gives a number for that mode. Expire the sample permission and check that the restricted fields disappear. Replace the canonical link with the Mini model and reject the citation until it identifies the correct product.'),
+    steps('Review the handoff','To debug a discrepancy, return to the last stage with matching evidence.',[
+      ['Candidate selection','/docs/licensed-search'],['Response fields','/docs/response-formatting'],['Content revisions','/docs/content'],
+    ]),
+  ]),
+  developer('rates','Rates','Compare license prices in cents per thousand and calculate a period that spans more than one rate.',[
+    section('Calculate the amount','Start with the number of eligible reads, the price and the unit size. Convert dollars to US cents once. A price of $5 per thousand becomes 500 rateCents. Pass the original read count to the API. Dividing by 1,000 before sending would apply the conversion twice.','180000 reads ÷ 1000 = 180 units\n180 × 500 cents = 90000 cents\n90000 cents ÷ 100 = $900.00'),
+    section('Compare the example licenses','The Licensing preview shows Citation as Free, Summary at $0.40, Full display at $1.50 and Archive at $3 per thousand. The console accepts 50 through 2,500 cents in steps of 50. You can model the last two using 150 and 300. Keep free reads separate. Calculate the Summary example directly to preserve the actual price.','100,000 reads at $0.40 per thousand\n100 × 40 cents = 4,000 cents = $40.00\nRounding to $0.50 would overstate this by $10.00.'),
+    section('Split a reporting period','Suppose the full-display price changes from $1.50 to $2 at midnight UTC. Group the eligible deliveries by the effective price. Assign an event exactly at midnight to the new interval. Run each supported group once, then add grossCents. An unweighted average would give the smaller group too much influence.','Before   120000 reads × 150 cents / 1000 = 18000 cents\nAfter     60000 reads × 200 cents / 1000 = 12000 cents\nTotal    180000 reads                    = $300.00'),
+    section('Handle unsupported inputs','A measured volume of 12,345 reads falls outside the console step size. Keep the original value in the report. If the example agreement allows proportional units, show the unrounded calculation and document where rounding occurs. Avoid silently shifting volume or price until the form accepts it.'),
+    ...topics('ledger'),
+    steps('Try it','Use the two sample groups to reproduce the total.',[
+      ['Estimate API',reference],['Compare sample offers',mainSite+'/workspace/licensed-rag'],['Parameter errors','/reference/errors'],
+    ]),
+  ]),
+  developer('content','Content','Track one published item through discovery, correction, replacement and withdrawal.',[
+    ...topics('delivery'),
+    section('Compare revisions','A publication corrects a route length after the first edition. The item ID and public URL remain stable. The newer revision supplies the corrected distance. Find every summary or excerpt that still contains the original value. These records are illustrative and cannot be fetched through a content API here.','Item        pioneer-rail-7\nCanonical   https://pioneer.example/stories/overnight-rail\nRevision 1  09:00 UTC   410 miles   Superseded\nRevision 2  10:15 UTC   420 miles   Current\nRevision 3  12:00 UTC   Withdrawn   Stop delivery'),
+    section('Distinguish a replacement','A correction can retain the original item ID. A new story about the same route can have its own author, license and link. Check the publisher’s identifier before merging entries that share a headline. If an old URL redirects to a section landing page, keep the old citation unresolved until an editor identifies the replacement.'),
+    section('Handle withdrawal','For the third revision, remove the item from the proposed discovery list and check previously generated passages. A late copy of revision 2 cannot restore the item. Record which downstream copies still need review and who is responsible for removal. Use the same procedure for any data derived from the withdrawn passage.'),
+    steps('Check a dependent answer','Trace one sentence back to the source version that supported it.',[
+      ['Compare formats','/docs/response-formatting'],['Review event order','/docs/webhooks'],['Check editorial scope','/docs/content-controls'],
+    ]),
+  ]),
+  developer('webhooks','Webhooks','Practice reconciling duplicate, delayed and missing notifications with a fictional article history.',[
+    section('Identify the event','This is a design exercise. The preview has no webhook registration, delivery history, signing key or callback endpoint. The JSON is illustrative. Treat it as a notification that a specific item changed. The new text and the right to use it need separate confirmation.',JSON.stringify({eventId:'evt_42',type:'content.updated',item:'pioneer-rail-7',revision:2,occurredAt:'2026-03-10T10:15:00Z'},null,2)),
+    section('Read the fields','eventId identifies one event across repeat deliveries. The item field identifies the article across all revisions. The type describes what happened. In this example the publisher assigns increasing revision numbers per article. occurredAt is the time of the source change. A late arrival can describe an older state.'),
+    section('Apply the update','Start with revision 1 showing 410 miles. The source now confirms 420 miles for revision 2. Record the corrected value and flag the earlier summary for review. Keep a record of the completed event so that a second delivery of the same event cannot produce another correction.'),
+    section('Test event order','Process the sample rows from top to bottom. After the withdrawal the material stays unavailable. A duplicate event has the same ID. A late event may have a different ID but still describe an obsolete revision. Check both fields.','Event   Rev  Change     State\nevt_42   2   corrected  420 miles\nevt_42   2   duplicate  unchanged\nevt_41   1   late       unchanged\nevt_43   3   withdrawn  unavailable\nevt_44   2   old copy   unavailable'),
+    section('Investigate a gap','Suppose revision 5 arrives after revision 2. Review the current publisher record before assuming the missing changes were harmless. One could have withdrawn the article. If the current state cannot be confirmed, withhold the disputed passage and keep a note of the unresolved gap. A delivery timestamp alone cannot resolve it.'),
+    steps('Compare the final state','Use the same item to verify the listing, content and citation.',[
+      ['Source revision example','/docs/content'],['Check access scope','/docs/security'],
+    ]),
+  ]),
+];
+export const apiReference = [
+  { path:reference, group:'Estimates',title:'/api/estimate.json',summary:'Calculate gross license revenue in US cents for a volume of reads. This read-only endpoint runs on the same host as the console.',sections:[
+    section('Query parameters','Send exactly two query parameters, each once. Both values are required. Use positive whole numbers written with digits only and no leading zeros. Supply the number of individual reads and the price in cents per 1,000 reads. The ranges include both endpoints.','                reads   rateCents\nMinimum        10,000          50\nMaximum     1,000,000       2,500\nIncrement      10,000          50\nExample        180000         500'),
+    section('Example request','Set BASE to the origin of the current documentation site, including the port when previewing locally. The example uses a local preview. GET needs no credentials, request body or content type. You can also use Try It! in the console to issue the same request without a terminal.','BASE="http://127.0.0.1:4381"\n'+request),
+    section('Response','A 200 response returns five fields. reads and rateCents echo the validated inputs. unit gives the number of reads covered by the rate. currency is USD. grossCents is the resulting amount in cents. Divide it by 100 to display dollars. The endpoint applies no fees, taxes or adjustments.',response),
+    section('Verify the calculation','Compute reads divided by unit, then multiply by rateCents. All supported read counts yield whole units. At the smallest volume and rate, ten units at 50 cents produce 500 cents. At the largest inputs, one thousand units at 2,500 cents produce 2,500,000 cents.','reads     rateCents   grossCents\n10000            50          500\n180000          500        90000\n1000000        2500      2500000'),
+    section('Check headers only','Use HEAD with the same parameters to check validation without reading a response body. Successful requests allow caching for 600 seconds in a browser and 3,600 seconds in a shared cache. The calculation depends only on the supplied values. A repeated request does not accumulate usage.','curl -I "$BASE/api/estimate.json?reads=180000&rateCents=500"'),
+    steps('Handle the result','Read the status before accessing grossCents. A validation error has a different response shape.',[
+      ['Error responses','/reference/errors'],['Worked price comparisons','/docs/rates'],
+    ]),
+  ]},
+  { path:'/reference/errors',group:'Estimates',title:'Error responses',summary:'Diagnose a failed estimate by checking the request method, parameter names, integer format and allowed steps.',sections:[
+    section('400 Bad Request','GET returns a JSON object with an error message when the query fails validation. The same message covers several causes. Inspect the original request to locate the invalid field. Treat a failed estimate as unavailable. A missing grossCents field must never be displayed as zero revenue.', '{"error":"Choose a supported read count and rate per 1,000 reads."}'),
+    section('Check the parameter list','Use exactly reads and rateCents with the spelling shown. Remove extra tracking parameters and duplicate keys. If a terminal sends only reads, check that double quotes surround the complete URL. A browser may stop an invalid form locally before any HTTP request appears.','Missing     ?reads=100000\nDuplicate   ?reads=100000&reads=200000&rateCents=500\nExtra       ?reads=100000&rateCents=500&source=demo\nValid       ?reads=100000&rateCents=500'),
+    section('Check numeric values','Use 100000 instead of 100,000 or 100000.0. A leading zero, plus sign or currency symbol is invalid. The read count must be a multiple of 10,000 within the inclusive range. The price must be a multiple of 50 cents within its own range. Preserve the actual business rate when it falls outside the supported inputs.','reads   rateCents  HTTP  Reason\n15000         500   400  volume step\n100000        525   400  price step\n100000       0500   400  leading zero\n100000        500   200  valid'),
+    section('405 Method Not Allowed','Use GET for a JSON response or HEAD for headers only. An unsupported method handled by the estimate route returns status 405 and an Allow header listing GET and HEAD. There is no JSON body to parse on that response. An invalid HEAD request also has no body, so repeat it as GET to inspect the validation message.'),
+    section('Connection or path errors','If there is no HTTP response, verify that the local server is running on the port in the URL. If you see HTML, check the path. The page at /reference/estimate contains the console. The actual request goes to /api/estimate.json. Record the status and the sanitized query when investigating a discrepancy.'),
+    steps('Retry','Change one input at a time. First reproduce a known valid example, then restore the intended values if supported.',[
+      ['Back to the request builder',reference],['Terminal walkthrough','/docs/quickstart'],['Prepare a report','/docs/feedback-support'],
+    ]),
+  ]},
+];

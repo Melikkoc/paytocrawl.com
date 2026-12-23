@@ -16,10 +16,35 @@ const pages=new Map([
 const audiences=new Map([['marketers','brands'],['brands','brands'],['commerce','commerce'],['publishers','publishers']]);
 
 export function marketingRedirect(req,res,next) {
-  if(req.method!=='GET'&&req.method!=='HEAD')return next();
   const url=req.url||'/';
   const query=url.indexOf('?');
   const path=(query<0?url:url.slice(0,query)).replace(/\/+$/,'');
+  const host=(req.headers.host||'').toLowerCase().replace(/:\d+$/,'');
+  const docsHost=host==='docs.paytocrawl.com'||host==='docs.localhost';
+  const portal=/^\/(docs|reference)\//.test(path);
+  const suffix=query<0?'':url.slice(query);
+  if(docsHost) {
+    if(!path||path==='/docs'||path==='/reference') {
+      const entry=path==='/reference'?'/reference/estimate':'/docs/getting-started';
+      res.writeHead(302,{Location:entry+suffix});
+      return res.end();
+    }
+    if(['/robots.txt','/sitemap.xml','/llms.txt'].includes(path)) {
+      req.url='/docs'+path+suffix;
+      return next();
+    }
+    const asset=/^\/(?:_astro|@vite|@id|@fs|src|node_modules|\.vite|@astrojs)\//.test(path);
+    if(!portal&&!asset&&!['/favicon.svg','/api/estimate.json'].includes(path)) {
+      res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});
+      return res.end('Documentation page not found.');
+    }
+    return next();
+  }
+  if(req.method!=='GET'&&req.method!=='HEAD')return next();
+  if(portal&&(host==='paytocrawl.com'||host==='www.paytocrawl.com')) {
+    res.writeHead(302,{Location:'https://docs.paytocrawl.com'+path+suffix});
+    return res.end();
+  }
   if(!pages.has(path)&&path!=='/solutions')return next();
   const params=new URLSearchParams(query<0?'':url.slice(query+1));
   let target=pages.get(path);

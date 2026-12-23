@@ -1,0 +1,8 @@
+---
+import Portal from '../../layouts/Portal.astro';
+import { portalRoute } from '../../data/portal-route';
+export const prerender = false;
+const page = portalRoute('/docs/'+Astro.params.slug);
+if (page instanceof Response) return page;
+---
+<Portal page={page}/>

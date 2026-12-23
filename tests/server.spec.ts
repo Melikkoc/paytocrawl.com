@@ -72,7 +72,8 @@ test('homepage actions lead to working pages, and unknown routes return 404s', a
   for (const route of routes) {
     const response = await request.get(route);
     expect(response.status(),route).toBe(200);
-    expect(await response.text()).toContain('href="https://paytocrawl.com'+route+'"');
+    const origin = route.startsWith('/docs/') ? 'https://docs.paytocrawl.com' : 'https://paytocrawl.com';
+    expect(await response.text()).toContain('href="'+origin+route+'"');
   }
   for(const path of ['/missing-page','/network/missing','/products/missing','/blog/missing']) {
     expect((await request.get(path)).status(),path).toBe(404);

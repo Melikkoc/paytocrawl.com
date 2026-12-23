@@ -1,4 +1,10 @@
 export function setupNavigation() {
+  // Preview the portal on the same local server, including browsers without *.localhost DNS.
+  if (['localhost','127.0.0.1'].includes(location.hostname)) {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="https://docs.paytocrawl.com/"]')) {
+      link.href = link.pathname + link.search + link.hash;
+    }
+  }
   const header = document.querySelector<HTMLElement>('[data-header]')!;
   const mobile = header.querySelector<HTMLDetailsElement>('.mobile-toggle')!;
   const navigation = header.querySelector('nav')!;

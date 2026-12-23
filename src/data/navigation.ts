@@ -40,7 +40,7 @@ export const products: ProductGroup[] = [
 
 export const resources: SiteLink[] = [
   { title: 'Platform Docs', href: '/docs', description: 'Set up your first site' },
-  { title: 'API & Integrations', href: '/developers', description: 'Connect your existing tools' },
+  { title: 'API & Integrations', href: 'https://docs.paytocrawl.com/docs/getting-started', description: 'Connect your existing tools' },
   { title: 'Bot Index', href: '/bot-index', description: 'Look up AI crawlers by name' },
   { title: 'Scraper Index', href: '/scraper-index', description: 'Identify third-party scraping tools' },
   { title: 'State of the Bots', href: '/reports', description: 'Explore AI traffic trends' },
@@ -70,7 +70,7 @@ export const footerLinks: Record<string, Array<[string,string]>> = {
   ],
   Solutions: solutions.map(item => ['For ' + item.title.toLowerCase(), item.href]),
   Resources: [
-    ['Network', '/network'], ['Platform docs', '/docs'], ['API & integrations documentation', '/developers'],
+    ['Network', '/network'], ['Platform docs', '/docs'], ['API & integrations documentation', 'https://docs.paytocrawl.com/docs/getting-started'],
     ['State of the Bots reports', '/reports'], ['Traffic trends', '/trends'], ['Feedback', '/feedback'], ['Legal', '/legal'],
   ],
   About: [['FAQ', '/faq'], ['Press', '/press'], ['Blog', '/blog'], ['Team', '/team'], ['Careers', '/careers'], ['Contact', '/contact-us']],

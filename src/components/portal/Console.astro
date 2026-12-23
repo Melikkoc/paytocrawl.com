@@ -1,0 +1,26 @@
+---
+import { usage, rate } from '../../data/estimate';
+import CodeBlock from '../resources/CodeBlock.astro';
+---
+<form id="request" action="/api/estimate.json">
+  <p class="label">Language</p>
+  <div class="languages">
+    {['Shell','JavaScript','Python'].map((lang,i)=><button type="button" aria-pressed={i===0}>{lang}</button>)}
+  </div>
+  <label>reads<input name="reads" type="number" value={usage.value} min={usage.min} max={usage.max} step={usage.step} required/></label>
+  <label>rateCents<input name="rateCents" type="number" value={rate.value} min={rate.min} max={rate.max} step={rate.step} required/></label>
+  <CodeBlock label="Request" code={'curl "/api/estimate.json?reads='+usage.value+'&rateCents='+rate.value+'"'}/>
+  <button type="submit">Try It!</button>
+  <div role="status"><CodeBlock label="Response" code="Run the request to see a response." result/></div>
+</form>
+<style>
+  form { margin-top:24px; font-size:14px }
+  .languages, label { display:flex; align-items:center; gap:5px; margin:12px 0 }
+  label { justify-content:space-between; font-family:monospace }
+  input,button { padding:8px; border:1px solid var(--line); border-radius:6px; background:var(--paper) }
+  input { width:52%; color:inherit; font-size:16px }
+  button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--tint) }
+  button[type=submit] { background:#204ff5; color:white; padding:9px 18px; font-weight:600 }
+  form :global(.code-block) { margin:14px 0; font-size:12px; border-radius:8px }
+  form :global(pre) { white-space:pre-wrap; overflow-wrap:anywhere; padding:16px }
+</style>

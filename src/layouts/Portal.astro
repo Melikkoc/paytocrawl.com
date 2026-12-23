@@ -1,0 +1,132 @@
+---
+import Book from '@lucide/astro/icons/book-open';
+import Code from '@lucide/astro/icons/code';
+import Menu from '@lucide/astro/icons/menu';
+import Close from '@lucide/astro/icons/x';
+import Search from '@lucide/astro/icons/search';
+import Theme from '@lucide/astro/icons/sun-moon';
+import Chevron from '@lucide/astro/icons/chevron-down';
+import Select from '@lucide/astro/icons/chevrons-up-down';
+import Copy from '@lucide/astro/icons/copy';
+import Left from '@lucide/astro/icons/arrow-left';
+import Right from '@lucide/astro/icons/arrow-right';
+import Wordmark from '../components/Wordmark.astro';
+import Console from '../components/portal/Console.astro';
+import CodeBlock from '../components/resources/CodeBlock.astro';
+import { type Chapter, chapters, home, reference, mainSite, origin, anchor, markdown } from '../data/portal';
+import '../styles/portal.css';
+
+interface Props { page:Chapter }
+const {page}=Astro.props;
+const api=page.path.startsWith('/reference/');
+const pages=chapters.filter(c=>c.path.startsWith('/reference/')===api);
+const groups=[...new Set(pages.map(c=>c.group))];
+const index=pages.indexOf(page);
+const prev=pages[index-1], next=pages[index+1];
+const searchData=chapters.map(c=>({path:c.path,title:c.title,group:c.parent||c.group,body:markdown(c)}));
+const canonical=origin+page.path;
+const signIn=mainSite+'/sign-in';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{page.title} · PayToCrawl Docs</title>
+    <meta name="description" content={page.summary}/>
+    <link rel="canonical" href={canonical}/>
+    <link rel="icon" href="/favicon.svg"/>
+    <link rel="alternate" type="text/markdown" href={page.path+'.md'}/>
+  </head>
+  <body class:list={[{api}]}>
+    <a class="skip" href="#article">Skip to content</a>
+    <header class="mast">
+      <div class="top">
+        <Wordmark href={home}/>
+        <button class="mobile" data-open="menu" aria-label="Open menu"><Menu size={19}/></button>
+        <button class="mobile current" data-open="topics">{api?<Code size={16}/>:<Book size={16}/>}{api?'API Reference':'Guides'}</button>
+        <button class="search" data-open="find" aria-label="Search documentation"><Search size={16}/><span>Search</span><kbd>⌘ K</kbd></button>
+        <div class="actions"><a href={signIn}>Log In</a><button id="theme" aria-label="Toggle color theme"><Theme size={18}/></button></div>
+      </div>
+      <nav class="tabs" aria-label="Documentation">
+        <span>v1.0</span>
+        <a href={home} aria-current={!api?'page':undefined}><Book size={16}/>Guides</a>
+        <a href={reference} aria-current={api?'page':undefined}><Code size={17}/>API Reference</a>
+      </nav>
+      <button class="mobile picker" data-open="topics">{page.title}<Select size={15}/></button>
+    </header>
+    <div class="shell">
+      <aside class="rail">
+        <nav class="tree" aria-label="Chapters">
+          {groups.map(group=><div>
+            <p class="label">{group}</p>
+            {pages.filter(c=>c.group===group&&!c.parent).map(c=>{
+              const children=pages.filter(sub=>sub.parent===c.title);
+              const active=page===c||page.parent===c.title;
+              return <div>
+                <div class:list={['branch',{active}]}>
+                  <a href={c.path} aria-current={page===c?'page':undefined}>{c.title}{c.path===reference&&<b class="verb">GET</b>}</a>
+                  {children.length>0&&<button aria-label={'Toggle '+c.title} aria-controls={'sub-'+anchor(c.title)} aria-expanded={active?'true':'false'}><Chevron size={15}/></button>}
+                </div>
+                {children.length>0&&<div class="children" id={'sub-'+anchor(c.title)} hidden={!active}>
+                  {children.map(sub=><a href={sub.path} aria-current={sub===page?'page':undefined}>{sub.title}</a>)}
+                </div>}
+              </div>
+            })}
+          </div>)}
+        </nav>
+      </aside>
+      <main id="article">
+        <div class="intro">
+          <div class="label">{page.group}{page.parent&&'  /  '+page.parent}</div>
+          <h1>{page.path===reference&&<b class="verb">GET</b>}{page.title}</h1>
+          <p>{page.summary}</p>
+        </div>
+        <aside class="outline">
+          <div class="copybar">
+            <button data-copy-page><Copy size={15}/><span>Copy Page</span></button>
+            <details>
+              <summary aria-label="More page actions"><Chevron size={15}/></summary>
+              <div>
+                <button data-copy-url>Copy page URL</button>
+                <a href={page.path+'.md'}>View Markdown</a>
+              </div>
+            </details>
+          </div>
+          {!api&&<nav aria-label="On this page">{page.sections.map(({heading})=><a href={'#'+anchor(heading)}>{heading}</a>)}</nav>}
+          {api&&<Console/>}
+        </aside>
+        <article>
+          {page.sections.map(({heading,body,links,code},i)=><section id={anchor(heading)}>
+            {i===0?<h2>{heading}</h2>:<h3>{heading}</h3>}
+            <p>{body}</p>
+            {links&&<ol>{links.map(([text,href,note])=><li><a href={href}>{text}</a>{note&&'. '+note}</li>)}</ol>}
+            {code&&<CodeBlock code={code} label={heading}/>}
+          </section>)}
+          <nav class="pager" aria-label="Pagination">
+            {prev&&<a href={prev.path} rel="prev"><Left size={16}/><span><small>Previous</small>{prev.title}</span></a>}
+            {next&&<a href={next.path} rel="next"><span><small>Next</small>{next.title}</span><Right size={16}/></a>}
+          </nav>
+        </article>
+      </main>
+    </div>
+    <dialog id="menu" class="drawer" aria-label="Documentation menu">
+      <button class="close" aria-label="Close menu"><Close size={18}/></button>
+      <p>v1.0</p>
+      <a href={home} aria-current={!api?'page':undefined}><Book size={17}/>Guides</a>
+      <a href={reference} aria-current={api?'page':undefined}><Code size={17}/>API Reference</a>
+      <hr/><a href={signIn}>Log In</a><Wordmark href={home}/>
+    </dialog>
+    <dialog id="topics" class="drawer" aria-label="Chapters">
+      <button class="close" aria-label="Close chapters"><Close size={18}/></button>
+    </dialog>
+    <dialog id="find" aria-label="Search documentation">
+      <div><Search size={19}/><input aria-label="Search" placeholder="Search guides and API reference" autocomplete="off"/><button class="close">Esc</button></div>
+      <nav aria-label="Search results"></nav>
+    </dialog>
+    <script type="application/json" id="search-index" set:html={JSON.stringify(searchData).replaceAll('<','\\u003c')}></script>
+    <script>
+      import '../scripts/portal';
+    </script>
+  </body>
+</html>

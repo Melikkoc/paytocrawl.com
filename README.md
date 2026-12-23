@@ -1,6 +1,6 @@
 # PayToCrawl.com
 
-An English marketing site and working product previews for publishers, brands, commerce teams and AI developers. Astro renders the HTML at build time. The standalone Node server handles two dynamic API routes, compression, redirects and response headers. The site serves its fonts, logos, charts and visual effects locally.
+An English marketing site and working product previews for publishers, brands, commerce teams and AI developers. Astro renders the HTML at build time. The standalone Node server serves the documentation portal and handles two dynamic API routes, compression, redirects and response headers. The site serves its fonts, logos, charts and visual effects locally.
 
 ## Local development
 
@@ -20,6 +20,14 @@ npm start
 ```
 
 Open [the production preview](http://127.0.0.1:4381/). The standalone server defaults to `127.0.0.1:4321` and tries `4381` if that local port is busy. An explicit `PORT` always takes precedence. Use `npm start` for the same headers, redirect rules and compression as production.
+
+## Documentation host
+
+The marketing site keeps its platform overview at `/docs` and the existing developer examples at `/developers`. Follow **Resources → API & Integrations** to open the technical portal. Preview the [documentation host](http://docs.localhost:4321/) or use [the direct guide](http://127.0.0.1:4321/docs/getting-started) when the browser cannot resolve subdomains of localhost.
+
+For production, point `docs.paytocrawl.com` at the same Node service, provision HTTPS for that hostname and preserve the original Host header at the reverse proxy. Forward all paths to `server.mjs`, including `/`, `/robots.txt`, `/sitemap.xml` and `/llms.txt`. Cache by host and path. Serving only the static client folder bypasses the documentation router. Activate the hostname before publishing the new navigation.
+
+Edit `src/data/portal.ts` to update the chapter tree, search, Markdown and sitemap together. The API console uses the existing read-only estimate route.
 
 ## Explore the site
 
