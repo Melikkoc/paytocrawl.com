@@ -30,8 +30,8 @@ const useCases = [
     <div class="routing-map blueprint" role="img" aria-label="People go through your CDN to the main site. Selected AI agents pass through your CDN and the PayToCrawl bot CDN to reach the Agent Site." data-animate>
       <div class="origin origin-people"><UserRound size={23} /><b>People</b><span>Browsers and apps</span></div>
       <div class="origin origin-ai"><Bot size={23} /><b>AI agents</b><span>Bots and assistants</span></div>
-      <TrafficPath lane="first-people" from={50} to={81} count={5}/>
-      <TrafficPath lane="first-ai" from={50} to={19} count={5} bots/>
+      <TrafficPath lane="first-people" count={5}/>
+      <TrafficPath lane="first-ai" count={5} bots/>
       <div class="network-node">
         <Cloud size={35} stroke-width={1.6} />
         <b>Your CDN</b>
@@ -42,13 +42,13 @@ const useCases = [
           </div>
         </div>
       </div>
-      <TrafficPath lane="second-people" from={81} to={50} count={10}/>
-      <TrafficPath lane="second-ai" from={19} to={50} count={4} bots/>
+      <TrafficPath lane="second-people" count={10}/>
+      <TrafficPath lane="second-ai" count={4} bots/>
       <div class="routing-logo">
         <img src="/favicon.svg" loading="lazy" alt="" width="34" height="34"/>
         <b>PayToCrawl</b><span>Bot CDN</span>
       </div>
-      <TrafficPath lane="third-ai" from={50} to={50} count={4} bots/>
+      <TrafficPath lane="third-ai" count={4} bots/>
       <div class="final-window human-window">
         <div class="browser-bar"><i></i><i></i><i></i><span>forma.example</span></div>
         <div class="store-preview">

@@ -55,7 +55,7 @@ test('motion settings keep the page readable and every example interactive', asy
   await expect(page.locator('.playback')).toHaveAccessibleName('Play animation');
 });
 
-test('desktop scroll drives the horizontal gallery without stealing range keys', async ({page}) => {
+test('desktop scroll drives the horizontal gallery without stealing comparison tab keys', async ({page}) => {
   await page.goto('/');
   const gallery = page.locator('.gallery');
   if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
@@ -65,13 +65,15 @@ test('desktop scroll drives the horizontal gallery without stealing range keys',
     await page.evaluate(() => window.scrollBy({top:670,behavior:'instant'}));
     await expect(page.locator('.route-card')).not.toBeInViewport();
     await expect(page.locator('.session-card')).toBeInViewport({ratio:.8});
-    await page.locator('[data-next]').click();
+    const rail = gallery.locator('.gallery-window');
+    await rail.press('ArrowRight');
     await expect(page.locator('.compare-card')).toBeInViewport({ratio:.9});
-    const range = page.locator('[data-compare] input');
-    await range.press('ArrowLeft');
-    await expect(range).toHaveValue('52');
-    await page.locator('[data-next]').click();
-    await expect(page.locator('[data-next]')).toHaveAttribute('aria-disabled','true');
+    const compare = page.locator('[data-compare]');
+    await compare.getByRole('tab',{name:'Website'}).press('ArrowRight');
+    await expect(compare.getByRole('tab',{name:'Agent Site'})).toHaveAttribute('aria-selected','true');
+    await expect(page.locator('.compare-card')).toBeInViewport({ratio:.9});
+    await rail.press('End');
+    await expect(gallery.locator('.gallery-progress')).toHaveAttribute('style', /--progress: 1;/);
     await expect(page.locator('.cms-card')).toBeInViewport({ratio:.9});
   }
 });
@@ -93,14 +95,14 @@ test('analytics galleries stay aligned, follow page scroll and retain the curren
       const inset=await gallery.locator('h2').evaluate(el=>el.getBoundingClientRect().left);
       expect(inset).toBeGreaterThan(32);
       await expect.poll(async()=>Math.abs(await left()-inset)).toBeLessThan(2);
-      await expect(gallery.locator('.gallery-controls')).toBeInViewport({ratio:1});
+      await expect(gallery.locator('.gallery-progress')).toBeInViewport({ratio:1});
       const step=await cards.evaluateAll(els=>els[1].getBoundingClientRect().left-els[0].getBoundingClientRect().left);
       await page.evaluate(top=>scrollBy({top,behavior:'instant'}),step);
       await expect.poll(async()=>Math.abs(await left()+step-inset)).toBeLessThan(2);
       await expect(gallery.locator('h2')).toBeInViewport({ratio:1});
       await page.evaluate(top=>scrollBy({top:-top,behavior:'instant'}),step);
       await expect.poll(async()=>Math.abs(await left()-inset)).toBeLessThan(2);
-      await gallery.locator('[data-next]').click();
+      await gallery.locator('.gallery-window').press('ArrowRight');
       await expect.poll(async()=>Math.abs(await left()+step-inset)).toBeLessThan(2);
     }
     await page.setViewportSize({width:390,height:844});
@@ -108,25 +110,26 @@ test('analytics galleries stay aligned, follow page scroll and retain the curren
     const rail=gallery.locator('.gallery-window');
     if(pinned) await expect.poll(()=>cards.nth(1).evaluate(el=>Math.round(el.getBoundingClientRect().left))).toBe(18);
     await rail.press('End');
-    await expect(gallery.locator('[data-next]')).toHaveAttribute('aria-disabled','true');
+    await expect(gallery.locator('.gallery-progress')).toHaveAttribute('style', /--progress: 1;/);
     await rail.press('Home');
     await expect.poll(left).toBe(18);
     expect(await cards.nth(1).evaluate(el=>el.getBoundingClientRect().left)).toBeGreaterThanOrEqual(389);
   }
 });
 
-test('small screens keep native swipe and next-button navigation', async ({page}) => {
+test('small screens keep native scrolling and keyboard navigation', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await expect(page.locator('.gallery')).not.toHaveClass(/pinned/);
-  const next = page.locator('[data-next]');
-  await next.evaluate(node => node.scrollIntoView({block:'center',behavior:'instant'}));
+  await expect(page.locator('[data-next],[data-prev]')).toHaveCount(0);
+  const rail = page.locator('.gallery-window');
+  await rail.evaluate(node => node.scrollIntoView({block:'center',behavior:'instant'}));
   for (const cls of ['actions','session','compare','cms','protocols']) {
-    await next.click();
+    await rail.press('ArrowRight');
     await expect(page.locator('.' + cls + '-card')).toBeInViewport({ ratio: .7 });
     await expect.poll(() => page.locator('.' + cls + '-card').evaluate(card => card.getBoundingClientRect().x)).toBeLessThan(32);
   }
-  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('.gallery-progress')).toHaveAttribute('style', /--progress: 1;/);
 });
 
 test('the 3D feature falls back to a visible brand mark if graphics are unavailable', async ({page}) => {

@@ -3,7 +3,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 async function open(page: Page) {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator('[data-prev]')).toHaveAttribute('aria-disabled','true');
+  await expect(page.locator('.gallery-progress')).toHaveAttribute('style', /--progress/);
 }
 
 async function center(item: Locator) {
@@ -33,9 +33,10 @@ test('mouse and keyboard can open the desktop menus and Escape restores focus', 
   await expect(page.locator('[data-header]')).toHaveClass(/floating/);
 });
 
-test('phone menu collapses on outside tap and supports nested navigation', async ({page}) => {
+test('phone menu keeps actions visible and restores page position after closing', async ({page}) => {
   await page.setViewportSize({width:375, height:812});
   await open(page);
+  await page.evaluate(()=>scrollTo({top:420,behavior:'instant'}));
   const trigger = page.getByLabel('Toggle navigation');
   await trigger.click();
   const nav = page.locator('#primary');
@@ -45,13 +46,31 @@ test('phone menu collapses on outside tap and supports nested navigation', async
   await page.keyboard.press('Escape');
   await expect(nav.getByText('Bot Paywall',{exact:true})).toBeHidden();
   await expect(nav).toBeVisible();
-  await page.mouse.click(10,700);
+  await expect(page.locator('main')).toHaveAttribute('inert','');
+  await page.setViewportSize({width:568,height:320});
+  await nav.getByText('Products', {exact:true}).click();
+  await nav.evaluate(el=>{el.scrollTop=el.scrollHeight});
+  await expect(nav.getByText('About', {exact:true})).toBeInViewport({ratio:1});
+  await nav.getByText('About', {exact:true}).click();
+  await expect(nav.getByText('Press', {exact:true})).toBeInViewport({ratio:1});
+  await expect(trigger).toBeInViewport({ratio:1});
+  for(const name of ['Sign in','Book a demo']) {
+    await expect(page.locator('.mobile-actions').getByRole('link',{name})).toBeInViewport({ratio:1});
+  }
+  const position=await page.evaluate(()=>scrollY);
+  await trigger.click();
   await expect(nav).toBeHidden();
+  await expect(page.locator('main')).not.toHaveAttribute('inert','');
+  expect(await page.evaluate(()=>scrollY)).toBe(position);
+  await trigger.click();
+  await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(nav).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
-test('action switches, agent timeline, comparison slider and CMS state work together', async ({page}) => {
+test('action switches, agent timeline, comparison tabs and CMS state work together', async ({page}) => {
   await open(page);
-  const next = page.locator('[data-next]');
   const gallery = page.locator('.gallery-window');
   await center(gallery);
   await gallery.focus();
@@ -61,22 +80,25 @@ test('action switches, agent timeline, comparison slider and CMS state work toge
   await reserve.click();
   await expect(reserve).toHaveAttribute('aria-checked','true');
   await expect(page.locator('[data-action-count]')).toHaveText('3 enabled');
-  await next.click();
+  await gallery.press('ArrowRight');
   await page.getByRole('button',{name:'Inventory lookup'}).click();
   await expect(page.locator('[data-route]')).toHaveText('/stock');
   await expect(page.locator('[data-code]')).toHaveText('404 Not Found');
   await page.getByRole('button',{name:'Stock confirmation'}).click();
   await expect(page.locator('[data-code]')).toHaveText('200 OK');
-  await next.click();
-  const compare = page.locator('[data-compare] input');
+  await gallery.press('ArrowRight');
+  const compare = page.locator('[data-compare]');
   await expect(compare).toBeInViewport();
-  await compare.focus();
-  await page.keyboard.press('End');
-  await expect(compare).toHaveAttribute('aria-valuetext','100% human website, 0% agent view');
-  await page.keyboard.press('Home');
-  await expect(compare).toHaveAttribute('aria-valuetext','0% human website, 100% agent view');
+  const website = compare.getByRole('tab',{name:'Website'});
+  const agent = compare.getByRole('tab',{name:'Agent Site'});
+  await website.press('End');
+  await expect(agent).toBeFocused();
+  await expect(compare.getByRole('tabpanel',{name:'Agent Site'})).toBeVisible();
+  await agent.press('Home');
+  await expect(website).toBeFocused();
+  await expect(compare.getByRole('tabpanel',{name:'Website'})).toBeVisible();
   const update = page.locator('[data-cms-next]');
-  await next.click();
+  await gallery.press('ArrowRight');
   await expect(update).toBeInViewport();
   await expect(page.locator('.editor-idea')).toBeVisible();
   await update.click();

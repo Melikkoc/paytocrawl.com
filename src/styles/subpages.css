@@ -13,7 +13,7 @@
 .plain-head { display: flex; align-items: center; justify-content: space-between; min-height: 92px }
 .plain-head a:last-child { color: var(--body) }
 .site-header a[aria-current=page]:not(.button), .site-header .nav-group:has(a[aria-current=page]) summary { color: var(--blue) }
-.site-header.inverse .nav-group:has(a[aria-current=page]) summary { color: #adc8ff }
+.site-header.inverse:not(:has(.mobile-toggle[open])) .nav-group:has(a[aria-current=page]) summary { color: #adc8ff }
 .site-footer a[aria-current=page] { color: #fff }
 @keyframes rise { from {opacity:0; transform:translateY(17px)} to {opacity:1; transform:none} }
 :where(.subpage) h1 {

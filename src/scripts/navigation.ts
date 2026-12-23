@@ -3,6 +3,7 @@ export function setupNavigation() {
   const mobile = header.querySelector<HTMLDetailsElement>('.mobile-toggle')!;
   const navigation = header.querySelector('nav')!;
   const groups = Array.from(navigation.querySelectorAll<HTMLDetailsElement>('details'));
+  const background = document.querySelectorAll<HTMLElement>('body > :is(.skip, main, footer)');
   const desktop = matchMedia('(min-width: 1024px)');
   const darkPanels = document.querySelectorAll<HTMLElement>('[data-dark]');
   let delay: number | undefined;
@@ -40,6 +41,15 @@ export function setupNavigation() {
       if (event.detail && hoverOpened === group) event.preventDefault();
       closeGroups(group);
     });
+    group.addEventListener('toggle', () => {
+      if (!mobile.open || !group.open) return;
+      // Switching from a long group can move the new heading above the scroll area.
+      const bounds = navigation.getBoundingClientRect();
+      const title = trigger.getBoundingClientRect();
+      if (title.top < bounds.top || title.bottom + 64 > bounds.bottom) {
+        navigation.scrollTop += title.top - bounds.top;
+      }
+    });
     trigger.addEventListener('keydown', event => {
       if (event.key !== 'ArrowDown') return;
       event.preventDefault();
@@ -49,7 +59,7 @@ export function setupNavigation() {
     });
   }
 
-  navigation.addEventListener('click', event => {
+  header.addEventListener('click', event => {
     if (event.target instanceof Element && event.target.closest('a')) closeAll();
   });
   document.addEventListener('pointerdown', event => {
@@ -73,7 +83,12 @@ export function setupNavigation() {
     }
   });
   mobile.addEventListener('toggle', () => {
-    if (!mobile.open) closeGroups();
+    const expanded = mobile.open && !desktop.matches;
+    background.forEach(element => { element.inert = expanded; });
+    if (expanded) {
+      navigation.scrollTop = 0;
+      mobile.querySelector('summary')?.focus({ preventScroll: true });
+    } else closeGroups();
   });
   desktop.addEventListener('change', closeAll);
 

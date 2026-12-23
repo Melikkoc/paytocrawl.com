@@ -18,7 +18,20 @@ const server = createServer({ headersTimeout: 15_000, requestTimeout: 30_000 }, 
 
 const port = Number(process.env.PORT ?? 4321);
 const host = process.env.HOST ?? '127.0.0.1';
-server.listen(port, host, () => console.log('PayToCrawl running at http://' + host + ':' + port + '/'));
+let listenPort = port;
+server.on('error', (error) => {
+  if (error.code !== 'EADDRINUSE') throw error;
+  if (host === '127.0.0.1' && process.env.PORT === undefined && listenPort === 4321) {
+    listenPort = 4381;
+    console.log(`Port ${port} is already in use. Trying local preview on ${listenPort}.`);
+    server.listen(listenPort, host);
+    return;
+  }
+  console.error(`Port ${listenPort} is already in use on ${host}. Set PORT to a free port or stop the other server.`);
+  process.exitCode = 1;
+});
+server.once('listening', () => console.log(`PayToCrawl running at http://${host}:${server.address().port}/`));
+server.listen(listenPort, host);
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => server.close());
 }

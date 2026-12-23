@@ -79,7 +79,7 @@ const teams = [
           <div class="leaderboard">
             {teams.map(([pos,num,name,,time])=><div><span>{pos}</span><em>{num}</em><span>{name}</span><span>{time}</span></div>)}
           </div>
-          <div class="command">[Cite results](/races/east-bay)<i class="loop"></i></div>
+          <div class="command">[Cite results]<wbr/><span>(/races/east-bay)<i class="loop"></i></span></div>
         </>}
       </div>
     </div>
@@ -107,38 +107,58 @@ const teams = [
 </script>
 <style>
   .twins { overflow:clip; padding-top:6px; container-type: inline-size }
-  .stream { display:grid; grid-template-columns:1fr 1fr; position:relative; margin:0 auto -2%; width: min(52%,770px); height:clamp(124px,15cqw,238px) }
-  .lane { position:relative; mask-image:linear-gradient(180deg,transparent 0,black 10%,black 87%,transparent) }
-  .lane i { display:grid; place-items:center; background:white; width:clamp(20px,2.1cqw,32px); aspect-ratio:1; border-radius:50%; color:var(--ink); box-shadow:0 6px 6px -2px #3149703d, inset 0 0 0 1px #98a8c94d; position:absolute; animation:flowDown 4.7s cubic-bezier(.36,.1,.63,.94) infinite; top:-17%; left:80% }
-  .bots { transform:scaleX(-1) }
-  .bots i { color:white; background:var(--blue); animation-duration:4.54s }
-  .lane i:nth-child(2) { animation-delay:-.57s; margin-left:3% }
-  .lane i:nth-child(3) { animation-delay:-1.18s; margin-top:-1% }
-  .lane i:nth-child(4) { animation-delay:-1.76s; margin-left:-4% }
-  .lane i:nth-child(5) { animation-delay:-2.27s; margin-left:3% }
-  .lane i:nth-child(6) { animation-delay:-2.74s; margin-left:-2% }
-  .lane i:nth-child(7) { animation-delay:-3.24s; margin-top:1% }
-  .lane i:nth-child(8) { animation-delay:-3.83s; margin-left:2% }
+  .stream, .windows { font-size:min(1.04cqw,16px); --stagger:5.7em }
+  .stream {
+    display:grid; grid-template-rows:100%; position:relative; margin:0 auto -2%; width:min(73%,1100px);
+    box-sizing:content-box; height:clamp(224px,23cqw,345px);
+    mask-image:linear-gradient(transparent,black 7%,black 94%,transparent);
+  }
+  .lane { grid-area:1/1; position:relative; --phase:0s; --drop:0em }
+  .twins:not(.shop) .stream { padding-bottom:var(--stagger); margin-bottom:calc(-2% - var(--stagger)) }
+  .twins:not(.shop) .lane:not(.bots) { --drop:var(--stagger) }
+  .bots { transform:scaleX(-1); --phase:-.35s }
+  .lane i {
+    display:grid; place-items:center; background:white; width:clamp(20px,2.1cqw,32px); aspect-ratio:1;
+    border-radius:50%; color:var(--ink); box-shadow:0 6px 6px -2px #3149703d, inset 0 0 0 1px #98a8c94d;
+    position:absolute; top:-6%; left:50%; translate:-50% -50%;
+    animation:flowDown 5.6s linear infinite; animation-delay:calc(var(--phase) - var(--step,0s));
+  }
+  .bots i { color:white; background:var(--blue) }
+  .lane i:nth-child(2) { --step:.7s; margin-left:1% }
+  .lane i:nth-child(3) { --step:1.4s; margin-left:-1% }
+  .lane i:nth-child(4) { --step:2.1s; margin-left:.5% }
+  .lane i:nth-child(5) { --step:2.8s; margin-left:-.6% }
+  .lane i:nth-child(6) { --step:3.5s; margin-left:1.2% }
+  .lane i:nth-child(7) { --step:4.2s; margin-left:-1.2% }
+  .lane i:nth-child(8) { --step:4.9s }
+  /* Both types arrive in one alternating stream before the routes diverge. */
   @keyframes flowDown {
-    0% { top:-16%; left:80%; transform:scale(.62) rotate(21deg) }
-    30% { top:35%; left:63%; transform:scale(.78) rotate(-23deg) }
-    68% { top:63%; left:24%; transform:rotate(8deg) }
-    100% { top:103%; left:7%; transform:rotate(-30deg) }
+    0% { top:-6%; left:50%; transform:scale(.7) rotate(18deg) }
+    19% { top:18%; left:49%; transform:scale(.78) rotate(-12deg) }
+    33% { top:35%; left:50.4%; transform:scale(.84) rotate(9deg) }
+    44% { top:48%; left:48%; transform:scale(.9) rotate(-14deg) }
+    52% { top:56%; left:44% }
+    68% { top:calc(69% + var(--drop) * .22); left:33%; transform:rotate(8deg) }
+    83% { top:calc(81% + var(--drop) * .52); left:23%; transform:rotate(-12deg) }
+    92% { top:calc(91% + var(--drop) * .76); left:19% }
+    100% { top:calc(107% + var(--drop)); left:17%; transform:rotate(7deg) }
   }
   .windows {
-    display:flex; align-items:flex-start; position:relative; width:min(73%,1100px); margin:auto; font-size:min(1.04cqw,16px);
+    display:flex; align-items:stretch; position:relative; width:min(73%,1100px); margin:auto;
     isolation:isolate; letter-spacing:-.018em;
   }
-  .windows::before { content:''; position:absolute; inset:-6% -14%; z-index:-1; background:radial-gradient(ellipse at 68% 50%, #526dac44, transparent 68%); pointer-events:none }
+  .windows::before { content:''; position:absolute; inset:-6% -24%; z-index:-1; background:radial-gradient(ellipse 50% 50%, #526dac44, transparent); pointer-events:none }
   .twin { width:61%; border-radius:1em 1em 0 0; overflow:hidden; background:white; box-shadow:0 1.2em 3.9em #27355622,0 0 0 1px #dce5f255; min-height:32em; isolation:isolate }
-  .human { margin-top:5.7em }
-  .machine { width:44%; margin-left:-5%; color:white; background:#101623; font-family:var(--mono); min-height:40em; margin-bottom:-3.4em }
+  .human { margin-top:var(--stagger) }
+  .machine { width:44%; margin-left:-5%; color:white; background:#101623; font-family:var(--mono); display:flex; flex-direction:column }
   .shop .twin { width:49.5%; margin:0; min-height:28.2em }
   .shop .windows { gap:1%; padding-bottom:1.55em }
   .shop .twin { border-radius:1em; box-shadow:var(--shadow),0 0 0 1px #dbe5f366 }
   .shop .machine { box-shadow:0 1.8em 3em -1em #23345657 }
-  .twins.entered .twin { animation:windowUp 1.04s var(--ease) both }
-  .twins.entered .machine { animation-delay:.16s }
+  @media(prefers-reduced-motion:no-preference) {
+    .twins.entered .twin { animation:windowUp 1.04s var(--ease) both }
+    .twins.entered .machine { animation-delay:.16s }
+  }
   @keyframes windowUp { from { opacity:.15; transform:translateY(12%) rotateX(10deg) } }
   .chrome { display:flex; align-items:center; gap:.3em; background:#ccd7e8; padding:.4em .8em; font-family:'Plus Jakarta Sans',sans-serif }
   .chrome i { width:.54em; height:.54em; border-radius:50%; background:#f6faff }
@@ -170,51 +190,79 @@ const teams = [
   .item label { display:block; font-size:.83em; margin:1em 0 0; font-weight:550 }
   .item select { --select-inset:.72em; --select-size:1.15em; width:100%; border:1px solid #c6d3e6; border-radius:.53em; background-color:#f8faff; padding:.66em var(--select-end) .66em .8em; margin-top:.45em }
   .item strong { display:block; font-size:1.35em; margin-top:.8em }
-  .machine-data { display:grid; gap:1.45em; padding:2.4em; font-size:.91em; line-height:1.6; color:#cfdaee }
+  .machine-data { display:grid; flex:1; align-content:space-between; gap:1.45em; padding:2.4em; font-size:.91em; line-height:1.6; color:#cfdaee }
   .shop .machine-data { gap:.96em; padding:1.6em 2em }
   .machine-data b { color:#fff; font-weight:550 }
   .machine-data em { color:#a0bcff; font-style:normal }
   .response { display:flex; align-items:center; gap:.6em; font-size:.87em; margin-bottom:.86em }
   .response span { margin-left:auto; background:#1b3d3f; color:#8febcd; border-radius:.35em; padding:.32em .74em }
-  .leaderboard { display:grid; gap:.65em }
+  .leaderboard { display:grid; gap:1.1em }
   .leaderboard div { display:grid; grid-template-columns:1fr 1fr 4fr 2fr }
   .command { color:#9dbfff }
+  .command span { white-space:nowrap }
   .command i { display:inline-block; width:.6em; height:1em; vertical-align:middle; background:#86a9ff; margin-left:.5em; animation:blinkCursor 1.05s steps(2) infinite }
   @keyframes blinkCursor { 50% {opacity:0} }
   .under { display:flex; align-items:center; justify-content:center; gap:6px; margin:9px auto 28px; font-size:13px; font-weight:540; color:var(--body) }
   @media(max-width:1050px) {
-    .windows { width:90%; font-size:1.3cqw }
+    .stream, .windows { width:90%; font-size:1.3cqw }
     .stream { margin-bottom:-1% }
   }
   @media(min-width:731px) {
     .shop .windows {
       width:min(1100px, max(73%,900px), 100% - 2 * var(--gutter));
-      font-size:clamp(12.5px,1.04cqw,16px); align-items:stretch;
+      font-size:clamp(12.5px,1.04cqw,16px);
     }
     .shop .item label { font-size:max(.83em,12px) }
     .shop .item select { min-height:36px }
   }
   @media(max-width:730px) {
-    .windows { width:calc(100% - var(--gutter)*2); font-size:1.47cqw }
-    .shop .windows { display:grid; grid-template-columns:1fr; gap:12px; font-size:clamp(12.5px,3cqw,15px); width:min(100% - var(--gutter)*2,460px) }
-    .shop .twin { width:100%; min-height:0 }
-    .shop .item { padding:1em 1.5em 1.6em }
-    .shop .item select { min-height:36px; font-size:1.13em }
-    .shop .machine-data { gap:.76em; font-size:.95em; padding:1.7em }
-    .shop .response { margin:0 }
+    .stream, .windows {
+      width:95%; font-size:clamp(8px,1.7cqw,10.6px); --stagger:8.4cqw;
+    }
+    .stream { height:clamp(158px,38cqw,224px) }
+    .lane i { width:clamp(13px,3.2cqw,20px) }
+    .twin { min-height:0 }
+    .chrome { padding:.48em .8em }
+    .chrome span { width:66%; font-size:.8em }
+    .mast { gap:1.2em; padding:.9em 1.4em }
+    .edition .mast { padding-right:12% }
+    .times { padding:1.55em 12% 1.4em 5%; line-height:1.28 }
+    .times > div { gap:1.3em; margin-block:1.5em 1.1em }
+    .times table { font-size:.92em }
+    .times :is(th,td) { padding:.75em .42em }
+    .times td i { margin-right:.45em }
+    .machine-data { padding:1.55em; gap:1.25em; font-size:.96em }
+    .response { margin:0 }
+    .leaderboard div { grid-template-columns:1fr 1fr 3.8fr auto }
+    .shop .windows { gap:2%; font-size:clamp(11px,2.55cqw,13px); width:calc(100% - 2*var(--gutter)) }
+    .shop .twin { width:49%; min-width:0; min-height:0 }
+    .shop .item { grid-template-columns:1fr; gap:.3em; padding:1em 1.2em 1.5em }
+    .shop .item img { max-height:clamp(92px,27cqw,122px); object-fit:contain }
+    .shop .item label { font-size:1em }
+    .shop .item select { min-height:44px; font-size:1.12em }
+    .shop .machine-data { gap:1em; font-size:.96em; padding:1.25em; overflow-wrap:anywhere }
+    .shop .mast span { display:none }
     .under { width:86%; font-size:12px; text-align:center }
-    .stream { width:70%; height:104px }
-    .machine-data { padding:1.7em }
   }
-  @media(max-width:540px) {
-    .twins:not(.shop) .windows { display:block; font-size:2.52cqw }
-    .twins:not(.shop) .twin { width:92%; margin:0; min-height:0 }
-    .twins:not(.shop) .machine { position:relative; margin-left:16%; width:84%; margin-top:-2.7em }
-    .times { padding:1.8em 1.7em 3.5em }
-    .mast { padding:1.2em 1.5em }
-    .machine-data { gap:1em; padding:1.7em 2em; font-size:1.05em }
-    .response { margin-bottom:0 }
-    .shop .item img { max-height:172px }
+  @media(max-width:460px) {
+    .times :is(th,td):nth-child(3), .times > div span:nth-child(2), .edition .mast span:nth-child(4) { display:none }
+    .times :is(th,td):last-child { text-align:right }
+    .machine-data { padding:1.25em; gap:.9em }
+    .shop .windows { width:95% }
+    .shop .item, .shop .machine-data { padding:1em }
+    .shop .item b { font-size:1.45em }
+    .shop .chrome span { font-size:.74em; width:auto; padding:0 .5em }
+    .shop .response { flex-wrap:wrap }
+    .shop .response span { margin-left:0 }
+  }
+  @media(max-width:370px) {
+    .times { padding:1.5em 12% 1.4em 4% }
+    .times strong { font-size:1.36em }
+    .times > div { gap:.8em }
+    .mast { gap:1em }
+    .mast b { font-size:1.3em }
+    .machine-data { font-size:.9em; padding:1.1em }
+    .shop .item select { --select-inset:.45em; padding-left:.5em }
   }
   @media(prefers-reduced-motion:reduce),(scripting:none) { .stream { height:60px } .stream i { display:none } }
 </style>

@@ -83,7 +83,7 @@ const totals = [40,65,58,87,68,82];
     margin-top: clamp(14px,2.4vw,48px); mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 77%,transparent);
   }
   .glass-stage { position:relative; width:min(100%,1780px); aspect-ratio: 2.45; margin:auto; container-type:inline-size }
-  .glass-stage::before { content:''; position:absolute; inset:24% -12% 0; background:radial-gradient(ellipse at 42% 60%,#d1ddf5a1 0,transparent 69%) }
+  .glass-stage::before { content:''; position:absolute; inset:24% -12% 0; background:radial-gradient(ellipse 42% 40% at 42% 60%,#d1ddf5a1 0,transparent) }
   .sheet {
     position:absolute; transform-style:preserve-3d; width:19.2%; aspect-ratio: .95;
     font-size: 1.05cqw; transform:translateY(calc(var(--offset)*var(--fall,0%))) rotateZ(-8deg) skewY(-6deg) scaleX(.82) rotateY(var(--tilt));

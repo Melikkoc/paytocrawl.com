@@ -4,25 +4,39 @@ import Bot from '@lucide/astro/icons/bot';
 
 interface Props {
   lane: string;
-  from: number;
-  to: number;
-  count: number;
+  count: 4 | 5 | 10;
   bots?: boolean;
 }
-const { lane, from, to, count, bots = false } = Astro.props;
+const { lane, count, bots = false } = Astro.props;
 const Icon = bots ? Bot : UserRound;
 ---
-<div class:list={['traffic-stream', lane, { bots }]} aria-hidden="true"
-  style={`--from:${from};--to:${to};--count:${count}`}>
-  {Array.from({ length: count }, (_, i) =>
-    <i class="loop" style={`--i:${i}`}><Icon size="68%" stroke-width={2.2}/></i>
+<div class:list={['traffic-stream', lane, { bots }]} aria-hidden="true" data-count={count}>
+  {Array.from({ length: count }, () =>
+    <i class="loop"><Icon size="68%" stroke-width={2.2}/></i>
   )}
 </div>
 <style>
   .traffic-stream {
     align-self: stretch; position: relative; overflow: clip; pointer-events: none;
-    container-type: size; --size: clamp(20px, 2.1vw, 32px); --interval: .61s;
+    --from: 50; --to: 50; container-type: size; --size: clamp(20px, 2.1vw, 32px); --interval: .61s;
   }
+  .first-people { --to: 81 }
+  .first-ai { --to: 19 }
+  .second-people { --from: 81 }
+  .second-ai { --from: 19 }
+  [data-count="4"] { --count: 4 }
+  [data-count="5"] { --count: 5 }
+  [data-count="10"] { --count: 10 }
+  i:nth-child(1) { --i: 0 }
+  i:nth-child(2) { --i: 1 }
+  i:nth-child(3) { --i: 2 }
+  i:nth-child(4) { --i: 3 }
+  i:nth-child(5) { --i: 4 }
+  i:nth-child(6) { --i: 5 }
+  i:nth-child(7) { --i: 6 }
+  i:nth-child(8) { --i: 7 }
+  i:nth-child(9) { --i: 8 }
+  i:nth-child(10) { --i: 9 }
   .bots { --interval: .57s }
   .traffic-stream i {
     --spread: 0px; --tilt: 13deg; --duration: calc(var(--count) * var(--interval));

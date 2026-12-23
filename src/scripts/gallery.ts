@@ -32,7 +32,10 @@ export function setupGallery(section: HTMLElement) {
   }
 
   function measure() {
-    const room = window.innerHeight - stage.offsetHeight;
+    // The pinned progress bar replaces a native scrollbar of platform-dependent height.
+    const heading = rail.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    const pinnedHeight = heading + track.offsetHeight + parseFloat(getComputedStyle(progress).paddingTop) + 2;
+    const room = window.innerHeight - (desktop.matches ? pinnedHeight : stage.offsetHeight);
     const newOffset = Math.round(Math.max(93, (room + 72) / 2));
     const newDistance = Math.max(0, track.scrollWidth - rail.clientWidth);
     const canPin = desktop.matches && motionAllowed() && room >= 100 && newDistance > 0;
@@ -183,8 +186,9 @@ export function setupGallery(section: HTMLElement) {
   rail.addEventListener('scroll', requestSync, { passive: true });
   window.addEventListener('wheel', releaseTarget, { passive: true });
   rail.addEventListener('pointerdown', releaseTarget, { passive: true });
-  document.addEventListener('scrollend', releaseTarget);
-  rail.addEventListener('scrollend', releaseTarget);
+  // Finishing a page scroll must not cancel an in-flight keyboard move on the rail.
+  document.addEventListener('scrollend', () => { if (pinned) releaseTarget(); });
+  rail.addEventListener('scrollend', () => { if (!pinned) releaseTarget(); });
   desktop.addEventListener('change', measure);
   window.addEventListener('resize', measure, { passive: true });
   document.addEventListener('motionchange', measure);

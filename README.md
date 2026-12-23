@@ -10,16 +10,16 @@ Use Node.js 24 and npm. The version is recorded in `.nvmrc`. This workspace alre
 npm run dev
 ```
 
-Open [the local homepage](http://127.0.0.1:4321/). To run a production build alongside the development server, use another port.
+Open [the local homepage](http://127.0.0.1:4321/). To run a production build alongside the development server, use the following commands.
 
 ```sh
 npm run check
 npm run build
 npm run verify
-PORT=4381 npm start
+npm start
 ```
 
-Open [the production preview](http://127.0.0.1:4381/). The standalone server uses `HOST=127.0.0.1` and `PORT=4321` by default. Use `npm start` for the same headers, redirect rules and compression as production.
+Open [the production preview](http://127.0.0.1:4381/). The standalone server defaults to `127.0.0.1:4321` and tries `4381` if that local port is busy. An explicit `PORT` always takes precedence. Use `npm start` for the same headers, redirect rules and compression as production.
 
 ## Explore the site
 
@@ -37,7 +37,7 @@ Open [the production preview](http://127.0.0.1:4381/). The standalone server use
 | [Guest workspace](http://127.0.0.1:4321/sign-in) | Switch between five sample dashboards without creating an account. Reload to reset the examples. |
 | [Book a demo](http://127.0.0.1:4321/book-a-demo), [contact](http://127.0.0.1:4321/contact-us) and [feedback](http://127.0.0.1:4321/feedback) | Submit fictional information to the server's private inbox. See the [preview privacy notice](http://127.0.0.1:4321/privacy-policy). |
 
-The pause button and the operating system's reduced-motion preference control autoplay. The homepage and product galleries follow page scrolling on desktops when the full gallery fits below the header. Each supports swipe, arrow buttons and keyboard navigation, including with reduced motion. The WebGL scene has a still fallback.
+The pause button and the operating system's reduced-motion preference control autoplay. The homepage and product galleries follow page scrolling on desktops when the full gallery fits below the header. Each supports swipe and keyboard navigation, including with reduced motion. Switch between Website and Agent Site using the comparison tabs. The WebGL scene has a still fallback.
 
 The sample product, analytics, shopper sessions, offers, research figures and publisher profiles are illustrative. No live CMS, payment provider, LLM, identity service, crawler enforcement or external email service is connected. A request to book a demo saves an inquiry. It does not reserve a calendar slot. The [agreement outlines](http://127.0.0.1:4321/legal) are drafts for review.
 

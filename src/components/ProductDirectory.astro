@@ -30,7 +30,7 @@ const { compact = false } = Astro.props;
     </svg>
   )}
   {products.map(group => (
-    <div class="directory-card">
+    <div class="directory-card" data-section={group.section}>
       {compact ? <p class="directory-kicker">{group.title}</p> : (
         <a href={'#'+group.section} class="directory-heading" aria-label={'Jump to '+group.title+' overview'}>
           <Artwork shape={group.artwork} />

@@ -1,6 +1,31 @@
 import { test,expect } from '@playwright/test';
 import { issues,format } from '../src/data/research';
 
+test('publisher windows meet the next section without a gap or clipped terminal text',async({page})=>{
+  await page.goto('/products/agent-site');
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [320,390,493,540,541,768,1024,1467,1920]){
+    await page.setViewportSize({width,height:900});
+    const layout=await page.locator('.twins').evaluate(root=>{
+      const rect=(selector:string)=>root.querySelector(selector)!.getBoundingClientRect();
+      const terminal=rect('.machine');
+      const command=rect('.command');
+      return {
+        gap:Math.abs(root.getBoundingClientRect().bottom-terminal.bottom),
+        bottom:terminal.bottom-command.bottom,
+        right:terminal.right-command.right,
+        offset:Math.abs(terminal.bottom-rect('.human').bottom),
+        sideBySide:terminal.left>=rect('.times table').right-1 && terminal.top<rect('.human').top
+      };
+    });
+    expect(layout.gap).toBeLessThan(1);
+    expect(layout.bottom).toBeGreaterThan(0);
+    expect(layout.right).toBeGreaterThan(0);
+    expect(layout.offset).toBeLessThan(1);
+    expect(layout.sideBySide).toBe(true);
+  }
+});
+
 test('the configurator updates both the storefront and the machine-readable view',async({page})=>{
   await page.goto('/products/agent-cms');
   await expect(page.locator('[data-price]')).toHaveText('$249');
@@ -10,6 +35,16 @@ test('the configurator updates both the storefront and the machine-readable view
   await expect(page.locator('[data-usd]')).toHaveText('294.00 USD');
   await expect(page.locator('.twins [data-selected]')).toHaveText('Cobalt');
   await expect(page.locator('.twins [data-pack]')).toHaveText('Travel case');
+  for(const width of [320,390,493,730,731]){
+    await page.setViewportSize({width,height:844});
+    const fits=await page.locator('.twins').evaluate(root=>{
+      const store=root.querySelector('.human')!.getBoundingClientRect();
+      const agent=root.querySelector('.machine')!.getBoundingClientRect();
+      return store.right<=agent.left && Math.abs(store.top-agent.top)<1 &&
+        [...root.querySelectorAll('select,.code-choice')].every(el=>el.clientWidth>=el.scrollWidth-1);
+    });
+    expect(fits).toBe(true);
+  }
 });
 
 test('the CMS keeps drafts separate, previews plain text and runs a sample benchmark',async({page})=>{
@@ -52,9 +87,9 @@ test('analytics scopes and the carousel change the visible data',async({page})=>
   await expect(panel.locator('[data-series]:visible')).toHaveCount(1);
   const deck=page.getByRole('region',{name:'Analytics examples'});
   const offset=()=>deck.locator('.gallery-window').evaluate(el=>el.scrollLeft);
-  await deck.getByRole('button',{name:'Next analytics view'}).click();
+  await deck.locator('.gallery-window').press('ArrowRight');
   await expect.poll(offset).toBeGreaterThan(50);
-  await deck.getByRole('button',{name:'Previous analytics view'}).click();
+  await deck.locator('.gallery-window').press('ArrowLeft');
   await expect.poll(offset).toBeLessThan(2);
 });
 

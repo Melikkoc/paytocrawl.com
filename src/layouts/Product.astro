@@ -109,6 +109,10 @@ const faq=analytics?analyticsQuestions:publisher?siteQuestions:cms?brandQuestion
   .estimate-area :global(.estimator) { width:52%; flex:none; container-type:inline-size }
   .demo-strip :global(.feature-card) { background:#e5ecf7 }
   .paper-section + .paper-section:not(.logo-area) :global(.explore) { padding-top:0 }
+  @media(max-width:730px) {
+    .intro :global(.cta-pair .button) { min-width:0; width:min(137px,42vw); padding-inline:10px; --height:48px }
+    .intro :global(.cta-pair .button svg) { display:none }
+  }
   @media(max-width:900px) {
     .banner, .estimate-area { flex-direction:column; align-items:flex-start; gap:34px }
     .estimate-area :global(.estimator) { width:100% }
