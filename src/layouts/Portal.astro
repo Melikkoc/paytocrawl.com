@@ -6,7 +6,6 @@ import Close from '@lucide/astro/icons/x';
 import Search from '@lucide/astro/icons/search';
 import Theme from '@lucide/astro/icons/sun-moon';
 import Chevron from '@lucide/astro/icons/chevron-down';
-import Select from '@lucide/astro/icons/chevrons-up-down';
 import Copy from '@lucide/astro/icons/copy';
 import Left from '@lucide/astro/icons/arrow-left';
 import Right from '@lucide/astro/icons/arrow-right';
@@ -20,7 +19,10 @@ interface Props { page:Chapter }
 const {page}=Astro.props;
 const api=page.path.startsWith('/reference/');
 const pages=chapters.filter(c=>c.path.startsWith('/reference/')===api);
-const groups=[...new Set(pages.map(c=>c.group))];
+const groups=[...new Set(chapters.map(c=>c.group))].map(title=>{
+  const items=chapters.filter(c=>c.group===title);
+  return {title,items,isApi:items[0].path.startsWith('/reference/')};
+});
 const index=pages.indexOf(page);
 const prev=pages[index-1], next=pages[index+1];
 const searchData=chapters.map(c=>({path:c.path,title:c.title,group:c.parent||c.group,body:markdown(c)}));
@@ -43,8 +45,8 @@ const signIn=mainSite+'/sign-in';
     <header class="mast">
       <div class="top">
         <Wordmark href={home}/>
-        <button class="mobile" data-open="menu" aria-label="Open menu"><Menu size={19}/></button>
-        <button class="mobile current" data-open="topics">{api?<Code size={16}/>:<Book size={16}/>}{api?'API Reference':'Guides'}</button>
+        <button class="mobile" data-open="menu" aria-controls="menu" aria-haspopup="dialog" aria-label="Open menu"><Menu size={19}/></button>
+        <span class="mobile current">{api?<Code size={16}/>:<Book size={16}/>}{api?'API Reference':'Guides'}</span>
         <button class="search" data-open="find" aria-label="Search documentation"><Search size={16}/><span>Search</span><kbd>⌘ K</kbd></button>
         <div class="actions"><a href={signIn}>Log In</a><button id="theme" aria-label="Toggle color theme"><Theme size={18}/></button></div>
       </div>
@@ -53,23 +55,24 @@ const signIn=mainSite+'/sign-in';
         <a href={home} aria-current={!api?'page':undefined}><Book size={16}/>Guides</a>
         <a href={reference} aria-current={api?'page':undefined}><Code size={17}/>API Reference</a>
       </nav>
-      <button class="mobile picker" data-open="topics">{page.title}<Select size={15}/></button>
     </header>
     <div class="shell">
       <aside class="rail">
         <nav class="tree" aria-label="Chapters">
-          {groups.map(group=><div>
-            <p class="label">{group}</p>
-            {pages.filter(c=>c.group===group&&!c.parent).map(c=>{
-              const children=pages.filter(sub=>sub.parent===c.title);
+          {groups.map(({title,items,isApi})=><div class:list={[{'mobile-only':api!==isApi}]}>
+            <p class="label">{isApi?<><span class="mobile">API Reference</span><span class="desktop">{title}</span></>:title}</p>
+            {items.filter(c=>!c.parent).map(c=>{
+              const children=items.filter(sub=>sub.parent===c.title);
               const active=page===c||page.parent===c.title;
               return <div>
                 <div class:list={['branch',{active}]}>
                   <a href={c.path} aria-current={page===c?'page':undefined}>{c.title}{c.path===reference&&<b class="verb">GET</b>}</a>
                   {children.length>0&&<button aria-label={'Toggle '+c.title} aria-controls={'sub-'+anchor(c.title)} aria-expanded={active?'true':'false'}><Chevron size={15}/></button>}
                 </div>
-                {children.length>0&&<div class="children" id={'sub-'+anchor(c.title)} hidden={!active}>
-                  {children.map(sub=><a href={sub.path} aria-current={sub===page?'page':undefined}>{sub.title}</a>)}
+                {children.length>0&&<div class="children" id={'sub-'+anchor(c.title)} inert={!active}>
+                  <div>
+                    {children.map(sub=><a href={sub.path} aria-current={sub===page?'page':undefined}>{sub.title}</a>)}
+                  </div>
                 </div>}
               </div>
             })}
@@ -111,14 +114,11 @@ const signIn=mainSite+'/sign-in';
       </main>
     </div>
     <dialog id="menu" class="drawer" aria-label="Documentation menu">
-      <button class="close" aria-label="Close menu"><Close size={18}/></button>
-      <p>v1.0</p>
-      <a href={home} aria-current={!api?'page':undefined}><Book size={17}/>Guides</a>
-      <a href={reference} aria-current={api?'page':undefined}><Code size={17}/>API Reference</a>
-      <hr/><a href={signIn}>Log In</a><Wordmark href={home}/>
-    </dialog>
-    <dialog id="topics" class="drawer" aria-label="Chapters">
-      <button class="close" aria-label="Close chapters"><Close size={18}/></button>
+      <div class="drawer-head">
+        <Wordmark href={home}/>
+        <button class="close" aria-label="Close menu" autofocus><Close size={18}/></button>
+      </div>
+      <div class="drawer-foot"><a href={signIn}>Log In</a><span>v1.0</span></div>
     </dialog>
     <dialog id="find" aria-label="Search documentation">
       <div><Search size={19}/><input aria-label="Search" placeholder="Search guides and API reference" autocomplete="off"/><button class="close">Esc</button></div>

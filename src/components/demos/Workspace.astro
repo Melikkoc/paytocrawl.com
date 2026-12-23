@@ -14,6 +14,7 @@ import claude from '@lobehub/icons-static-svg/icons/claude-color.svg?url&no-inli
 import perplexity from '@lobehub/icons-static-svg/icons/perplexity-color.svg?url&no-inline';
 import LineChart from './LineChart.astro';
 import { agents,sites,totals } from '../../data/analytics';
+import { productFor } from '../../data/products';
 interface Props { mode: string; links?: boolean }
 const { mode, links = false } = Astro.props;
 const modes = [
@@ -23,7 +24,7 @@ const modes = [
   ['licensed-rag','Licensing',Book,'License rates'],
   ['scraper-audit','Scraper Audit',Scan,'Exposure report'],
 ] as const;
-const selected = modes.find(item => item[0]===mode) || modes[0];
+
 const marks = [openai,claude,perplexity];
 const fields = ['Headline','Byline','Article body','Photo','Reader comments'];
 const licenses = [
@@ -37,7 +38,7 @@ const audits = [
 ] as const;
 const reads = totals(0);
 ---
-<div data-workspace={mode} class="portal" data-animate>
+<div data-workspace={mode} class="portal">
   <div class="shell">
     <div class="ws-top">
       <img src="/favicon.svg" width="23" height="23" alt=""/>
@@ -45,94 +46,97 @@ const reads = totals(0);
       <span class="tag neutral">Interactive demo</span>
     </div>
     <div class="desk">
-      <nav class="rail" aria-label="Explore product demos">
+      <nav class:list={['rail',{embedded:!links}]} aria-label="Explore product demos">
         <span><Layers size={15}/> Workspace</span>
         {modes.map(([slug,name,Icon]) => <a
-          class:list={{current:slug===mode}} aria-current={slug===mode?'true':undefined}
+          data-tool={slug} aria-current={slug===mode?(links?'page':'true'):undefined}
+          data-title={links ? productFor(slug).name+' · Demo Workspace | PayToCrawl.com' : undefined}
           href={links ? '/workspace/'+slug : '/products/'+slug+'#preview'}
         ><Icon size={16}/> {name}</a>)}
         <a href="/products/agent-cms"><Monitor size={16}/> Agent CMS <ArrowUpRight size={13}/></a>
         <a href="/docs"><Book size={16}/> Setup guide</a>
       </nav>
-      <div class="board">
-        <div class="heading">
-          <h2>{selected[3]}</h2>
-          {mode==='analytics' && <select data-scope aria-label="Select publication">
-            <option>All publications</option>{sites.map(s=><option>{s.name}</option>)}
-          </select>}
-          {mode==='scraper-audit' && <select data-audit-choice aria-label="Select sample site">
-            {audits.map(([name,values])=><option value={values.join(',')}>{name}</option>)}
-          </select>}
-          {mode!=='analytics' && mode!=='scraper-audit' && <button class="reset" type="button" data-reset><Rotate size={13}/> Reset</button>}
-        </div>
-        {mode==='analytics' && <>
-          <div class="mini-cards" aria-live="polite">
-            <div><small>AI reads</small><b data-total>{reads.reads.toLocaleString('en-US')}</b></div>
-            <div><small>Referred visits</small><b data-refs>{reads.referrals.toLocaleString('en-US')}</b></div>
-            <div><small>Reads per visit</small><b data-ratio>{Math.round(reads.reads/reads.referrals)}</b></div>
+      <div class="boards">
+        {modes.map(([tool,,,title])=><div class="board" data-board={tool} inert={tool!==mode}>
+          <div class="heading">
+            <h2>{title}</h2>
+            {tool==='analytics' && <select data-scope aria-label="Select publication">
+              <option>All publications</option>{sites.map(s=><option>{s.name}</option>)}
+            </select>}
+            {tool==='scraper-audit' && <select data-audit-choice aria-label="Select sample site">
+              {audits.map(([name,values])=><option value={values.join(',')}>{name}</option>)}
+            </select>}
+            {tool!=='analytics' && tool!=='scraper-audit' && <button class="reset" type="button" data-reset><Rotate size={13}/> Reset</button>}
           </div>
-          {[{name:'All publications',reads:[reads.reads],referrals:[reads.referrals]},...sites].map((s,i) =>
-            <div class="box series" data-series data-reads={s.reads[0]} data-referrals={s.referrals[0]} hidden={i!==0}>
-              <div class="line-header"><b>AI reads · 7 days</b><span>{s.name}</span></div>
-              <LineChart series={[[
-                [25,36,28,43,35,35,38],[12,17,14,23,16,17,17],[8,12,10,14,10,10,14],[5,7,4,6,9,8,7],
-              ][i]]} max={[46,26,16,11][i]}/>
-            </div>)}
-        </>}
-        {mode==='bot-paywall' && <>
-          <p>Choose how your publication responds to each crawler.</p>
-          <div class="policies">
-            {agents.map((a,i)=><label class="box">
-              <span><img src={marks[i]} width="23" height="23" alt=""/><span><b>{a.title}</b><small>{a.bot}</small></span></span>
-              <select data-policy aria-label={a.title+' access'}>{['Priced','Allowed','Blocked'].map((rule,j)=><option selected={i===j}>{rule}</option>)}</select>
-            </label>)}
-          </div>
-          <div class="box">
-            <div class="line-header"><b>Requests by platform</b><span aria-live="polite" data-count>120K priced reads</span></div>
-            <LineChart series={agents.map(a=>a.samples[0])} max={23}/>
-          </div>
-        </>}
-        {mode==='content-controls' && <>
-          <p>Choose the fields to include in a response from your Agent Site.</p>
-          <div class="segments">
+          {tool==='analytics' && <>
+            <div class="mini-cards" aria-live="polite">
+              <div><small>AI reads</small><b data-total>{reads.reads.toLocaleString('en-US')}</b></div>
+              <div><small>Referred visits</small><b data-refs>{reads.referrals.toLocaleString('en-US')}</b></div>
+              <div><small>Reads per visit</small><b data-ratio>{Math.round(reads.reads/reads.referrals)}</b></div>
+            </div>
+            {[{name:'All publications',reads:[reads.reads],referrals:[reads.referrals]},...sites].map((s,i) =>
+              <div class="box series" data-series data-reads={s.reads[0]} data-referrals={s.referrals[0]} hidden={i!==0}>
+                <div class="line-header"><b>AI reads · 7 days</b><span>{s.name}</span></div>
+                <LineChart animate={false} series={[[
+                  [25,36,28,43,35,35,38],[12,17,14,23,16,17,17],[8,12,10,14,10,10,14],[5,7,4,6,9,8,7],
+                ][i]]} max={[46,26,16,11][i]}/>
+              </div>)}
+          </>}
+          {tool==='bot-paywall' && <>
+            <p>Choose how your publication responds to each crawler.</p>
+            <div class="policies">
+              {agents.map((a,i)=><label class="box">
+                <span><img src={marks[i]} width="23" height="23" alt=""/><span><b>{a.title}</b><small>{a.bot}</small></span></span>
+                <select data-policy aria-label={a.title+' access'}>{['Priced','Allowed','Blocked'].map((rule,j)=><option selected={i===j}>{rule}</option>)}</select>
+              </label>)}
+            </div>
             <div class="box">
-              <b>Article template</b><small>pioneer.example / stories / *</small>
-              {fields.map((name,i)=><label class="field-row"><span>{name}</span><input type="checkbox" aria-label={'Include '+name.toLowerCase()} data-field checked={i<3} role="switch"/></label>)}
+              <div class="line-header"><b>Requests by platform</b><span aria-live="polite" data-count>120K priced reads</span></div>
+              <LineChart animate={false} series={agents.map(a=>a.samples[0])} max={23}/>
             </div>
-            <div class="box response" aria-live="polite">
-              <small><Lock size={13}/> Agent preview</small>
-              <b data-fragment>A new generation of rail</b>
-              <span data-fragment>By the transport desk</span>
-              <p data-fragment>The first overnight train left Central on Friday. The 420-mile route connects two coastal cities in just under eight hours.</p>
-              <div data-fragment hidden><span class="tag">Station photo included</span></div>
-              <span data-fragment hidden>Comments · 14 replies</span>
-              <span data-empty hidden>No fields selected</span>
+          </>}
+          {tool==='content-controls' && <>
+            <p>Choose the fields to include in a response from your Agent Site.</p>
+            <div class="segments">
+              <div class="box">
+                <b>Article template</b><small>pioneer.example / stories / *</small>
+                {fields.map((name,i)=><label class="field-row"><span>{name}</span><input type="checkbox" aria-label={'Include '+name.toLowerCase()} data-field checked={i<3} role="switch"/></label>)}
+              </div>
+              <div class="box response" aria-live="polite">
+                <small><Lock size={13}/> Agent preview</small>
+                <b data-fragment>A new generation of rail</b>
+                <span data-fragment>By the transport desk</span>
+                <p data-fragment>The first overnight train left Central on Friday. The 420-mile route connects two coastal cities in just under eight hours.</p>
+                <div data-fragment hidden><span class="tag">Station photo included</span></div>
+                <span data-fragment hidden>Comments · 14 replies</span>
+                <span data-empty hidden>No fields selected</span>
+              </div>
             </div>
-          </div>
-        </>}
-        {mode==='licensed-rag' && <>
-          <p>Choose which licenses to offer for requests to your publication.</p>
-          <div class="rate-list box">
-            <div><span>License</span><span>Scope</span><span>Per 1K</span><span>Active</span></div>
-            {licenses.map(([name,desc,scope,rate],i)=><label>
-              <span><b>{name}</b><small>{desc}</small></span>
-              <span class="tag neutral">{scope}</span><b>{rate}</b>
-              <input aria-label={name+' license'} type="checkbox" role="switch" checked={i!==3} data-offer/>
-            </label>)}
-          </div>
-          <small class="note" aria-live="polite" data-count>3 of 4 licenses available</small>
-        </>}
-        {mode==='scraper-audit' && <>
-          <p>Saved sample responses only. Each bar shows how many of six checks matched the site’s policy.</p>
-          <div class="box audit-results">
-            <div class="line-header"><b>Policy match</b><span aria-live="polite" data-count>17 of 30 checks</span></div>
-            {fields.map((field,i)=><div class="audit-line">
-              <span>{field}</span><meter min="0" max="6" value={audits[0][1][i]} aria-label={field}></meter>
-              <b>{audits[0][1][i]}/6</b>
-            </div>)}
-          </div>
-          <small class="note">Select another sample to compare results.</small>
-        </>}
+          </>}
+          {tool==='licensed-rag' && <>
+            <p>Choose which licenses to offer for requests to your publication.</p>
+            <div class="rate-list box">
+              <div><span>License</span><span>Scope</span><span>Per 1K</span><span>Active</span></div>
+              {licenses.map(([name,desc,scope,rate],i)=><label>
+                <span><b>{name}</b><small>{desc}</small></span>
+                <span class="tag neutral">{scope}</span><b>{rate}</b>
+                <input aria-label={name+' license'} type="checkbox" role="switch" checked={i!==3} data-offer/>
+              </label>)}
+            </div>
+            <small class="note" aria-live="polite" data-count>3 of 4 licenses available</small>
+          </>}
+          {tool==='scraper-audit' && <>
+            <p>Saved sample responses only. Each bar shows how many of six checks matched the site’s policy.</p>
+            <div class="box audit-results">
+              <div class="line-header"><b>Policy match</b><span aria-live="polite" data-count>17 of 30 checks</span></div>
+              {fields.map((field,i)=><div class="audit-line">
+                <span>{field}</span><meter min="0" max="6" value={audits[0][1][i]} aria-label={field}></meter>
+                <b>{audits[0][1][i]}/6</b>
+              </div>)}
+            </div>
+            <small class="note">Select another sample to compare results.</small>
+          </>}
+        </div>)}
       </div>
     </div>
   </div>
@@ -140,27 +144,64 @@ const reads = totals(0);
 <script>
   import { agents } from '../../data/analytics';
   for (const ws of document.querySelectorAll<HTMLElement>('[data-workspace]')) {
-    const count = ws.querySelector('[data-count]');
-    const inputs = Array.from(ws.querySelectorAll<HTMLInputElement>('input'));
-    const selects = Array.from(ws.querySelectorAll<HTMLSelectElement>('select'));
-    const refresh = () => {
+    const boards = [...ws.querySelectorAll<HTMLElement>('[data-board]')];
+    const site = ws.querySelector('.ws-top span')!;
+    const container = ws.closest('.workspace') ?? ws;
+    const tools = [...container.querySelectorAll<HTMLAnchorElement>('[data-tool]')];
+    const product = container.querySelector<HTMLAnchorElement>('[data-product-link]');
+
+    function activate(tool: string) {
+      const current = boards.find(board=>board.dataset.board===tool);
+      if (!current || ws.dataset.workspace===tool) return;
+      ws.dataset.workspace = tool;
+      for (const board of boards) board.inert = board!==current;
+      for (const link of tools) {
+        if (link.dataset.tool===tool) {
+          link.setAttribute('aria-current',product?'page':'true');
+          if (link.dataset.title) document.title = link.dataset.title;
+        } else link.removeAttribute('aria-current');
+      }
+      if (product) product.href = '/products/'+tool;
+      refresh();
+    }
+    if (product) {
+      for (const link of tools) {
+        link.addEventListener('click',event=>{
+          if (event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          if (ws.dataset.workspace===link.dataset.tool) return;
+          history.pushState(null,'',link.href);
+          activate(link.dataset.tool!);
+        });
+      }
+      window.addEventListener('popstate',()=>activate(location.pathname.split('/').pop()!));
+    } else {
+      document.addEventListener('productchange',event=>activate((event as CustomEvent<string>).detail));
+    }
+
+    function refresh() {
+      const board = boards.find(item=>!item.inert)!;
+      const count = board.querySelector('[data-count]');
+      const inputs = [...board.querySelectorAll<HTMLInputElement>('input')];
+      const selects = [...board.querySelectorAll<HTMLSelectElement>('select')];
+      site.textContent = 'Pioneer Daily';
       switch (ws.dataset.workspace) {
         case 'analytics': {
-          ws.querySelectorAll<HTMLElement>('[data-series]').forEach((item,i)=>{
+          board.querySelectorAll<HTMLElement>('[data-series]').forEach((item,i)=>{
             item.hidden = i!==selects[0].selectedIndex;
             if (item.hidden) return;
             const reads = Number(item.dataset.reads);
             const refs = Number(item.dataset.referrals);
-            ws.querySelector('.ws-top span')!.textContent=i===0?'All properties':selects[0].selectedOptions[0].textContent;
-            ws.querySelector('[data-total]')!.textContent=reads.toLocaleString('en-US');
-            ws.querySelector('[data-refs]')!.textContent=refs.toLocaleString('en-US');
-            ws.querySelector('[data-ratio]')!.textContent=String(Math.round(reads/refs));
+            site.textContent=i===0?'All properties':selects[0].selectedOptions[0].textContent;
+            board.querySelector('[data-total]')!.textContent=reads.toLocaleString('en-US');
+            board.querySelector('[data-refs]')!.textContent=refs.toLocaleString('en-US');
+            board.querySelector('[data-ratio]')!.textContent=String(Math.round(reads/refs));
           });
           break;
         }
         case 'content-controls':
-          ws.querySelectorAll<HTMLElement>('[data-fragment]').forEach((node,i)=>node.hidden=!inputs[i].checked);
-          ws.querySelector<HTMLElement>('[data-empty]')!.hidden=inputs.some(node=>node.checked);
+          board.querySelectorAll<HTMLElement>('[data-fragment]').forEach((node,i)=>node.hidden=!inputs[i].checked);
+          board.querySelector<HTMLElement>('[data-empty]')!.hidden=inputs.some(node=>node.checked);
           break;
         case 'licensed-rag':
           count!.textContent=inputs.filter(node=>node.checked).length+' of '+inputs.length+' licenses available';
@@ -172,22 +213,25 @@ const reads = totals(0);
         }
         case 'scraper-audit': {
           const scores=selects[0].value.split(',').map(Number);
-          ws.querySelectorAll('meter').forEach((meter,i)=>{
+          board.querySelectorAll('meter').forEach((meter,i)=>{
             meter.value=scores[i];
             meter.nextElementSibling!.textContent=scores[i]+'/6';
           });
           count!.textContent=scores.reduce((a,b)=>a+b,0)+' of 30 checks';
-          ws.querySelector('.ws-top span')!.textContent=selects[0].selectedOptions[0].textContent;
+          site.textContent=selects[0].selectedOptions[0].textContent;
           break;
         }
       }
-    };
+    }
     ws.addEventListener('change',refresh);
-    ws.querySelector('[data-reset]')?.addEventListener('click',()=>{
-      inputs.forEach(node=>node.checked=node.defaultChecked);
-      selects.forEach(node=>node.selectedIndex=Array.from(node.options).findIndex(opt=>opt.defaultSelected));
-      refresh();
-    });
+    for (const reset of ws.querySelectorAll('[data-reset]')) {
+      reset.addEventListener('click',()=>{
+        const board = reset.closest('.board')!;
+        board.querySelectorAll('input').forEach(node=>node.checked=node.defaultChecked);
+        board.querySelectorAll('select').forEach(node=>node.selectedIndex=Array.from(node.options).findIndex(opt=>opt.defaultSelected));
+        refresh();
+      });
+    }
     refresh();
   }
 </script>
@@ -196,20 +240,25 @@ const reads = totals(0);
   .portal::before { content:''; position:absolute; z-index:-1; inset:12% 1% 4% 8%; background:#879fcd72; filter:blur(70px); pointer-events:none }
   .shell { padding:14px; border-radius:24px; background:#fff8; border:1px solid #fff; box-shadow:0 10px 24px -8px #46609025,0 30px 65px -20px #334e813b; backdrop-filter:blur(12px) }
   .shell > div { background:white }
-  .portal.entered .shell { animation:portalIn 1s var(--ease) both }
-  @keyframes portalIn { from {opacity:.25; transform:perspective(920px) translateY(36px) rotateX(7deg) scale(.98)} }
   .ws-top { display:flex; gap:9px; align-items:center; padding:16px 21px; border-radius:14px 14px 0 0; border-bottom:1px solid var(--keyline) }
   .ws-top b { font-size:17px; letter-spacing:-.055em; font-weight:790 }
   .ws-top i { color:#b7c1d3; font-style:normal; margin:0 5px }
   .ws-top span:last-child { margin-left:auto }
   .desk { display:grid; grid-template-columns:22% minmax(0,1fr); overflow:hidden; min-height:464px; border-radius:0 0 14px 14px }
   .rail { display:flex; flex-direction:column; gap:6px; padding:22px 15px; border-right:1px solid var(--keyline) }
-  .rail > * { display:flex; gap:10px; align-items:center; padding:11px 12px; font-size:13px; font-weight:540; border-radius:8px; color:var(--body); white-space:nowrap; transition:background .3s,color .3s }
+  .rail > * { display:flex; gap:10px; align-items:center; padding:11px 12px; font-size:13px; font-weight:540; border-radius:8px; color:var(--body); white-space:nowrap }
   .rail > span { font-size:12px; font-weight:650; color:var(--ink); margin-bottom:6px }
-  .rail a:hover { background:var(--ice); color:var(--ink) }
-  .rail .current { background:#e5edff; color:var(--blue-deep); font-weight:650 }
+  .rail a:not([aria-current]):hover { background:var(--ice); color:var(--ink) }
+  .rail [aria-current] { background:#e5edff; color:var(--blue-deep); font-weight:650 }
   .rail a:last-child { margin-top:auto }
-  .board { padding:clamp(22px,2.1vw,36px); background:#f7f9fd }
+  /* Share one grid cell so the tallest tool sets the frame height. */
+  .boards { display:grid; grid-template-columns:minmax(0,1fr); background:#f7f9fd }
+  .board { grid-area:1/1; min-width:0; padding:clamp(22px,2.1vw,36px) }
+  .board[inert] { visibility:hidden }
+  .board:not([inert]) { animation:boardFade .16s ease-out }
+  @keyframes boardFade { from { opacity:.45 } }
+  .board[data-board=analytics], .series:not([hidden]), .series :global(.line-figure) { display:flex; flex-direction:column }
+  .series, .series :global(.line-figure), .series :global(svg) { flex:1 0 auto }
   .heading, .line-header { display:flex; align-items:center; justify-content:space-between; gap:12px }
   .heading { margin-bottom:18px }
   .heading h2 { font-size:clamp(21px,1.52vw,25px); letter-spacing:-.04em }
@@ -244,8 +293,7 @@ const reads = totals(0);
   .response > span { font-size:12px; color:var(--body) }
   .response > p { line-height:1.7; margin-top:11px }
   .response > * { margin-bottom:8px }
-  .response > *:not([hidden]) { animation:fadePart .35s var(--ease) }
-  @keyframes fadePart { from {opacity:0; transform:translateY(4px)} }
+  .response > *:not([hidden]) { animation:boardFade .16s ease-out }
   .box [hidden] { display:none !important }
   .rate-list { padding:0 21px }
   .rate-list > * { display:grid; grid-template-columns:2fr 1fr .65fr 45px; align-items:center; gap:14px; padding:17px 0; font-size:13px }
@@ -272,6 +320,9 @@ const reads = totals(0);
   @media(max-width:680px) {
     .shell { padding:6px; border-radius:18px }
     .rail { display:none }
+    .rail.embedded { display:flex; flex-wrap:wrap; gap:4px; padding:8px }
+    .rail.embedded a:not([data-tool]), .rail.embedded svg { display:none }
+    .rail.embedded a { padding:9px 8px; font-size:12px }
     .ws-top { font-size:12px; gap:6px; padding:12px }
     .ws-top img { width:20px; height:20px }
     .ws-top b { font-size:15px }

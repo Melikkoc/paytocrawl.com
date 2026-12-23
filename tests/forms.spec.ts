@@ -72,7 +72,13 @@ test('demo workspace requires no credentials and supports switching tools',async
   await expect(page.locator('[data-total]')).toHaveText('46,000');
   await page.getByRole('link',{name:'Content Controls'}).click();
   await expect(page).toHaveURL(/workspace\/content-controls/);
-  await expect(page.locator('[data-workspace]')).toBeVisible();
+  await expect(page.locator('[data-workspace]')).toHaveAttribute('data-workspace','content-controls');
+  await expect(page.getByRole('link',{name:'View product'})).toHaveAttribute('href','/products/content-controls');
+  await page.goBack();
+  await expect(page.locator('[data-workspace]')).toHaveAttribute('data-workspace','analytics');
+  await expect(page.locator('[data-scope]')).toHaveValue('Germany');
+  await page.goForward();
+  await expect(page.locator('[data-workspace]')).toHaveAttribute('data-workspace','content-controls');
 });
 
 test('a native form with JavaScript off returns an HTML receipt without personal information',async({browser,baseURL})=>{

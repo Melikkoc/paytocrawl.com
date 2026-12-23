@@ -1,9 +1,9 @@
 ---
-interface Props { series?: number[][]; labels?: string[]; max?: number; compact?: boolean }
+interface Props { series?: number[][]; labels?: string[]; max?: number; compact?: boolean; animate?: boolean }
 const { series = [[34,39,32,55,50,48,68,71,55,64,68,90,78,94],[18,26,30,27,22,32,43,33,39,28,44,54,49,60],[7,15,12,16,19,10,16,22,14,26,19,27,31,34]], labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], max = 100, compact = false } = Astro.props;
 const path = (points: number[]) => points.map((n,i)=>(i?'L':'M')+(i*640/(points.length-1)).toFixed(2)+' '+(134-(n/max)*125).toFixed(2)).join('');
 ---
-<div class:list={['line-figure',{compact}]} data-animate aria-hidden="true">
+<div class:list={['line-figure',{compact}]} data-animate={Astro.props.animate===false?undefined:true} aria-hidden="true">
   <svg viewBox="-4 0 648 140" preserveAspectRatio="none">
     {[9,40,71,102,134].map(y=><path d={'M0 '+y+'h640'} stroke="#d9e3f0" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />)}
     {series.map((values,i)=><g fill={['#204ff5','#ea835e','#1aa780','#7f6bdc'][i]}>
@@ -18,8 +18,7 @@ const path = (points: number[]) => points.map((n,i)=>(i?'L':'M')+(i*640/(points.
   .line-figure svg { width:100%; height:clamp(115px,10.8vw,180px); overflow:visible }
   .line-figure.compact svg { height:110px }
   .line-figure div { display:flex; justify-content:space-between; margin-top:7px; color:var(--body); font:400 11px var(--mono) }
-  .trace { stroke-dasharray:100 }
-  .line-figure.entered .trace { animation:drawEntry 1.8s var(--ease) both }
+  .line-figure.entered .trace { stroke-dasharray:100; animation:drawEntry 1.8s var(--ease) both }
   @keyframes drawEntry { from {stroke-dashoffset:100} }
   @media(max-width:600px) { .line-figure svg { height:103px } .line-figure div { font-size:10px } }
 </style>

@@ -10,16 +10,21 @@ import Unplug from '@lucide/astro/icons/unplug';
 import PencilLine from '@lucide/astro/icons/pencil-line';
 import Eye from '@lucide/astro/icons/eye';
 import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
 import claude from '@lobehub/icons-static-svg/icons/claude-color.svg?url&no-inline';
 import AgentPreview from './AgentPreview.astro';
 import TrafficSplit from './TrafficSplit.astro';
 import AgentComparison from './AgentComparison.astro';
+import { initialStep, sessionDuration, sessionStart, sessionSteps, sessionTime } from '../data/agent-session';
 
 const actions = [
   ['Check availability', 'Look up stock in a nearby store'],
   ['Compare models', 'Check price, fit and battery life'],
   ['Reserve for pickup', 'Hold a pair at the selected store'],
 ];
+const current = sessionSteps[initialStep];
+const issues = sessionSteps.filter(step => step.status >= 400).length;
 const protocols = [
   [CodeXml, 'MCP'], [Globe, 'NLWeb'], [Unplug, 'A2A'], [FileText, 'Markdown'],
 ] as const;
@@ -31,7 +36,7 @@ const protocols = [
       <h2 id="agent-title">Give AI agents a site of their own</h2>
       <p>An Agent Site is a version of your website built for AI crawlers and assistants. Publish clear product facts, articles and actions on a separate subdomain while people keep using your existing website.</p>
       <div class="section-actions">
-        <a class="button button-outline button-small" href="/solutions/publishers">For publishers</a>
+        <a class="button button-blue button-small" href="/solutions/publishers">For publishers</a>
         <a class="button button-outline button-small" href="/solutions/brands">For brands</a>
       </div>
     </div>
@@ -64,29 +69,43 @@ const protocols = [
     <article class="feature-card session-card" data-animate>
       <div class="card-copy">
         <h3>Follow an agent session</h3>
-        <p>Trace each request from the first product search to the final stock check. Select a step to inspect its response.</p>
+        <p>Follow a shopping assistant as it compares headphones and checks local stock. See which pages it visits and where a request gets blocked or rate limited.</p>
       </div>
-      <div class="panel session-panel stack" data-session>
+      <div class="panel session-panel" data-session>
         <div class="session-label">
           <span class="avatar"><img src={claude} width="21" height="21" alt=""/></span>
-          <span><b>Claude</b><small>Compare Forma headphones</small></span>
-          <span class="tag">Sample session</span>
+          <span><b>Claude Code</b><small>Compare Forma headphones</small></span>
+          <span class="tag limited">{issues} request issues</span>
         </div>
-        <div class="request-row">
-          <code>GET <span data-route>/headphones</span></code><span data-code class="tag positive">200 OK</span>
+        <div class="session-details">
+          <div class="request-row">
+            <span class="session-method" data-method>{current.method}</span>
+            <span class="session-path" data-route>{current.path}</span>
+            <span class:list={['tag', current.tone]} data-code>HTTP {current.status}</span>
+          </div>
+          <div class="session-meta">
+            <div>Recorded<b data-recorded>{current.recorded}</b></div>
+            <div>Last page loaded<b data-last-page>{current.page}</b></div>
+          </div>
         </div>
-        <div class="session-time"><span data-time>00:00</span><span>00:24</span></div>
-        <div class="timeline" role="group" aria-label="Session steps">
-          {['Headphones', 'Arc One product', 'Compare models', 'Store search', 'Inventory lookup', 'Stock confirmation'].map((name,i) => (
-            <button type="button" aria-label={name} aria-pressed={i===0 ? 'true':'false'}></button>
-          ))}
+        <div class="session-player">
+          <button type="button" class="session-toggle" aria-label="Play session" hidden>
+            <Play size={14} fill="currentColor" /><Pause size={14} fill="currentColor" />
+          </button>
+          <div class="session-time"><span data-time>{sessionTime(sessionStart)}</span> / {sessionTime(sessionDuration)}</div>
+          <div class="timeline" aria-hidden="true">
+            {sessionSteps.map(({path, tone}, i) => (
+              <span class:list={{ active: i === initialStep, failed: tone === 'negative', limited: tone === 'limited' }} data-path={path}></span>
+            ))}
+            <i class="playhead"></i>
+          </div>
         </div>
       </div>
     </article>
     <article class="feature-card compare-card" id="agent-comparison" tabindex="-1" data-animate>
       <div class="card-copy">
         <h3>Compare what people and crawlers see</h3>
-        <p>Switch between the storefront and the Agent Site to check the price, specifications and actions available to a shopping assistant.</p>
+        <p>Shoppers see the product page. Shopping assistants can read the same price and battery life on the Agent Site and check stock.</p>
       </div>
       <AgentComparison />
     </article>

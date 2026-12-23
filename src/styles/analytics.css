@@ -42,10 +42,6 @@
 }
 .trend-plot:is(:hover, :focus-within) .trend-point { opacity: 1 }
 .spark { width: 100%; height: auto; aspect-ratio: 200/60; overflow: visible; color: var(--blue) }
-:is(.analytics-table,.portfolio-card).entered .spark path + path { stroke-dasharray: 1; animation: draw-line 1.55s var(--ease) }
-:is(.analytics-table,.portfolio-card).entered .spark path:first-child { animation: fill-chart 1.6s var(--ease) }
-@keyframes draw-line { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-@keyframes fill-chart { 0%,35% { opacity: 0 } 100% { opacity: 1 } }
 .rank-head, .rank-row { display: flex; align-items: center; justify-content: space-between; gap: 18px }
 .rank-head { padding-bottom: 14px }
 .rank-row { border-top: 1px solid var(--keyline); padding-block: 17px }
@@ -54,12 +50,20 @@
 .rank-row > div:first-child { width: 42% }
 .rank-row > span { min-width: 42px; text-align: right; font-weight: 610; font-variant-numeric: tabular-nums }
 .meter { height: 6px; border-radius: 9px; flex: 1; background: #dce7ff }
-.meter i { display: block; height: 100%; border-radius: inherit; background: var(--blue); transform-origin: left center; transition: width .6s var(--ease) }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--blue); transform-origin: left center }
 .rank-row:nth-child(3) .meter i { width: 81.25% }
 .rank-row:nth-child(4) .meter i { width: 52.5% }
-.ranking.entered .meter i { animation: draw-bar 1.3s var(--ease) both }
-.ranking.entered .rank-row:nth-child(3) .meter i { animation-delay: .08s }
-.ranking.entered .rank-row:nth-child(4) .meter i { animation-delay: .16s }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-paused]) [data-chart="waiting"] :is(.spark, i) { visibility: hidden }
+  .analytics-table tbody tr:nth-child(2), .rank-row:nth-child(3) { --chart-delay: .16s }
+  .analytics-table tbody tr:nth-child(3), .rank-row:nth-child(4) { --chart-delay: .32s }
+  [data-chart="visible"] :is(.spark, i), .portfolio-card.entered .spark {
+    animation: reveal-trend 2.8s cubic-bezier(.35,.1,.35,1) var(--chart-delay, 0s) both;
+  }
+  [data-chart="visible"] i { animation-name: draw-bar }
+  .meter i { transition: width 1.6s ease-in-out }
+}
+@keyframes reveal-trend { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
 @keyframes draw-bar { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 .ratio-panel { display: grid; grid-template-columns: 1fr auto auto; align-items: end; gap: 24px; font-variant-numeric: tabular-nums }
 .ratio-panel b { font-size: clamp(19px,4.7cqw,26px); letter-spacing: -.04em }

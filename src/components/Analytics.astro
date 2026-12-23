@@ -34,7 +34,7 @@ const { detail = false } = Astro.props;
 
     <div class="feature-grid" data-analytics>
       <article class="feature-card wide agent-table-card" data-animate>
-        <div class="panel stack analytics-table" data-animate>
+        <div class="panel stack analytics-table">
           <div class="panel-top">
             <b>AI traffic <span class="tag neutral">Demo</span></b>
             <div class="periods" role="group" aria-label="Sample traffic period">
@@ -79,7 +79,7 @@ const { detail = false } = Astro.props;
           <h3>Find out which pages get read</h3>
           <p>See which articles, comparisons and product pages agents request most. Give your editors a clear place to update stale information.</p>
         </div>
-        <div class="panel stack ranking" data-animate>
+        <div class="panel stack ranking">
           <div class="rank-head"><b>Top pages</b><b>AI reads</b></div>
           {rankings.map(page => (
             <div class="rank-row">

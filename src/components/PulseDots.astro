@@ -1,0 +1,33 @@
+---
+interface Props { chart: 'perplexity' | 'ratio' }
+const compact = Astro.props.chart === 'perplexity';
+const columns = compact ? 8 : 20;
+const count = compact ? 48 : 200;
+const highlight = compact ? count - 1 : 0;
+
+// Preserve the original stagger while animating just four groups per chart.
+const groups: number[][] = [[], [], [], []];
+for (let i = 0; i < count; i++) {
+  const n = i + 1;
+  const phase = n % 7 === 0 ? 3 : n % 4 === 2 ? 2 : n % 3 === 0 ? 1 : 0;
+  groups[phase].push(i);
+}
+---
+<svg viewBox={compact ? '0 0 220 166' : '0 0 560 280'} aria-hidden="true">
+  {groups.map(indices => (
+    <g class="loop">
+      {indices.map(i => (
+        <circle class:list={{lit: i === highlight}} cx={(compact ? 12 : 14) + i % columns * 28}
+          cy={(compact ? 12 : 14) + Math.floor(i / columns) * 28} r="10" />
+      ))}
+    </g>
+  ))}
+</svg>
+<style>
+  g { fill: #94b3ff; animation: pulseDot 3.8s ease-in-out infinite }
+  g:nth-child(2) { animation-delay: -1s }
+  g:nth-child(3) { animation-delay: -2s }
+  g:nth-child(4) { animation-delay: -3s }
+  .lit { fill: var(--blue) }
+  @keyframes pulseDot { 44% { opacity: .33 } }
+</style>

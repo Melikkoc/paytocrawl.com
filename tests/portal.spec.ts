@@ -63,18 +63,47 @@ test('portal navigation, search, theme and live console',async({page,baseURL,bro
   expect(errors).toEqual([]);
 });
 
-test('mobile menu switches areas and the chapter picker opens the current section',async({page})=>{
+test('chapter links expand and collapse smoothly and skip keyboard focus when closed',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(home);
+  const toggle=page.getByRole('button',{name:'Toggle Integrations'});
+  const links=page.locator('#sub-integrations');
+  for(const expanded of [true,false]) {
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded',String(expanded));
+    await expect(links).toHaveJSProperty('inert',!expanded);
+    await links.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+    await expect(links).toBeVisible({visible:expanded});
+  }
+  await links.locator('a').first().evaluate(link=>link.focus());
+  await expect(toggle).toBeFocused();
+});
+
+test('one mobile drawer contains every guide and API chapter',async({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(home);
-  await page.locator('.picker').click();
-  await page.locator('#topics').getByText('Step 1: Verify Property').click();
+  const trigger=page.getByRole('button',{name:'Open menu'});
+  const menu=page.getByRole('dialog',{name:'Documentation menu'});
+  await expect(page.locator('.mast [data-open="menu"]')).toHaveCount(1);
+  await expect(page.getByRole('button',{name:/Guides|API Reference/})).toHaveCount(0);
+  await trigger.click();
+  await expect(menu.locator('.tree a')).toHaveCount(chapters.length);
+  await menu.getByText('Step 1: Verify Property').click();
   await expect(page.locator('h1')).toContainText('Verify Property');
-  await page.getByRole('button',{name:'Open menu'}).click();
-  await page.locator('#menu').getByText('API Reference').click();
+  await trigger.click();
+  await menu.locator('a[href="'+reference+'"]').click();
   await expect(page.locator('h1')).toContainText('estimate.json');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
-  await page.locator('.picker').click();
+  await trigger.click();
+  await expect(menu.locator('[aria-current]')).toBeInViewport();
+  await expect(menu.getByText('Error responses')).toBeVisible();
+  await expect(menu.getByText('Getting Started')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#topics')).not.toBeVisible();
-  await expect(page.locator('.picker')).toBeFocused();
+  await expect(menu).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.setViewportSize({width:1200,height:800});
+  await expect(menu).not.toBeVisible();
+  await expect(page.locator('.rail').getByText('Error responses')).toBeVisible();
+  await expect(page.locator('.rail').getByText('Getting Started')).toBeHidden();
 });

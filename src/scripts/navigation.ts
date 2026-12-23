@@ -7,11 +7,10 @@ export function setupNavigation() {
   }
   const header = document.querySelector<HTMLElement>('[data-header]')!;
   const mobile = header.querySelector<HTMLDetailsElement>('.mobile-toggle')!;
+  const panel = header.querySelector<HTMLElement>('.nav-panel')!;
   const navigation = header.querySelector('nav')!;
   const groups = Array.from(navigation.querySelectorAll<HTMLDetailsElement>('details'));
-  const background = document.querySelectorAll<HTMLElement>('body > :is(.skip, main, footer)');
   const desktop = matchMedia('(min-width: 1024px)');
-  const darkPanels = document.querySelectorAll<HTMLElement>('[data-dark]');
   let delay: number | undefined;
   let hoverOpened: HTMLDetailsElement | undefined;
 
@@ -26,7 +25,21 @@ export function setupNavigation() {
     mobile.open = false;
   }
 
+  // Follow the changing heights when one section shrinks above the next one.
+  const menuResize = new ResizeObserver(() => {
+    if (!mobile.open) return;
+    const active = groups.find(group => group.open);
+    if (!active) return;
+    const bounds = navigation.getBoundingClientRect();
+    const section = active.getBoundingClientRect();
+    const firstLink = active.querySelector('a')!.getBoundingClientRect();
+    const bottom = Math.min(section.bottom, firstLink.bottom + 8);
+    const shift = Math.min(section.top - bounds.top, Math.max(0, bottom - bounds.bottom));
+    if (shift) navigation.scrollTop += shift;
+  });
+
   for (const group of groups) {
+    menuResize.observe(group);
     const trigger = group.querySelector('summary')!;
     group.addEventListener('pointerenter', event => {
       if (!desktop.matches || event.pointerType !== 'mouse') return;
@@ -46,15 +59,6 @@ export function setupNavigation() {
     trigger.addEventListener('click', event => {
       if (event.detail && hoverOpened === group) event.preventDefault();
       closeGroups(group);
-    });
-    group.addEventListener('toggle', () => {
-      if (!mobile.open || !group.open) return;
-      // Switching from a long group can move the new heading above the scroll area.
-      const bounds = navigation.getBoundingClientRect();
-      const title = trigger.getBoundingClientRect();
-      if (title.top < bounds.top || title.bottom + 64 > bounds.bottom) {
-        navigation.scrollTop += title.top - bounds.top;
-      }
     });
     trigger.addEventListener('keydown', event => {
       if (event.key !== 'ArrowDown') return;
@@ -90,13 +94,17 @@ export function setupNavigation() {
   });
   mobile.addEventListener('toggle', () => {
     const expanded = mobile.open && !desktop.matches;
-    background.forEach(element => { element.inert = expanded; });
+    panel.inert = !expanded && !desktop.matches;
+    document.querySelectorAll<HTMLElement>('body > :is(.skip, main, footer)').forEach(element => { element.inert = expanded; });
     if (expanded) {
       navigation.scrollTop = 0;
       mobile.querySelector('summary')?.focus({ preventScroll: true });
     } else closeGroups();
   });
-  desktop.addEventListener('change', closeAll);
+  desktop.addEventListener('change', () => {
+    closeAll();
+    panel.inert = !desktop.matches;
+  });
 
   // Observe a narrow strip through the header instead of measuring every
   // dark section on every scroll event.
@@ -111,9 +119,18 @@ export function setupNavigation() {
       }
       header.classList.toggle('inverse', active.size > 0);
     }, { rootMargin: '-47px 0px -' + Math.max(0, innerHeight - 49) + 'px 0px' });
-    darkPanels.forEach(panel => tone!.observe(panel));
+    document.querySelectorAll('[data-dark]').forEach(panel => tone!.observe(panel));
   }
-  function floatHeader() { header.classList.toggle('floating', scrollY > 24) }
+  let alignedScroll: number | undefined;
+  document.addEventListener('productchange', () => {
+    alignedScroll = scrollY;
+    observeTone();
+  });
+  function floatHeader() {
+    if (scrollY === alignedScroll) return;
+    alignedScroll = undefined;
+    header.classList.toggle('floating', scrollY > 24);
+  }
   window.addEventListener('scroll', floatHeader, { passive: true });
   window.addEventListener('pageshow', floatHeader);
   window.addEventListener('resize', observeTone);

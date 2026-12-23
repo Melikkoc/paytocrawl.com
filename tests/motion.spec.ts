@@ -55,7 +55,44 @@ test('motion settings keep the page readable and every example interactive', asy
   await expect(page.locator('.playback')).toHaveAccessibleName('Play animation');
 });
 
-test('desktop scroll drives the horizontal gallery without stealing comparison tab keys', async ({page}) => {
+test('agent session plays continuously under the pointer and pauses only on request', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const session = page.locator('[data-session]');
+  await session.evaluate(node => node.scrollIntoView({block:'center', inline:'start', behavior:'instant'}));
+  await expect(session).toBeInViewport({ratio:.95});
+  const last = session.locator('.timeline span').last();
+  await last.hover();
+  const marker = session.locator('.playhead');
+  const position = () => marker.evaluate(node => node.getBoundingClientRect().left);
+  const sessionHeight = await session.evaluate(node => node.clientHeight);
+  const clock = session.locator('[data-time]');
+  const time = await clock.textContent();
+  const start = await position();
+  await expect.poll(position).toBeGreaterThan(start + 2);
+  await expect(clock).not.toHaveText(time!);
+  await expect(session.locator('.session-time')).toContainText('/ 41:28');
+  await expect(session.locator('[data-route]')).toHaveText('/api/arc-one/specs');
+  await expect(session.locator('[data-last-page]')).toHaveText('/arc-one/pricing');
+  await expect(session.locator('[data-recorded]')).toHaveText('Oct 25, 12:18 PM');
+  expect(await session.evaluate(node => node.clientHeight)).toBe(sessionHeight);
+  await expect(session.locator('.timeline .active')).toHaveCount(1);
+  const active = await session.locator('.timeline .active').boundingBox();
+  expect(await position()).toBeGreaterThanOrEqual(active!.x - 1);
+  expect(await position()).toBeLessThan(active!.x + active!.width);
+  const color = (selector: string) => session.locator(selector).first().evaluate(node => getComputedStyle(node,'::before').backgroundColor);
+  expect(await color('.timeline span:last-of-type')).not.toBe(await color('.timeline .active'));
+  expect(await color('.timeline .failed')).not.toBe(await color('.timeline .active'));
+  await session.getByRole('button',{name:'Pause session'}).click();
+  await marker.evaluate(async node => { await node.getAnimations()[0].ready });
+  const paused = await position();
+  await page.waitForTimeout(250);
+  expect(await position()).toBe(paused);
+  await session.getByRole('button',{name:'Play session'}).click();
+  await expect.poll(position).toBeGreaterThan(paused + 2);
+});
+
+test('desktop scroll drives the horizontal gallery and shows both comparison previews', async ({page}) => {
   await page.goto('/');
   const gallery = page.locator('.gallery');
   if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
@@ -69,13 +106,34 @@ test('desktop scroll drives the horizontal gallery without stealing comparison t
     await rail.press('ArrowRight');
     await expect(page.locator('.compare-card')).toBeInViewport({ratio:.9});
     const compare = page.locator('[data-compare]');
-    await compare.getByRole('tab',{name:'Website'}).press('ArrowRight');
-    await expect(compare.getByRole('tab',{name:'Agent Site'})).toHaveAttribute('aria-selected','true');
-    await expect(page.locator('.compare-card')).toBeInViewport({ratio:.9});
+    await expect(compare.getByRole('group',{name:'Website'})).toBeInViewport({ratio:.9});
+    await expect(compare.getByRole('group',{name:'Agent Site'})).toBeInViewport({ratio:.9});
     await rail.press('End');
     await expect(gallery.locator('.gallery-progress')).toHaveAttribute('style', /--progress: 1;/);
     await expect(page.locator('.cms-card')).toBeInViewport({ratio:.9});
   }
+});
+
+test('analytics trends and bars draw only once their rows come into view', async ({page}) => {
+  await page.goto('/');
+  const card = page.locator('.agent-table-card');
+  const charts = page.locator('.trend-plot .spark, .ranking .meter i');
+  await card.evaluate(node => window.scrollBy({
+    top: node.getBoundingClientRect().top - innerHeight + 100, behavior: 'instant'
+  }));
+  await expect(card).toBeInViewport();
+  await expect(charts.first()).not.toBeInViewport();
+  await expect(charts.first()).toHaveCSS('animation-name', 'none');
+  await card.evaluate(node => node.scrollIntoView({block:'center', behavior:'instant'}));
+  await expect.poll(() => charts.evaluateAll(nodes => nodes.filter(node =>
+    node.getAnimations().some(animation => Number(animation.effect?.getTiming().duration) >= 2000)
+  ).length)).toBe(6);
+  await charts.evaluateAll(nodes => nodes.forEach(node => node.getAnimations().forEach(a => a.finish())));
+  await card.getByRole('button', {name:'30 days'}).click();
+  await expect.poll(() => charts.first().evaluate(node => node.getAnimations()[0]?.playState)).toBe('running');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(charts.first()).toHaveCSS('clip-path', 'none');
+  await expect(charts.last()).toHaveCSS('transform', 'none');
 });
 
 test('analytics galleries stay aligned, follow page scroll and retain the current card on resize', async ({page}) => {

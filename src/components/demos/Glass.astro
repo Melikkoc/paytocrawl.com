@@ -1,4 +1,5 @@
 ---
+import PulseDots from '../PulseDots.astro';
 import perplexity from '@lobehub/icons-static-svg/icons/perplexity-color.svg?url&no-inline';
 import claude from '@lobehub/icons-static-svg/icons/claude-color.svg?url&no-inline';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
@@ -13,11 +14,7 @@ const totals = [40,65,58,87,68,82];
         <img src={perplexity} alt="" width="24" height="24"/>
         <b>Perplexity</b>
         <span>48K reads · 180 referrals</span>
-        <div class="matrix">
-          <svg viewBox="0 0 220 166">
-            {Array.from({length:48},(_,i)=><circle class:list={['loop',{lit:i===47}]} cx={12+i%8*28} cy={12+Math.floor(i/8)*28} r="10"/>)}
-          </svg>
-        </div>
+        <div class="matrix"><PulseDots chart="perplexity" /></div>
       </div>
     </div>
     <div class="sheet center">
@@ -40,7 +37,7 @@ const totals = [40,65,58,87,68,82];
         <div class="big-number">1,900</div>
         <svg viewBox="0 0 240 110">
           {[10,45,80].map(y=><path d={'M0 '+y+'h240'} stroke="#a9b5cb" stroke-opacity=".42" />)}
-          <path class="loop" pathLength="100" stroke="#204ff5" stroke-linecap="round" fill="none" stroke-width="6" d="M4 84 Q25 83 36 61 T72 63 T112 38 T176 49 T209 30 T236 12"/>
+          <path class="loop" pathLength="100" stroke="#204ff5" stroke-linecap="round" fill="none" stroke-width="6" d="M4 84 Q25 83 36 61 T72 63 T112 38 C127 -11 156 32 176 49 S204 13 236 12"/>
         </svg>
       </div>
     </div>
@@ -48,35 +45,6 @@ const totals = [40,65,58,87,68,82];
     <div class="sheet blank five"></div>
   </div>
 </div>
-<script>
-  import { motionAllowed, onStage } from '../../scripts/motion';
-  const zone = document.querySelector<HTMLElement>('[data-tilt]')!;
-  onStage(zone, () => {
-    let frame = 0;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      zone.style.setProperty('--tilt', ((e.clientX/innerWidth-.5)*8).toFixed(2)+'deg');
-    };
-    const reset = () => zone.style.setProperty('--tilt','0deg');
-    const sync = () => {
-      frame = 0;
-      const progress = Math.max(0, Math.min(1, (innerHeight * .4 - zone.getBoundingClientRect().top) / innerHeight));
-      zone.style.setProperty('--offset', progress.toFixed(3));
-    };
-    const scroll = () => { frame ||= requestAnimationFrame(sync) };
-    sync();
-    addEventListener('scroll', scroll, {passive:true});
-    zone.addEventListener('pointermove',move);
-    zone.addEventListener('pointerleave',reset);
-    return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener('scroll',scroll);
-      zone.removeEventListener('pointermove',move);
-      zone.removeEventListener('pointerleave',reset);
-      if (!motionAllowed()) { reset(); zone.style.removeProperty('--offset') }
-    }
-  });
-</script>
 <style>
   .glass-horizon {
     --offset:0; --tilt:0deg; position:relative; isolation:isolate; overflow:clip;
@@ -113,18 +81,17 @@ const totals = [40,65,58,87,68,82];
   .pane > svg { width:100%; height:auto }
   .big-number { margin-block:.45em .2em; font-size:2.05em; letter-spacing:-.063em; font-weight:700; display:flex; gap:.3em; align-items:center }
   .big-number small { display:flex; align-items:center; gap:.1em; background:#cfecdf; font-size:.42em; letter-spacing:-.01em; padding:.2em .66em; color:#157a56; border-radius:2em }
-  .matrix { margin-top:.9em }
+  .dot-sheet .pane { display:flex; flex-direction:column }
+  .matrix { flex:1; min-height:0; margin-top:.9em }
+  .matrix :global(svg) { width:100%; height:100% }
   .ticks { display:flex; justify-content:space-around }
-  .matrix circle { fill:#94b3ff; animation:pulseDot 3.8s ease-in-out infinite }
-  .matrix circle:nth-child(3n), .center rect:nth-child(2n) { animation-delay:-1s }
-  .matrix circle:nth-child(4n+2), .center rect:nth-child(3n) { animation-delay:-2s }
-  .matrix circle:nth-child(7n) { animation-delay:-3s }
-  .matrix .lit, .center rect:nth-last-child(3) { fill:var(--blue) }
+  .center rect:nth-child(2n) { animation-delay:-1s }
+  .center rect:nth-child(3n) { animation-delay:-2s }
+  .center rect:nth-last-child(3) { fill:var(--blue) }
   .center rect { fill:#a9c2ff; animation:barRise 4.5s ease-in-out infinite; transform-origin:50% 96% }
   .curve path.loop { stroke-dasharray:100; animation:plotStroke 6s var(--ease) infinite }
   @keyframes floatPane { 50% { transform:translateY(-.83em) } }
   @keyframes barRise { 50% { transform:scaleY(.63) } }
-  @keyframes pulseDot { 44% { opacity:.33 } }
   @keyframes plotStroke { 0% {stroke-dashoffset:100} 34%,80%,100% { stroke-dashoffset:0 } 83% { opacity:1 } 94%,0% { opacity:0 } 12% { opacity:1 } }
   @media(max-width:850px) {
     .glass-stage { width:125%; margin-left:-12.5% }

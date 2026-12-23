@@ -1,4 +1,5 @@
 import { motionAllowed, onStage } from './motion';
+import { initialStep, sessionDuration, sessionStart, sessionSteps, sessionTime } from '../data/agent-session';
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max));
 
@@ -20,6 +21,7 @@ export function setupGallery(section: HTMLElement) {
 
   function sync() {
     queued = false;
+    if (!section.isConnected) return;
     const before = x;
     const y = Math.round(offset - section.getBoundingClientRect().top);
     const tolerance = pinned ? 1 : 64;
@@ -32,6 +34,7 @@ export function setupGallery(section: HTMLElement) {
   }
 
   function measure() {
+    if (!section.isConnected) return;
     // The pinned progress bar replaces a native scrollbar of platform-dependent height.
     const heading = rail.getBoundingClientRect().top - stage.getBoundingClientRect().top;
     const pinnedHeight = heading + track.offsetHeight + parseFloat(getComputedStyle(progress).paddingTop) + 2;
@@ -210,29 +213,6 @@ export function setupAgentExamples() {
   }
 
   const compare = document.querySelector<HTMLElement>('[data-compare]')!;
-  const tabs = [...compare.querySelectorAll<HTMLButtonElement>('[role=tab]')];
-  const panels = [...compare.querySelectorAll<HTMLElement>('[role=tabpanel]')];
-
-  function selectView(index: number) {
-    tabs.forEach((tab, i) => {
-      tab.setAttribute('aria-selected', String(index === i));
-      tab.tabIndex = index === i ? 0 : -1;
-      panels[i].hidden = index !== i;
-    });
-  }
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectView(index));
-    tab.addEventListener('keydown', event => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      const key = event.key;
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
-      event.preventDefault();
-      const to = key === 'Home' ? 0 : key === 'End' ? 1 : 1 - index;
-      selectView(to);
-      tabs[to].focus({ preventScroll: true });
-    });
-  });
-
   const cms = document.querySelector<HTMLElement>('[data-cms]')!;
   const field = cms.querySelector<HTMLTextAreaElement>('[data-answer]')!;
   const submit = cms.querySelector<HTMLButtonElement>('[data-cms-next]')!;
@@ -246,7 +226,6 @@ export function setupAgentExamples() {
     cms.querySelector('[data-length]')!.textContent = field.value.length + '/' + field.maxLength;
   }
   field.addEventListener('input', validate);
-  cms.querySelector('a')!.addEventListener('click', () => selectView(1));
   submit.addEventListener('click', () => {
     if (cms.dataset.state === 'preview') {
       // The demo only copies plain text between two local panels.
@@ -261,7 +240,6 @@ export function setupAgentExamples() {
       faq.hidden = true;
       published.textContent = copy.textContent = '';
       field.value = field.defaultValue;
-      selectView(0);
       announce.textContent = 'Editor reset to the original draft.';
     } else {
       cms.dataset.state = 'preview';
@@ -270,30 +248,101 @@ export function setupAgentExamples() {
     }
   });
 
-  const session = document.querySelector<HTMLElement>('[data-session]')!;
-  const steps = [...session.querySelectorAll('button')];
-  const routes = ['/headphones','/headphones/arc-one','/compare','/stores','/stock','/inventory/arc-one'];
-  const times = ['00:00','00:03','00:08','00:12','00:18','00:24'];
-  let selected = 0, manual = false;
-  function select(index: number) {
-    selected = index;
-    steps.forEach((step,i) => step.setAttribute('aria-pressed',String(i === index)));
-    session.querySelector('[data-time]')!.textContent = times[index];
-    session.querySelector('[data-route]')!.textContent = routes[index];
-    const code = session.querySelector('[data-code]')!;
-    code.textContent = index === 4 ? '404 Not Found' : '200 OK';
-    code.classList.toggle('negative', index === 4);
-    code.classList.toggle('positive', index !== 4);
-  }
-  steps.forEach((step,i) => step.addEventListener('click', () => {
-    manual = true;
-    select(i);
-  }));
-  onStage(session, () => {
-    const timer = setInterval(() => {
-      if (!manual && !session.matches(':hover, :focus-within')) select((selected + 1) % steps.length);
-    }, 2150);
-    return () => clearInterval(timer);
-  });
+  setupSession(document.querySelector<HTMLElement>('[data-session]')!);
 }
 
+function setupSession(session: HTMLElement) {
+  const toggle = session.querySelector<HTMLButtonElement>('.session-toggle')!;
+  const playhead = session.querySelector<HTMLElement>('.playhead')!;
+  const clock = session.querySelector('[data-time]')!;
+  const segments = [...session.querySelectorAll<HTMLElement>('.timeline > span')];
+  segments.forEach((segment, i) => { segment.style.flexGrow = String(sessionSteps[i].seconds) });
+
+  // One playback clock drives the marker, timestamp and request boundaries.
+  const loopMs = 30000;
+  const playback = playhead.animate(
+    [{ transform: 'translateX(0%)' }, { transform: 'translateX(100%)' }],
+    { duration: loopMs, iterations: Infinity, easing: 'linear' }
+  );
+  playback.pause();
+  playback.currentTime = loopMs * sessionStart / sessionDuration;
+  let active = initialStep;
+  let elapsed = sessionStart;
+  let playing = motionAllowed();
+
+  function swap(selector: string, value: string, tone?: string) {
+    const field = session.querySelector<HTMLElement>(selector)!;
+    if (field.textContent === value) return;
+    const timing = { duration: 500, easing: 'cubic-bezier(.66,0,.33,1)' };
+    const replace = () => {
+      field.textContent = value;
+      if (tone) field.className = 'tag ' + tone;
+    };
+    if (!motionAllowed()) return replace();
+    const exit = field.animate(
+      [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-12px)' }],
+      { ...timing, fill: 'forwards' }
+    );
+    exit.onfinish = () => {
+      exit.cancel();
+      replace();
+      field.animate([
+        { opacity: 0, transform: 'translateY(12px)', filter: 'blur(4px)' },
+        { opacity: 1, transform: 'none', filter: 'none' }
+      ], timing);
+    };
+  }
+
+  function paint() {
+    const progress = playback.effect!.getComputedTiming().progress ?? 0;
+    const time = Math.floor(progress * sessionDuration);
+    if (elapsed === time) return;
+    elapsed = time;
+    clock.textContent = sessionTime(time);
+    const index = sessionSteps.findLastIndex(step => step.start <= time);
+    if (index === active) return;
+    segments[active].classList.remove('active');
+    active = index;
+    segments[active].classList.add('active');
+    const step = sessionSteps[active];
+    swap('[data-method]', step.method);
+    swap('[data-route]', step.path);
+    swap('[data-code]', 'HTTP ' + step.status, step.tone);
+    swap('[data-recorded]', step.recorded);
+    swap('[data-last-page]', step.page);
+  }
+
+  function updateButton() {
+    toggle.classList.toggle('running', playing);
+    toggle.setAttribute('aria-label', playing ? 'Pause session' : 'Play session');
+  }
+  toggle.hidden = false;
+  updateButton();
+  document.addEventListener('motionchange', () => {
+    playing = motionAllowed();
+    updateButton();
+  });
+
+  const refresh = onStage(session, () => {
+    playback.play();
+    function tick() {
+      paint();
+      frame = requestAnimationFrame(tick);
+    }
+    let frame = requestAnimationFrame(tick);
+    return () => {
+      // Pin the marker to the displayed frame while the compositor handles pause.
+      const position = playback.currentTime;
+      playback.pause();
+      playback.currentTime = position;
+      cancelAnimationFrame(frame);
+      paint();
+    };
+  }, () => playing);
+
+  toggle.addEventListener('click', () => {
+    playing = !playing;
+    updateButton();
+    refresh();
+  });
+}

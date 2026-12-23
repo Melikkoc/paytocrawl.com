@@ -1,5 +1,6 @@
 import { test,expect } from '@playwright/test';
 import { issues,format } from '../src/data/research';
+import { productFor } from '../src/data/products';
 
 test('publisher windows meet the next section without a gap or clipped terminal text',async({page})=>{
   await page.goto('/products/agent-site');
@@ -80,6 +81,11 @@ test('the CMS keeps drafts separate, previews plain text and runs a sample bench
 
 test('analytics scopes and the carousel change the visible data',async({page})=>{
   await page.goto('/products/analytics');
+  const preview=page.locator('#preview');
+  await expect(preview.locator('.eyebrow')).toHaveText('Analytics');
+  for(const [name,path] of [['Book a demo','/book-a-demo'],['Sign in','/sign-in'],['Read the docs','/docs']]) {
+    await expect(preview.getByRole('link',{name,exact:true})).toHaveAttribute('href',path);
+  }
   const panel=page.locator('[data-workspace]');
   await panel.locator('[data-scope]').selectOption({label:'Germany'});
   await expect(panel.locator('[data-total]')).toHaveText('46,000');
@@ -93,10 +99,74 @@ test('analytics scopes and the carousel change the visible data',async({page})=>
   await expect.poll(offset).toBeLessThan(2);
 });
 
+test('switching demos changes the product page around a stationary header and dashboard',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/products/licensed-rag');
+  await page.evaluate(()=>document.fonts.ready);
+  const demo=page.locator('[data-workspace]');
+  await demo.evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-105,behavior:'instant'}));
+  await expect(page.locator('.site-header.floating .nav-shell')).toHaveCSS('height','66px');
+  await page.locator('.nav-shell').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+  const position=()=>page.evaluate(()=>({
+    header:document.querySelector('.nav-shell')!.getBoundingClientRect().toJSON(),
+    frame:document.querySelector('[data-workspace] .shell')!.getBoundingClientRect().top,
+  }));
+  const before=await position();
+  await demo.getByRole('switch',{name:'Archive license'}).check();
+  for(const tool of ['analytics','content-controls','bot-paywall','scraper-audit','licensed-rag']) {
+    const product=productFor(tool);
+    await demo.locator('[data-tool="'+tool+'"]').click();
+    await expect(page).toHaveURL('/products/'+tool+'#preview');
+    await expect(page.locator('h1')).toHaveText(product.title);
+    await expect(page.locator('#closing-title')).toHaveText(product.close);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://paytocrawl.com/products/'+tool);
+    await expect(page.locator('.site-header [aria-current=page]')).toHaveAttribute('href','/products/'+tool);
+    await expect(demo).toHaveAttribute('data-workspace',tool);
+    await expect(demo.locator('[data-board]:visible')).toHaveAttribute('data-board',tool);
+    const after=await position();
+    expect(after.header).toEqual(before.header);
+    expect(Math.abs(after.frame-before.frame)).toBeLessThan(1);
+    expect(await page.locator('.nav-shell,.ws-top,.portal .shell,.rail').evaluateAll(nodes=>
+      nodes.flatMap(node=>node.getAnimations().map(a=>a.playState)))).toEqual([]);
+  }
+  await expect(demo.getByRole('switch',{name:'Archive license'})).toBeChecked();
+  await page.goBack();
+  await expect(page.locator('h1')).toHaveText(productFor('scraper-audit').title);
+  await expect(demo).toHaveAttribute('data-workspace','scraper-audit');
+  expect(Math.abs((await position()).frame-before.frame)).toBeLessThan(1);
+  await page.goForward();
+  await expect(page.locator('h1')).toHaveText(productFor('licensed-rag').title);
+  await expect(demo.getByRole('switch',{name:'Archive license'})).toBeChecked();
+});
+
+test('mobile demo navigation loads working sections above and below the dashboard',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/products/content-controls');
+  await page.evaluate(()=>document.fonts.ready);
+  const demo=page.locator('[data-workspace]');
+  await demo.evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-105,behavior:'instant'}));
+  const top=()=>demo.evaluate(el=>el.getBoundingClientRect().top);
+  const before=await top();
+  await demo.getByRole('link',{name:'Analytics'}).click();
+  await expect(page.locator('.portfolio-intro .eyebrow')).toHaveText('Analytics');
+  expect(Math.abs(await top()-before)).toBeLessThan(1);
+  const period=page.getByRole('button',{name:'30 days'});
+  await period.click();
+  await expect(period).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.gallery-progress')).toHaveAttribute('style',/--progress/);
+  await demo.getByRole('link',{name:'Bot Paywall'}).click();
+  await expect(page.locator('#pricing')).toBeVisible();
+  const estimate=page.locator('[data-estimate]');
+  for(const slider of await estimate.getByRole('slider').all()) await slider.press('End');
+  await expect(estimate.locator('[data-gross]')).toHaveText('$25,000.00');
+  await page.goBack();
+  await expect(period).toHaveAttribute('aria-pressed','true');
+});
+
 test('paywall policies and the calculator work at narrow mobile width',async({page})=>{
   await page.setViewportSize({width:320,height:710});
   await page.goto('/products/bot-paywall');
-  const panel=page.locator('[data-workspace]');
+  const panel=page.locator('[data-workspace] [data-board]:not([inert])');
   await panel.locator('[data-policy]').first().selectOption('Blocked');
   await expect(panel.locator('[data-count]')).toHaveText('0K priced reads');
   await panel.locator('[data-reset]').click();
@@ -108,7 +178,7 @@ test('paywall policies and the calculator work at narrow mobile width',async({pa
 });
 
 test('field switches, license choices and sample audits change their summaries',async({page})=>{
-  const panel=page.locator('[data-workspace]');
+  const panel=page.locator('[data-workspace] [data-board]:not([inert])');
   await page.goto('/products/content-controls');
   const switches=panel.locator('[data-field]');
   await switches.nth(3).check();

@@ -54,8 +54,15 @@ const faq=analytics?analyticsQuestions:publisher?siteQuestions:cms?brandQuestion
   {analytics && <>
     <Analytics detail/>
     <section class="portfolio-area subsection" id="preview">
-      <div data-reveal><h2>Review a publication or your whole portfolio</h2>
-      <p>Switch regions to compare reads and referrals across a sample week.</p></div>
+      <div class="portfolio-intro">
+        <span class="eyebrow">Analytics</span>
+        <h2>Review a publication or your whole portfolio</h2>
+        <p>Switch regions to compare reads and referrals across a sample week.</p>
+        <div class="intro-actions">
+          <Actions />
+          <a class="text-link" href="/docs">Read the docs <ArrowUpRight size={16}/></a>
+        </div>
+      </div>
       <Workspace mode="analytics"/>
     </section>
     <Insights/>
@@ -90,10 +97,9 @@ const faq=analytics?analyticsQuestions:publisher?siteQuestions:cms?brandQuestion
   <div class="ecology paper-section"><Ecosystem/></div>
 </Page>
 <script>
-  import { setupAnalytics } from '../scripts/analytics';
-  import { setupEstimate } from '../scripts/compliance';
-  if(document.querySelector('[data-analytics]')) setupAnalytics();
-  if(document.querySelector('[data-estimate]')) setupEstimate();
+  import { setupProductNavigation } from '../scripts/product-navigation';
+  const workspace=document.querySelector<HTMLElement>('[data-workspace]');
+  if(workspace) setupProductNavigation(workspace);
 </script>
 <style>
   .intro h1 { max-width:15.5em }
@@ -103,6 +109,11 @@ const faq=analytics?analyticsQuestions:publisher?siteQuestions:cms?brandQuestion
   .board-demo { padding:clamp(74px,7vw,114px) 0 clamp(58px,6.6vw,104px); overflow:clip }
   .portfolio-area { overflow:clip }
   .portfolio-area > div:first-child { width:min(660px,100% - var(--gutter)*2); text-align:center; margin:0 auto 54px }
+  .portfolio-intro .eyebrow { margin-bottom:20px; font-size:14px }
+  .portfolio-intro .intro-actions { animation:none }
+  :global(.product-switched) .intro :is(h1,p,.eyebrow,.intro-actions) { animation:none }
+  :global(.product-switched) :is(.intro,.portfolio-intro,.chapters) { animation:productFade .16s ease-out }
+  @keyframes productFade { from { opacity:.45 } }
   .portfolio-area p, .banner p { margin-top:17px }
   .banner, .estimate-area { display:flex; align-items:center; justify-content:space-between; gap:5%; padding-block:var(--section-gap) }
   .banner > div { max-width:655px }
@@ -110,8 +121,9 @@ const faq=analytics?analyticsQuestions:publisher?siteQuestions:cms?brandQuestion
   .demo-strip :global(.feature-card) { background:#e5ecf7 }
   .paper-section + .paper-section:not(.logo-area) :global(.explore) { padding-top:0 }
   @media(max-width:730px) {
-    .intro :global(.cta-pair .button) { min-width:0; width:min(137px,42vw); padding-inline:10px; --height:48px }
-    .intro :global(.cta-pair .button svg) { display:none }
+    :is(.intro,.portfolio-intro) :global(.cta-pair .button) { min-width:0; width:min(137px,42vw); padding-inline:10px; --height:48px }
+    :is(.intro,.portfolio-intro) :global(.cta-pair .button svg) { display:none }
+    .portfolio-intro .eyebrow { font-size:12px }
   }
   @media(max-width:900px) {
     .banner, .estimate-area { flex-direction:column; align-items:flex-start; gap:34px }

@@ -1,9 +1,25 @@
 import { agents, compact, plot, rankings, sessions, sites, totals } from '../data/analytics';
 import { motionAllowed, onStage } from './motion';
 
+function revealCharts(overview: HTMLElement) {
+  // The panel heading can enter the viewport well before its charts.
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < .5) continue;
+      entry.target.setAttribute('data-chart', 'visible');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: .5 });
+  overview.querySelectorAll('.trend-plot, .meter').forEach(chart => {
+    chart.setAttribute('data-chart', 'waiting');
+    observer.observe(chart);
+  });
+}
+
 function setupTrend(row: HTMLElement, agent: typeof agents[number]) {
   const chart = row.querySelector<HTMLElement>('.trend-plot')!;
-  const [fill, line] = chart.querySelectorAll('path');
+  const spark = chart.querySelector('svg')!;
+  const [fill, line] = spark.querySelectorAll('path');
   const range = chart.querySelector('input')!;
   const label = chart.querySelector<HTMLElement>('.trend-point span')!;
   let samples = agent.samples[0];
@@ -34,15 +50,16 @@ function setupTrend(row: HTMLElement, agent: typeof agents[number]) {
     line.setAttribute('d', series.d);
     fill.setAttribute('d', series.d + 'V64H0Z');
     highlight();
-    if (motionAllowed()) {
-      line.animate([{strokeDashoffset: '1'}, {strokeDashoffset: '0'}], {duration:750, easing:'ease-out'});
-      fill.animate([{opacity:0}, {opacity:1}], {duration:850, easing:'ease-out'});
-    }
+    if (motionAllowed()) spark.getAnimations().forEach(animation => {
+      animation.currentTime = 0;
+      animation.play();
+    });
   };
 }
 
 function setupPeriods() {
   const overview = document.querySelector<HTMLElement>('[data-analytics]')!;
+  revealCharts(overview);
   const buttons = overview.querySelectorAll<HTMLButtonElement>('.periods button');
   const rows = overview.querySelectorAll<HTMLElement>('[data-agent-row]');
   const popular = overview.querySelectorAll<HTMLElement>('.rank-row');
@@ -51,6 +68,7 @@ function setupPeriods() {
 
   buttons.forEach((button, period) => {
     button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
       buttons.forEach((btn,idx) => btn.setAttribute('aria-pressed', String(idx === period)));
       rows.forEach((row,i) => {
         row.querySelector('[data-reads]')!.textContent = compact.format(agents[i].reads[period]);

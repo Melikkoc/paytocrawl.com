@@ -8,41 +8,45 @@ import { menus } from '../data/navigation';
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header" data-header>
   <div class="nav-shell">
-    <Wordmark />
-    <div class="nav-actions">
-      <a class="sign-in" href="/sign-in">Sign in</a>
-      <a class="button button-blue" href="/book-a-demo">Book a demo</a>
-      <details class="mobile-toggle">
-        <summary aria-controls="primary" aria-label="Toggle navigation"><span></span><span></span></summary>
-      </details>
+    <div class="nav-bar">
+      <Wordmark />
+      <div class="nav-actions">
+        <a class="sign-in" href="/sign-in">Sign in</a>
+        <a class="button button-blue" href="/book-a-demo">Book a demo</a>
+        <details class="mobile-toggle">
+          <summary aria-controls="primary" aria-label="Toggle navigation"><span></span><span></span></summary>
+        </details>
+      </div>
     </div>
-    <nav id="primary" aria-label="Main navigation">
-      {menus.map(menu => menu.href
-        ? <a href={menu.href} class="nav-title">{menu.title}</a>
-        : (
-          <details class="nav-group" name="site-menu">
-            <summary class="nav-title">{menu.title}<ChevronDown size={13} stroke-width={2.2} /></summary>
-            <div class={'nav-popover nav-' + menu.title.toLowerCase()}>
-              {menu.title === 'Products' ? <ProductDirectory compact /> : (
-                <ul class="nav-list">
-                  {menu.items?.map(item => (
-                    <li>
-                      <a class="menu-link" href={item.href}>
-                        <span>{item.title}<ArrowUpRight size={16} /></span>
-                        <small>{item.description}</small>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </details>
-        )
-      )}
-    </nav>
-    <div class="mobile-actions">
-      <a class="sign-in" href="/sign-in">Sign in</a>
-      <a class="button button-blue" href="/book-a-demo">Book a demo</a>
+    <div class="nav-panel">
+      <nav id="primary" aria-label="Main navigation">
+        {menus.map(menu => menu.href
+          ? <a href={menu.href} class="nav-title">{menu.title}</a>
+          : (
+            <details class="nav-group" name="site-menu">
+              <summary class="nav-title">{menu.title}<ChevronDown size={13} stroke-width={2.2} /></summary>
+              <div class={'nav-popover nav-' + menu.title.toLowerCase()}>
+                {menu.title === 'Products' ? <ProductDirectory compact /> : (
+                  <ul class="nav-list">
+                    {menu.items?.map(item => (
+                      <li>
+                        <a class="menu-link" href={item.href}>
+                          <span>{item.title}<ArrowUpRight size={16} /></span>
+                          <small>{item.description}</small>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </details>
+          )
+        )}
+      </nav>
+      <div class="mobile-actions">
+        <a class="sign-in" href="/sign-in">Sign in</a>
+        <a class="button button-blue" href="/book-a-demo">Book a demo</a>
+      </div>
     </div>
   </div>
 </header>

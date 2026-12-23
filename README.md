@@ -45,7 +45,7 @@ Edit `src/data/portal.ts` to update the chapter tree, search, Markdown and sitem
 | [Guest workspace](http://127.0.0.1:4321/sign-in) | Switch between five sample dashboards without creating an account. Reload to reset the examples. |
 | [Book a demo](http://127.0.0.1:4321/book-a-demo), [contact](http://127.0.0.1:4321/contact-us) and [feedback](http://127.0.0.1:4321/feedback) | Submit fictional information to the server's private inbox. See the [preview privacy notice](http://127.0.0.1:4321/privacy-policy). |
 
-The pause button and the operating system's reduced-motion preference control autoplay. The homepage and product galleries follow page scrolling on desktops when the full gallery fits below the header. Each supports swipe and keyboard navigation, including with reduced motion. Switch between Website and Agent Site using the comparison tabs. The WebGL scene has a still fallback.
+The pause button and the operating system's reduced-motion preference control autoplay. The homepage and product galleries follow page scrolling on desktops when the full gallery fits below the header. Each supports swipe and keyboard navigation, including with reduced motion. The comparison card shows the storefront and Agent Site side by side. The WebGL scene has a still fallback.
 
 The sample product, analytics, shopper sessions, offers, research figures and publisher profiles are illustrative. No live CMS, payment provider, LLM, identity service, crawler enforcement or external email service is connected. A request to book a demo saves an inquiry. It does not reserve a calendar slot. The [agreement outlines](http://127.0.0.1:4321/legal) are drafts for review.
 

@@ -69,7 +69,74 @@ test('phone menu keeps actions visible and restores page position after closing'
   await expect(trigger).toBeFocused();
 });
 
-test('action switches, agent timeline, comparison tabs and CMS state work together', async ({page}) => {
+test('the floating bar expands to the viewport and shrinks back on all sides', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:499,height:836});
+  await open(page);
+  await page.evaluate(()=>scrollTo({top:560,behavior:'instant'}));
+  const shell = page.locator('.floating .nav-shell');
+  const frames = await shell.evaluate(el => {
+    const measure = () => {
+      const {top,left,width,height} = el.getBoundingClientRect();
+      return {top,left,width,height,radius:parseFloat(getComputedStyle(el).borderRadius)};
+    };
+    const finish = () => el.getAnimations({subtree:true}).forEach(a=>a.finish());
+    const toggle = () => {
+      el.querySelector('summary')!.click();
+      for (const animation of el.getAnimations({subtree:true})) animation.currentTime = 150;
+      const during = measure();
+      finish();
+      return [during,measure()];
+    };
+    finish();
+    return [measure(),...toggle(),...toggle()];
+  });
+  const [bar,opening,full,closing,restored] = frames;
+  expect(full).toEqual({top:0,left:0,width:499,height:836,radius:0});
+  expect(restored).toEqual(bar);
+  for (const frame of [opening,closing]) {
+    for (const key of ['top','left','width','height','radius'] as const) {
+      expect(frame[key]).toBeGreaterThan(Math.min(bar[key],full[key]));
+      expect(frame[key]).toBeLessThan(Math.max(bar[key],full[key]));
+    }
+  }
+});
+
+test('mobile menu moves the logo, fades the action and keeps the new section in view', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:568, height:320});
+  await open(page);
+  const header = page.locator('[data-header]');
+  const positions = await header.evaluate(el => {
+    const logo = el.querySelector('.wordmark')!;
+    const action = el.querySelector('.nav-actions .button')!;
+    const start = logo.getBoundingClientRect().left;
+    el.querySelector('summary')!.click();
+    // Sample all transitions at the same instant, independent of the frame rate.
+    const animations = el.getAnimations({subtree:true});
+    for (const animation of animations) animation.currentTime = 80;
+    const during = logo.getBoundingClientRect().left;
+    const opacity = Number(getComputedStyle(action).opacity);
+    for (const animation of animations) animation.finish();
+    return {start, during, opacity, end:logo.getBoundingClientRect().left};
+  });
+  expect(positions.during).toBeGreaterThan(positions.start);
+  expect(positions.during).toBeLessThan(positions.end);
+  expect(positions.opacity).toBeGreaterThan(0);
+  expect(positions.opacity).toBeLessThan(1);
+
+  const nav = page.locator('#primary');
+  for (const name of ['Products', 'About']) {
+    await nav.getByText(name, {exact:true}).click();
+    await nav.evaluate(el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished)));
+    if (name === 'Products') await nav.evaluate(el => {el.scrollTop = el.scrollHeight});
+  }
+  // WebKit rounds fractional link widths when reporting the intersection.
+  await expect(nav.getByText('About', {exact:true})).toBeInViewport({ratio:.99});
+  await expect(nav.getByText('Press', {exact:true})).toBeInViewport({ratio:.99});
+});
+
+test('action switches, agent timeline, side-by-side previews and CMS state work together', async ({page}) => {
   await open(page);
   const gallery = page.locator('.gallery-window');
   await center(gallery);
@@ -81,22 +148,25 @@ test('action switches, agent timeline, comparison tabs and CMS state work togeth
   await expect(reserve).toHaveAttribute('aria-checked','true');
   await expect(page.locator('[data-action-count]')).toHaveText('3 enabled');
   await gallery.press('ArrowRight');
-  await page.getByRole('button',{name:'Inventory lookup'}).click();
-  await expect(page.locator('[data-route]')).toHaveText('/stock');
-  await expect(page.locator('[data-code]')).toHaveText('404 Not Found');
-  await page.getByRole('button',{name:'Stock confirmation'}).click();
-  await expect(page.locator('[data-code]')).toHaveText('200 OK');
+  const session = page.locator('[data-session]');
+  await expect(session).toBeInViewport();
+  await expect(session.getByRole('button',{name:'Play session'})).toBeVisible();
+  await expect(session.locator('.timeline button')).toHaveCount(0);
+  await expect(session.locator('.timeline .failed')).toHaveCount(2);
+  await expect(session.locator('.timeline .limited')).toHaveCount(2);
+  const last = session.locator('.timeline span').last();
+  await last.hover();
+  await last.click();
+  await expect(session.locator('[data-time]')).toHaveText('07:14');
+  await expect(session.locator('[data-route]')).toHaveText('/arc-one/pricing');
+  await expect(session.locator('.active')).toHaveAttribute('data-path','/arc-one/pricing');
+  await expect(session.locator('[data-code]')).toHaveText('HTTP 200');
   await gallery.press('ArrowRight');
   const compare = page.locator('[data-compare]');
   await expect(compare).toBeInViewport();
-  const website = compare.getByRole('tab',{name:'Website'});
-  const agent = compare.getByRole('tab',{name:'Agent Site'});
-  await website.press('End');
-  await expect(agent).toBeFocused();
-  await expect(compare.getByRole('tabpanel',{name:'Agent Site'})).toBeVisible();
-  await agent.press('Home');
-  await expect(website).toBeFocused();
-  await expect(compare.getByRole('tabpanel',{name:'Website'})).toBeVisible();
+  await expect(compare.getByRole('tab')).toHaveCount(0);
+  await expect(compare.getByRole('group',{name:'Website'})).toBeInViewport({ratio:.95});
+  await expect(compare.getByRole('group',{name:'Agent Site'})).toBeInViewport({ratio:.95});
   const update = page.locator('[data-cms-next]');
   await gallery.press('ArrowRight');
   await expect(update).toBeInViewport();
@@ -185,7 +255,7 @@ test('sample revenue chapters, pause and industry quotes work without autoplay',
   await expect(page.locator('blockquote:visible')).toContainText('attribution tools');
 });
 
-for (const width of [1440,390]) {
+for (const width of [1440,390,320]) {
   test('deep-linked Agent CMS publishes edited plain text in the local comparison at ' + width + 'px', async ({page}) => {
     await page.setViewportSize({width,height:900});
     await open(page);
@@ -209,6 +279,18 @@ for (const width of [1440,390]) {
     await expect(copy).toHaveText(text);
     await expect(copy).toBeInViewport({ratio:.95});
     await expect(copy.locator('*')).toHaveCount(0);
+    const previews = page.locator('[data-compare] > [role=group]');
+    await expect(previews.first()).toBeInViewport({ratio:.95});
+    await expect(previews.last()).toBeInViewport({ratio:.95});
+    const [website, agent] = await previews.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect()));
+    expect(website.top).toBeCloseTo(agent.top);
+    if (width >= 768) {
+      expect(website.right).toBeGreaterThan(agent.left);
+      const bag = await previews.first().locator('.store-nav > svg').boundingBox();
+      expect(bag!.x + bag!.width).toBeLessThan(agent.left);
+    } else {
+      expect(website.right).toBeLessThan(agent.left);
+    }
     await page.goBack();
     await expect(editor).toBeInViewport({ratio:.9});
     await button.click();

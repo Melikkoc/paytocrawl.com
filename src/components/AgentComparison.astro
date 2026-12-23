@@ -3,15 +3,9 @@ import Headphones from '@lucide/astro/icons/headphones';
 import Braces from '@lucide/astro/icons/braces';
 import AudioLines from '@lucide/astro/icons/audio-lines';
 import ShoppingBag from '@lucide/astro/icons/shopping-bag';
-import UserRound from '@lucide/astro/icons/user-round';
-import Bot from '@lucide/astro/icons/bot';
 ---
 <div class="compare" data-compare>
-  <div class="compare-tabs" role="tablist" aria-label="Product page view">
-    <button type="button" id="website-tab" role="tab" aria-selected="true" aria-controls="website-view"><UserRound size={16}/>Website</button>
-    <button type="button" id="agent-tab" role="tab" aria-selected="false" aria-controls="agent-view" tabindex="-1"><Bot size={17}/>Agent Site</button>
-  </div>
-  <div class="view-human" id="website-view" role="tabpanel" aria-labelledby="website-tab" tabindex="0">
+  <div class="view-human" id="website-view" role="group" aria-label="Website">
     <div class="browser-bar"><i></i><i></i><i></i><span>forma.example</span></div>
     <div class="store-nav">
       <strong><AudioLines size={18} /> Forma</strong>
@@ -28,7 +22,7 @@ import Bot from '@lucide/astro/icons/bot';
       <img src="/arc-one.svg" width="300" height="300" alt="" loading="lazy" />
     </div>
   </div>
-  <div class="view-agent" id="agent-view" role="tabpanel" aria-labelledby="agent-tab" tabindex="0" hidden>
+  <div class="view-agent" id="agent-view" role="group" aria-label="Agent Site">
     <div class="browser-bar"><i></i><i></i><i></i><span>ai.forma.example</span></div>
     <div class="markdown">
       <span><Braces size={16} /> Forma / Headphones</span>
@@ -36,10 +30,10 @@ import Bot from '@lucide/astro/icons/bot';
       <div>Wireless over-ear headphones</div>
       <div data-specs>
         <b>## Specifications</b>
-        - Battery life: 48 hours<br />
-        - Color: Midnight blue<br />
-        - Price: $249.00 USD<br />
-        - Availability: In stock
+        - Battery: 48 hours<br />
+        - <span>Color: </span>Midnight blue<br />
+        - Price: $249 USD<br />
+        - In stock
       </div>
       <div data-agent-faq hidden>
         <b>## Can I replace the ear pads?</b>
